@@ -1,0 +1,178 @@
+<!--meta
+part: I
+title: The Building Blocks
+subtitle: Sets, alphabets, strings &amp; languages: the vocabulary of FAFL
+stars: 2
+time: 35 min
+short: CH 1 · BUILDING BLOCKS
+chips: Definitions 1–8
+toc: empty set · subset · power set · alphabet · string · Σ* · language
+learn: Explain in one line what FAFL is about ;; Define empty set, subset and power set (Defs 1, 2, 4) ;; Define alphabet, string, length and powers of Σ (Defs 3, 5, 6, 7) ;; Define a language and read notation like {a<sup>n</sup>b<sup>n</sup> | n ≥ 1} (Def 8)
+-->
+
+<h2>What is this subject even about?</h2>
+
+<div class="box intu"><div class="bh"><span class="ico">💡</span>The one-line idea</div>
+<p>FAFL studies <b>very simple machines</b> that read a string one symbol at a time and finally say <mark class="g">YES (accept)</mark> or <mark class="r">NO (reject)</mark>. The set of all strings a machine says YES to is called its <b>language</b>.</p>
+</div>
+
+{{bigpicture}}
+
+<p>You already use such machines every day:</p>
+<ul>
+  <li>📱 <b>OTP / PIN checker:</b> reads digits one by one and says "correct" or "wrong".</li>
+  <li>🥤 <b>Vending machine:</b> remembers how much money you have inserted, using only a few "states" (₹0, ₹5, ₹10…).</li>
+  <li>🔎 <b>Ctrl + F in a browser:</b> scans text looking for a pattern.</li>
+  <li>🧑‍💻 <b>Compilers:</b> the first phase (the lexical analyser) uses exactly these machines to recognise keywords, numbers and identifiers.</li>
+</ul>
+
+<p>The machines in Units 1 &amp; 2 are called <span class="kw">finite automata</span> ("automata" is the plural of "automaton"). They come in three flavours: DFA, NFA and ε-NFA. There is also a compact formula notation for the same thing, the <span class="kw">regular expression</span>. The big surprise of the unit is that <mark>all four are equally powerful</mark>. Here is the whole unit on one page:</p>
+
+{{roadmap}}
+
+<div class="box key"><div class="bh"><span class="ico">✅</span>Key point</div>
+<p>Almost every 10-mark question in CIE-1 is <b>one arrow of this map</b>: "convert X to Y", "minimise this DFA", or "use the pumping lemma to show L is not regular". Learn the arrows and you have learnt the unit.</p>
+</div>
+
+<h2>The three set ideas you need <span class="tag stars">★☆☆</span></h2>
+<p>Automata theory talks about <b>sets</b> all the time: a set of states, a set of symbols, a set of strings. These three definitions come up again and again.</p>
+
+<div class="card"><div class="ch"><span class="n">DEF 1</span>Empty set <span class="r stars">★☆☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">2 marks</span></div>
+    <p>The <b>empty set</b> is the set that contains <mark>no elements at all</mark>. It is denoted by <b>∅</b> or <b>{ }</b>. Its size (cardinality) is zero: $|\emptyset| = 0$.</p>
+    <p><b>Example:</b> the set of even prime numbers greater than 2 is ∅.</p>
+  </div>
+  <p><span class="lbl intu">Plain words</span> An empty box. Think of the set of students who scored 110 out of 100.</p>
+  <div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap: these three are all different</div>
+    <ul>
+      <li>$\emptyset$ has <b>0 elements</b>.</li>
+      <li>$\{\emptyset\}$ has <b>1 element</b>: a box containing an empty box.</li>
+      <li>$\{\varepsilon\}$ has <b>1 element</b>: the empty <i>string</i> (introduced below). As a language, ∅ accepts <i>nothing</i>, while {ε} accepts <i>exactly the empty string</i>.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card"><div class="ch"><span class="n">DEF 2</span>Subset <span class="r stars">★☆☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">2 marks</span></div>
+    <p>A set $A$ is a <b>subset</b> of a set $B$, written $A \subseteq B$, if <mark>every element of $A$ is also an element of $B$</mark>.</p>
+    <p>If $A \subseteq B$ and $A \neq B$ (B has at least one extra element), $A$ is a <b>proper subset</b> of $B$, written $A \subset B$.</p>
+    <p><b>Example:</b> $\{q_0, q_2\} \subseteq \{q_0, q_1, q_2\}$, and it is also a proper subset.</p>
+  </div>
+  <p><span class="lbl key">Facts</span> $\emptyset \subseteq A$ for <b>every</b> set $A$ (there is nothing in ∅ that could fail to be in A). Every set is a subset of itself: $A \subseteq A$.</p>
+  <p><span class="lbl tip">Why you care</span> The final states form a subset of all states ($F \subseteq Q$), and every language is a subset of $\Sigma^*$.</p>
+</div>
+
+<div class="card"><div class="ch"><span class="n">DEF 4</span>Power set ("power of a set") <span class="r stars">★★☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">2–3 marks</span></div>
+    <p>The <b>power set</b> of a set $A$ is <mark>the set of all subsets of $A$</mark>, including ∅ and $A$ itself. It is written $2^A$ or $P(A)$.</p>
+    <p>If $|A| = n$ then $|2^A| = 2^n$.</p>
+    <p><b>Example:</b> $A = \{q_0, q_1, q_2\}$ gives $2^A = \{\emptyset, \{q_0\}, \{q_1\}, \{q_2\}, \{q_0,q_1\}, \{q_0,q_2\}, \{q_1,q_2\}, \{q_0,q_1,q_2\}\}$, which has $2^3 = 8$ elements.</p>
+  </div>
+  <p><span class="lbl intu">Plain words</span> For each element you decide "in or out". That is 2 choices per element, so $2 \times 2 \times \dots = 2^n$ subsets.</p>
+  <div class="box key"><div class="bh"><span class="ico">✅</span>Why this matters later (huge!)</div>
+    <p>An NFA's transition function gives a <b>set</b> of states, so its output lives in $2^Q$. When we convert an NFA with $n$ states into a DFA, each DFA state is a subset, so the DFA can have <mark>up to $2^n$ states</mark>. That is the exact counting your textbook does in "Procedure NFA_DFA" (Chapter 8).</p>
+  </div>
+</div>
+
+<h2>Alphabets, strings and their length <span class="tag stars">★★☆</span></h2>
+
+<div class="card"><div class="ch"><span class="n">DEF 3</span>Alphabet <span class="r stars">★☆☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">2 marks</span></div>
+    <p>An <b>alphabet</b> is a <mark>finite, non-empty set of symbols</mark>. It is denoted by <b>Σ</b> (sigma).</p>
+    <p><b>Examples:</b> $\Sigma = \{0, 1\}$, the binary alphabet; $\Sigma = \{a, b\}$; $\Sigma = \{a, b, \dots, z\}$, the lowercase letters; the set of all ASCII characters.</p>
+  </div>
+  <div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+    <p><b>F</b>inite + <b>N</b>on-empty + <b>S</b>ymbols = "<b>FNS</b>: Fun Never Stops". Missing either adjective loses you a mark.</p>
+  </div>
+</div>
+
+<div class="card"><div class="ch"><span class="n">DEF 5</span>String (word) <span class="r stars">★☆☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">2 marks</span></div>
+    <p>A <b>string</b> (or <b>word</b>) is a <mark>finite sequence of symbols chosen from an alphabet Σ</mark>.</p>
+    <p><b>Example:</b> over $\Sigma = \{0,1\}$, the strings include <code>0</code>, <code>01101</code> and <code>111</code>.</p>
+    <p>The <b>empty string</b>, written <b>ε</b> (epsilon), is the string with <b>zero</b> symbols. It is a string over <i>every</i> alphabet.</p>
+  </div>
+  <p><span class="lbl ex">Operations you'll see</span></p>
+  <ul>
+    <li><b>Concatenation:</b> if $x = 01$ and $y = 110$, then $xy = 01110$. Gluing ε does nothing: $\varepsilon w = w\varepsilon = w$.</li>
+    <li><b>Reverse:</b> $w^R$ is $w$ written backwards: $(abb)^R = bba$. This is needed for palindromes like $ww^R$.</li>
+    <li><b>Prefix / suffix / substring:</b> for <code>abba</code>, <code>ab</code> is a prefix, <code>ba</code> is a suffix and <code>bb</code> is a substring. DFA design depends heavily on these.</li>
+  </ul>
+</div>
+
+<div class="card"><div class="ch"><span class="n">DEF 6</span>Length of a string <span class="r stars">★☆☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">2 marks</span></div>
+    <p>The <b>length</b> of a string $w$, written $|w|$, is <mark>the number of symbol positions in $w$</mark>.</p>
+    <p><b>Examples:</b> $|01101| = 5$, $|aab| = 3$, $|\varepsilon| = 0$.</p>
+  </div>
+  <p><span class="lbl key">Also useful</span> $|xy| = |x| + |y|$. The notation $n_a(w)$ (sometimes written $|w|_a$) means <b>the number of a's in w</b>, for example $n_a(abaa) = 3$ and $n_b(abaa) = 1$. Pumping-lemma questions use this notation (Chapter 15).</p>
+  <div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div>
+    <p>Count <b>positions</b>, not distinct symbols: $|aaa| = 3$, not 1.</p>
+  </div>
+</div>
+
+<h2>Powers of an alphabet: Σ<sup>k</sup>, Σ*, Σ<sup>+</sup> <span class="tag stars">★★☆</span></h2>
+
+<div class="card"><div class="ch"><span class="n">DEF 7</span>Powers of an alphabet <span class="r stars">★★☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">3–4 marks</span></div>
+    <p>If Σ is an alphabet, <b>Σ<sup>k</sup></b> is <mark>the set of all strings of length exactly k</mark> over Σ.</p>
+    <p>For $\Sigma = \{0,1\}$: $\Sigma^0 = \{\varepsilon\}$, $\Sigma^1 = \{0,1\}$, $\Sigma^2 = \{00,01,10,11\}$, and $\Sigma^3 = \{000,001,\dots,111\}$, which has 8 strings.</p>
+    <p><b>Kleene closure:</b> $\Sigma^* = \Sigma^0 \cup \Sigma^1 \cup \Sigma^2 \cup \cdots$ is the set of <b>all</b> strings over Σ, including ε.</p>
+    <p><b>Positive closure:</b> $\Sigma^+ = \Sigma^1 \cup \Sigma^2 \cup \cdots$ is the set of all <b>non-empty</b> strings. Hence $\Sigma^* = \Sigma^+ \cup \{\varepsilon\}$.</p>
+  </div>
+  <div class="row top">
+    <div class="box key" style="margin:0"><div class="bh"><span class="ico">✅</span>Counting rule</div>
+      <p>$|\Sigma^k| = |\Sigma|^k$. With 2 symbols there are $2^3 = 8$ strings of length 3.</p></div>
+    <div class="box trap" style="margin:0"><div class="bh"><span class="ico">⚠️</span>Classic trap</div>
+      <p>$\Sigma^0 = \{\varepsilon\}$ (one string), <b>not</b> ∅. Also, $\Sigma^*$ is infinite even though Σ is finite.</p></div>
+  </div>
+  <div class="box mem" style="margin-top:10px"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+    <p><b>Star = "zero or more"</b> (so ε is allowed). <b>Plus = "one or more"</b> (ε is not allowed). Read <code>*</code> as ✱ "anything, even nothing".</p>
+  </div>
+</div>
+
+<h2>Language <span class="tag stars">★★☆</span></h2>
+
+<div class="card"><div class="ch"><span class="n">DEF 8</span>Language <span class="r stars">★★☆</span></div>
+  <div class="ans"><div class="ah">✍️ Write this <span class="r">2–3 marks</span></div>
+    <p>A <b>language</b> $L$ over an alphabet Σ is <mark>any set of strings chosen from Σ*</mark>, i.e. $L \subseteq \Sigma^*$.</p>
+    <p><b>Examples over Σ = {0,1}:</b></p>
+    <ul>
+      <li>$L_1 = \{\varepsilon, 01, 0011, 000111, \dots\} = \{0^n1^n \mid n \ge 0\}$</li>
+      <li>$L_2$ = the set of strings with an even number of 1s</li>
+      <li>$\emptyset$ (the empty language) and $\{\varepsilon\}$ are languages over every alphabet.</li>
+    </ul>
+  </div>
+  <p><span class="lbl intu">Plain words</span> A language is a <b>club of strings</b>. The machine is the bouncer at the door, saying YES to members and NO to everyone else.</p>
+  <p><span class="lbl key">Finite vs infinite</span> A language can be finite (e.g. {ab, ba}) or infinite (e.g. all strings ending in 1). The machine is always finite; the language often is not.</p>
+</div>
+
+<h3>How to <i>read</i> language notation (beginners get stuck here)</h3>
+<p>Set-builder notation $\{\,w \mid \text{condition}\,\}$ reads "the set of all strings $w$ <b>such that</b> the condition is true". Exponents mean <b>repetition</b>, not multiplication.</p>
+<table class="grid full">
+  <thead><tr><th class="l">Notation</th><th class="l">Read it as</th><th class="l">Strings in it (examples)</th></tr></thead>
+  <tbody>
+    <tr><td>$a^3$</td><td>a written 3 times</td><td><code>aaa</code></td></tr>
+    <tr><td>$\{a^n b^n \mid n \ge 1\}$</td><td>some a's, then the <b>same number</b> of b's</td><td><code>ab, aabb, aaabbb</code></td></tr>
+    <tr><td>$\{a^i b^j \mid i &lt; j\}$</td><td>a's then b's, with <b>more b's</b></td><td><code>b, abb, aabbb, bbb</code></td></tr>
+    <tr><td>$\{ww \mid w \in \{a,b\}^*\}$</td><td>some string written <b>twice</b></td><td><code>ε, aa, abab, abbabb</code></td></tr>
+    <tr><td>$\{ww^R \mid w \in \{a,b\}^*\}$</td><td>a string followed by its <b>mirror image</b> (even palindrome)</td><td><code>ε, aa, abba, baab</code></td></tr>
+    <tr><td>$\{w \mid n_a(w) = n_b(w)\}$</td><td>equal numbers of a's and b's, in <b>any order</b></td><td><code>ε, ab, ba, abba, baab</code></td></tr>
+    <tr><td>$\{a^{n!} \mid n \ge 1\}$</td><td>a repeated 1!, 2!, 3!, … times</td><td><code>a, aa, aaaaaa</code> (lengths 1, 2, 6, 24, …)</td></tr>
+    <tr><td>$\{0^{2^n} \mid n \ge 0\}$</td><td>0 repeated a power-of-two number of times</td><td>lengths 1, 2, 4, 8, 16, …</td></tr>
+    <tr><td>$\{a^{k^2} \mid k \ge 0\}$</td><td>a repeated a perfect-square number of times</td><td>lengths 0, 1, 4, 9, 16, …</td></tr>
+  </tbody>
+</table>
+<p class="small muted">👀 You will meet every one of these again in Chapter 15. They are your pumping-lemma problems.</p>
+
+<h2>Quick self-test</h2>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Try it, then check</div>
+<ol>
+  <li>Is $\{\varepsilon\} = \emptyset$? → <b>No.</b> {ε} contains one string, the empty one. ∅ contains nothing.</li>
+  <li>For Σ = {a, b}, list $\Sigma^2$ and find $|\Sigma^3|$. → {aa, ab, ba, bb}; $2^3 = 8$.</li>
+  <li>How many subsets does {q0, q1, q2, q3} have? → $2^4 = 16$.</li>
+  <li>Is $\emptyset \subseteq \{1, 2\}$? → <b>Yes.</b> ∅ is a subset of every set.</li>
+  <li>Is ε in $\{a^nb^n \mid n \ge 1\}$? → <b>No</b>, because n starts at 1. The shortest member is <code>ab</code>.</li>
+  <li>Find $|abba|$, $n_a(abba)$ and $(aab)^R$. → 4, 2, <code>baa</code>.</li>
+</ol>
+</div>

@@ -1,0 +1,153 @@
+<!--meta
+part: VI
+title: The Exam Kit
+subtitle: Cheat sheet, the 20 deadliest traps, practice questions with verified answers, last-night checklist
+stars: 3
+time: 30 min (revision)
+short: CH 17 · EXAM KIT
+chips: Cheat sheet | Practice set | Checklist
+toc: cheat sheet · 20 traps · practice set + answers · checklist
+learn: Revise all of Units 1 &amp; 2 in two pages ;; Avoid the 20 most common mistakes ;; Test yourself on exam-style questions with verified answers ;; Walk into the exam calm
+-->
+
+<h2>The cheat sheet</h2>
+<div class="cheat">
+<div class="cs" style="--c:#4f46e5"><h5>① The three machines</h5>
+<p><b>DFA</b> $(Q,\Sigma,\delta,q_0,F)$, $\delta: Q\times\Sigma \to Q$</p>
+<p><b>NFA</b> same tuple, $\delta: Q\times\Sigma \to 2^Q$</p>
+<p><b>ε-NFA</b> $\delta: Q\times(\Sigma\cup\{\varepsilon\}) \to 2^Q$</p>
+<p>Order: <b>Q Σ δ q₀ F</b> = "Quality Students Don't Quit Finals".</p></div>
+
+<div class="cs" style="--c:#4f46e5"><h5>② δ̂ and acceptance</h5>
+<p>Basis: DFA $q$ · NFA $\{q\}$ · ε-NFA $\E(q)$</p>
+<p>Induction on $w = xa$ (last symbol).</p>
+<p>Accept: DFA $\dhat(q_0,w)\in F$ · NFA/ε-NFA $\dhat(q_0,w)\cap F\neq\emptyset$</p></div>
+
+<div class="cs" style="--c:#c026d3"><h5>③ ε-closure</h5>
+<p>ECLOSE(q) = q itself + everything reachable by ε-arrows only (follow chains!). Never ∅.</p></div>
+
+<div class="cs" style="--c:#7c3aed"><h5>④ NFA → DFA (SURF)</h5>
+<p><b>S</b>tart {q₀} · <b>U</b>nion of moves · <b>R</b>epeat for new sets · <b>F</b>inal = contains a final. ∅ = dead state. Max $2^n$ states.</p>
+<p>$\delta_D(S,a) = \bigcup_{p\in S}\delta_N(p,a)$</p></div>
+
+<div class="cs" style="--c:#7c3aed"><h5>⑤ ε-NFA → DFA (C-M-C)</h5>
+<p>Start = <b>ECLOSE(q₀)</b>. $\delta_D(S,a) = \E(\bigcup_{p\in S}\delta(p,a))$. No ε column in the DFA.</p></div>
+
+<div class="cs" style="--c:#7c3aed"><h5>⑥ Minimisation</h5>
+<ol><li>Remove unreachable states.</li><li>Mark (final, non-final) pairs ×₀.</li><li>Mark (p,q) if (δ(p,a), δ(q,a)) is marked; repeat until a full pass changes nothing.</li><li>Unmarked pairs ≡: merge them.</li></ol>
+<p>Partition: π₀ = {non-final},{final}; split groups whose members go to different groups; stop when π<sub>k+1</sub> = π<sub>k</sub>.</p></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑦ Regular expressions</h5>
+<p>Atoms ε, ∅, a · glues +, ·, * · precedence <b>* &gt; · &gt; +</b></p>
+<p>(01)* ≠ 01* &nbsp;·&nbsp; a+b* ≠ (a+b)*</p>
+<p>Anything = (a+b)* · exactly k a's: b*ab*…ab* · optional: (ε+x)</p></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑧ Key identities</h5>
+<p>∅+R=R · εR=R · ∅R=∅ · R+R=R · ∅*=ε · ε*=ε · (R*)*=R* · R*R*=R* · (R+S)*=(R*S*)* · (RS)*R=R(SR)* · RS≠SR</p></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑨ State elimination</h5>
+<p>Eliminate s: $q\to p$ gets $R_4 + R_1R_2^*R_3$ ("in · loop* · out + old").</p>
+<p>2 states: $(R+SU^*T)^*SU^*$ · start = final: $R^*$ · several finals: add the REs.</p></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑩ Kleene's theorem</h5>
+<p>FA ⟺ RE. RE → ε-NFA: basis ε, ∅, a; union / concatenation / star with ε-arrows. FA → RE: $R_{ij}^{(k)} = R_{ij}^{(k-1)} + R_{ik}^{(k-1)}(R_{kk}^{(k-1)})^*R_{kj}^{(k-1)}$ or state elimination.</p></div>
+
+<div class="cs" style="--c:#e11d48"><h5>⑪ Pumping lemma</h5>
+<p>L regular ⟹ ∃n: ∀w∈L, |w|≥n, w=xyz with |y|≥1, |xy|≤n, xy<sup>k</sup>z∈L ∀k≥0.</p>
+<p><b>A-C-S-P-C</b>: Assume · Choose w(n) · Split (y = a<sup>k</sup>) · Pump (k = 0 or 2) · Contradict.</p>
+<p>Lengths ($n!$, $k^2$, $2^n$): squeeze between consecutive members. Primes: pump p−m times.</p></div>
+
+<div class="cs" style="--c:#0369a1"><h5>⑫ The two theorems</h5>
+<p><b>Thm 1:</b> prove $\dhat_D(\{q_0\},w) = \dhat_N(q_0,w)$ by induction (B-I-C), then link to acceptance.</p>
+<p><b>Thm 2:</b> DFA ⟹ NFA (wrap each move in braces); NFA ⟹ DFA (subset construction + Thm 1). Both inclusions ⟹ equal.</p></div>
+
+<div class="cs" style="--c:#0d9488"><h5>⑬ Design-DFA patterns</h5>
+<p>starts-with: chain + dead state · ends-with/contains: fallback rule · mod k: cycle of k · AND/OR: product · exactly/at most k: count + dead state · divisible by k: (2r+b) mod k · NOT: swap finals.</p></div>
+
+<div class="cs" style="--c:#0d9488"><h5>⑭ Applications (mnemonics)</h5>
+<p>FA: Lexer, Text search, Vending, Circuits, Protocols, Input validation, Games, Verification.</p>
+<p>RE: UNIX grep, Lexer (LEX), Finding patterns, Validation (PAN/PIN), Others.</p></div>
+</div>
+
+<h2>The 20 deadliest traps</h2>
+<div class="cols2 small">
+<ol>
+<li>Σ⁰ = {ε}, not ∅. And {ε} ≠ ∅.</li>
+<li>A DFA needs <b>every</b> transition, so add a dead state.</li>
+<li>In ends-with / contains designs, a mismatch must fall back to the longest matching prefix, not always to q₀.</li>
+<li>Complement by swapping finals only works on a <b>complete</b> DFA.</li>
+<li>NFA table entries are <b>sets</b>: {q₁}, not q₁.</li>
+<li>NFA accepts if <b>any</b> path accepts: "∩ F ≠ ∅".</li>
+<li>ECLOSE(q) always contains q.</li>
+<li>Follow ε-<b>chains</b>, not just one ε-step.</li>
+<li>ε-NFA → DFA start = ECLOSE(q₀), not {q₀}.</li>
+<li>Close again <b>after every move</b>.</li>
+<li>Subset construction uses <b>union</b>, never intersection.</li>
+<li>A DFA set-state is final if it <b>contains</b> any final state.</li>
+<li>Keep ∅ as a dead state with self-loops.</li>
+<li>Remove unreachable states before minimising.</li>
+<li>Keep making table-filling passes until nothing changes.</li>
+<li>RE precedence: * &gt; · &gt; +. Check ε and 1-letter strings.</li>
+<li>State elimination: don't forget "+ old arrow" and the star on the loop.</li>
+<li>Pumping: the demon picks the split. Handle <b>all</b> of them.</li>
+<li>Pumping: n is unknown, so never set n = 3.</li>
+<li>The pumping lemma can never prove a language <b>is</b> regular.</li>
+</ol>
+</div>
+
+<h2>Practice set (CIE-1 style) with answers</h2>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q1 · NFA → DFA (Hopcroft Exercise 2.3.2) <span class="r">10 marks</span></div>
+<div class="row top"><div class="auto">{{k1_nfa}}</div>
+<div><p><b>Answer:</b> using the lazy subset construction you should get <b>{{k1_count}} states</b>, including ∅. Every set containing q or s is final. Check your table against the one below.</p></div></div>
+{{k1_ans}}
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q2 · ε-NFA → DFA <span class="r">10 marks</span></div>
+<div class="row top"><div class="auto">{{k2_nfa}}</div><div class="auto">{{k2_eclose}}</div>
+<div><p><b>Answer:</b> note that ECLOSE(C) = {A, B, C} through the chain C → A → B. Start = ECLOSE(A) = {A, B}. Only {A, B, C} contains C, so it is the only final state. No dead state appears.</p></div></div>
+{{k2_ans}}
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q3 · Minimise this DFA (final A, D) <span class="r">10 marks</span></div>
+<div class="row top"><div class="auto">{{k3_table}}</div><div class="auto">{{k3_tf}}</div>
+<div><p><b>Answer:</b> A ≡ D, B ≡ E, C ≡ F, giving <b>3 states</b>. It is the divisible-by-3 machine of Chapter 3 in disguise!</p></div></div>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q4 · State elimination <span class="r">8 marks</span></div>
+<p>Find an RE for DFA A of Chapter 2 (strings containing 01). <b>Answer:</b> eliminate $q_2$ (in: $q_0 \xrightarrow{0}$, loop: 0, out: $\xrightarrow{1} q_1$). This gives $q_0 \to q_1$ labelled $00^*1$, with $q_0$'s loop 1 and $q_1$'s loop $0+1$. Then $(R+SU^*T)^*SU^*$ with T = ∅ gives {{re_inline 1*00*1(0+1)*}} <span class="small muted">(verified)</span>.</p>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q5 · Pumping lemma <span class="r">8 marks each</span></div>
+<p><b>(a)</b> $L = \{0^n1^{2n} \mid n \ge 0\}$. <b>Answer:</b> $w = 0^n1^{2n}$, $y = 0^k$, pump k = 0: $0^{n-k}1^{2n}$ needs $2(n-k) = 2n$, which is false, so it ∉ L.</p>
+<p><b>(b)</b> $L = \{a^nb^m \mid n &gt; m\}$. <b>Answer:</b> $w = a^{n+1}b^n$, $y = a^k$, pump <b>down</b> (k = 0): $a^{n+1-k}b^n$ has $n + 1 - k \le n$ a's, not more than the b's, so it ∉ L. (Pumping up would fail here!) <span class="small muted">Both checked by computer like the 10 main problems.</span></p>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q6 · Write REs <span class="r">2 marks each</span></div>
+<p>(a) Strings over {a, b} of length at most 3 → {{re_inline (ε+a+b)(ε+a+b)(ε+a+b)}} &nbsp; (b) Binary strings with no two consecutive 1s → {{re_inline (0+10)*(ε+1)}} <span class="small muted">(both verified)</span></p>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q7 · Theory (2–5 marks each), answers are in the ✍️ boxes</div>
+<p>Define DFA / NFA / ε-NFA (Ch 2, 4, 5) · Define ε-closure (Ch 5) · Applications of FA (Ch 6) · DFA vs NFA vs ε-NFA (Ch 7) · Define RE and regular language (Ch 11) · Applications of RE (Ch 12) · State the pumping lemma (Ch 15) · State Kleene's theorem (Ch 13) · Prove Theorem 1 / Theorem 2 (Ch 16).</p>
+</div>
+
+<h2>Last-night checklist</h2>
+<div class="row top">
+<ul class="check">
+<li>I can write all three 5-tuples with the correct δ types.</li>
+<li>I can compute ECLOSE without forgetting the state itself.</li>
+<li>I can do a subset construction and mark the finals correctly.</li>
+<li>I can do ε-NFA → DFA starting from ECLOSE(q₀).</li>
+<li>I can fill a minimisation table round by round.</li>
+</ul>
+<ul class="check">
+<li>I can apply in · loop* · out + old, and (R+SU*T)*SU*.</li>
+<li>I can write all 10 pumping proofs with A-C-S-P-C.</li>
+<li>I can write Theorems 1 &amp; 2 with basis, induction and conclusion.</li>
+<li>I know the difference table and both application lists.</li>
+<li>I have a pen, a pencil and a ruler for neat diagrams ✏️📏</li>
+</ul>
+</div>
+
+<div class="box key" style="margin-top:14px"><div class="bh"><span class="ico">🏁</span>Final words</div>
+<p>Every big question in CIE-1 is a <b>procedure</b>, not a puzzle: SURF, C-M-C, table-filling, in·loop*·out, A-C-S-P-C. Procedures reward practice. Do each worked example once <b>on paper</b> without looking, and you will be faster and more accurate than you think. All the best! 🍀</p>
+</div>

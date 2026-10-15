@@ -1,0 +1,207 @@
+<!--meta
+part: V
+title: The Pumping Lemma
+subtitle: How to prove a language is NOT regular, plus all 10 problems from your list
+stars: 3
+time: 75 min
+short: CH 15 · PUMPING LEMMA
+chips: Definition 17 | 10/10 proofs
+toc: intuition · statement &amp; proof · 5-step template · 10 solved proofs
+learn: Explain WHY long strings can be pumped (pigeonhole) ;; State the pumping lemma with all three conditions (Def 17) ;; Prove the pumping lemma ;; Use the 5-step template to show a language is not regular ;; Solve all 10 problems from your list
+-->
+
+<h2>Why do we need it?</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>The intuition</div>
+<p>A finite automaton has <b>finite memory</b>: just its states. So it cannot <b>count without limit</b>. To accept $\{a^nb^n\}$ it would have to remember n exactly, for every n, and no fixed number of states can do that. The pumping lemma turns this intuition into a <mark>rigorous proof technique for showing a language is NOT regular</mark>.</p>
+</div>
+
+<h3>The pigeonhole picture</h3>
+{{pl_pigeon}}
+{{pl_loop}}
+<div class="box key"><div class="bh"><span class="ico">✅</span>The core insight</div>
+<p>If a DFA has <b>n</b> states, then while reading any string of length ≥ n it <b>must revisit some state</b> within the first n symbols (n + 1 visits, n states). The piece read between the two visits, y, is a <b>loop</b>. Loops can be skipped (k = 0) or repeated (k = 2, 3, …), and the DFA still accepts. So <mark>every long string in a regular language can be "pumped"</mark>.</p>
+</div>
+
+<h2>Statement <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ Def 17: Pumping lemma for regular languages <span class="r">4 marks</span></div>
+<p>Let $L$ be a <b>regular</b> language. Then there exists a constant $n$ (depending on L) such that for <b>every</b> string $w \in L$ with $|w| \ge n$, we can break $w$ into three strings, $w = xyz$, such that:</p>
+<ol>
+<li>$y \neq \varepsilon$, i.e. $|y| \ge 1$;</li>
+<li>$|xy| \le n$;</li>
+<li>for all $k \ge 0$, the string $xy^kz$ is also in $L$.</li>
+</ol>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick for the 3 conditions</div>
+<p><b>"Y is not empty, XY is near the front, and you can pump forever."</b><br>|y| ≥ 1 &nbsp;·&nbsp; |xy| ≤ n &nbsp;·&nbsp; xy<sup>k</sup>z ∈ L for all k ≥ 0.</p>
+</div>
+
+<h2>Proof of the pumping lemma</h2>
+<div class="ans split"><div class="ah">✍️ "Prove the pumping lemma" <span class="r">6 marks</span></div>
+<p>Since L is regular, $L = L(A)$ for some DFA $A$ with, say, $n$ states. Let $w = a_1a_2\cdots a_m \in L$ with $m \ge n$. For $i = 0, 1, \dots, n$ define $p_i = \dhat(q_0, a_1a_2\cdots a_i)$, so $p_0 = q_0$.</p>
+<p>These are $n + 1$ states, but $A$ has only $n$ states. By the <b>pigeonhole principle</b> two of them are equal: $p_i = p_j$ for some $0 \le i &lt; j \le n$.</p>
+<p>Break $w = xyz$ where $x = a_1\cdots a_i$, $y = a_{i+1}\cdots a_j$, $z = a_{j+1}\cdots a_m$. Then $x$ takes $q_0$ to $p_i$, $y$ takes $p_i$ back to $p_i$ (a loop), and $z$ takes $p_i$ to a final state (since $w \in L$).</p>
+<ul>
+<li>$|y| = j - i \ge 1$ because $i &lt; j$;</li>
+<li>$|xy| = j \le n$;</li>
+<li>For any $k \ge 0$, the input $xy^kz$ goes $q_0 \xrightarrow{x} p_i$, round the loop $k$ times, then $p_i \xrightarrow{z}$ final. So $xy^kz \in L$.</li>
+</ul>
+<p>Hence all three conditions hold. ∎</p>
+</div>
+
+<h2>How to USE it: you vs the demon</h2>
+<p>To show L is <b>not</b> regular, we argue by <b>contradiction</b>. Think of it as a game you must win against a demon who claims L is regular:</p>
+<div class="game">
+<span class="who dm">Demon</span><span>picks the constant <b>n</b>. You don't know it, so treat it as a symbol.</span>
+<span class="who you">You</span><span>pick a string <b>w ∈ L</b> with <b>|w| ≥ n</b>. Your choice can use n, e.g. a<sup>n</sup>b<sup>n</sup>.</span>
+<span class="who dm">Demon</span><span>splits w = xyz however it likes, subject to |xy| ≤ n and |y| ≥ 1. You must handle <b>every</b> such split.</span>
+<span class="who you">You</span><span>pick a <b>k</b> (often 0 or 2) so that xy<sup>k</sup>z ∉ L.</span>
+<span class="who you">You win</span><span>if you can always do that. Then L does not satisfy the lemma, so <b>L is not regular</b>.</span>
+</div>
+
+<h3>The 5-step template (write it this way every time)</h3>
+<ol class="steps">
+<li><b>Assume</b> L is regular. Let n be the pumping-lemma constant.</li>
+<li><b>Choose</b> a string w ∈ L with |w| ≥ n (it should depend on n).</li>
+<li><b>Split:</b> for any w = xyz with |xy| ≤ n and |y| ≥ 1, say what y must look like (usually "y = a<sup>k</sup> with 1 ≤ k ≤ n").</li>
+<li><b>Pump:</b> choose k and show xy<sup>k</sup>z ∉ L.</li>
+<li><b>Contradiction:</b> this contradicts the pumping lemma, so L is not regular. ∎</li>
+</ol>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "A-C-S-P-C"</div>
+<p><b>A</b>ssume · <b>C</b>hoose · <b>S</b>plit · <b>P</b>ump · <b>C</b>ontradict. Sentence: "<b>All Cats Sleep Peacefully, Correct?</b>" 🐈</p>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Golden rules for choosing w</div>
+<ul>
+<li>Put <b>n in the exponent</b> of the <b>first block</b> (a<sup>n</sup>…). Then |xy| ≤ n forces <mark>y to be only a's</mark>, which makes the argument easy.</li>
+<li>Choose w on the <b>edge</b> of the language. For $a^ib^j$ with $i &lt; j$, use $a^nb^{n+1}$ (just one more b), so a small pump breaks it.</li>
+<li>For "length" languages ($a^{n!}$, primes, squares, $2^n$): pump once (k = 2) and show the new length lands <b>strictly between two consecutive allowed lengths</b>.</li>
+</ul>
+</div>
+
+<h2>The 10 problems from your list (all solved)</h2>
+<p class="small muted">For each problem, a program checked (for small n) that the chosen w is in L and that the chosen pump breaks <b>every</b> allowed split. The written argument below is the proof you write in the exam.</p>
+
+<div class="pl-card"><div class="plh"><span class="n">#1</span><span class="lang">$L = \{a^nb^n \mid n \ge 1\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$w = a^nb^n \in L$, with $|w| = 2n \ge n$.</span>
+<span class="k">Split</span><span>Since $|xy| \le n$, x and y lie inside the first n a's, so $y = a^k$ with $1 \le k \le n$.</span>
+<span class="k">Pump (k=0)</span><span>$xy^0z = xz = a^{n-k}b^n$.</span>
+<span class="k">Contradict</span><span>$n - k &lt; n$: fewer a's than b's, so $xz \notin L$. This contradicts the lemma, so <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> push y into the a-block, then pump to break the balance. (k = 2 works too: $a^{n+k}b^n$.)</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#2</span><span class="lang">$L = \{a^ib^j \mid i &lt; j\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$w = a^nb^{n+1} \in L$ (since $n &lt; n+1$), $|w| = 2n+1 \ge n$.</span>
+<span class="k">Split</span><span>$|xy| \le n$, so $y = a^k$, $1 \le k \le n$.</span>
+<span class="k">Pump (k=2)</span><span>$xy^2z = a^{n+k}b^{n+1}$.</span>
+<span class="k">Contradict</span><span>$k \ge 1$ gives $n + k \ge n + 1$, so the number of a's is <b>not less</b> than the number of b's and the string ∉ L. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> choose w on the edge (just one extra b) and <b>pump UP</b>. Pumping down (k = 0) would keep i &lt; j and fail!</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#3</span><span class="lang">$L = \{a^{n!} \mid n \ge 1\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant. We may assume $n \ge 2$ (any larger number also works as a pumping constant).</span>
+<span class="k">Choose</span><span>$w = a^{n!} \in L$, with $|w| = n! \ge n$.</span>
+<span class="k">Split</span><span>$y = a^k$ with $1 \le k \le n$.</span>
+<span class="k">Pump (k=2)</span><span>$|xy^2z| = n! + k$.</span>
+<span class="k">Contradict</span><span>$n! &lt; n! + k \le n! + n &lt; n! + n \cdot n! = (n+1)!$ (since $n! \ge 2$). The length lies <b>strictly between</b> the consecutive factorials $n!$ and $(n+1)!$, so it is not a factorial and $xy^2z \notin L$. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> the "squeeze between consecutive members" argument. Reused in #8 and #10.</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#4</span><span class="lang">$L = \{a^p \mid p \text{ is prime}\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>a prime $p \ge n + 2$ (there are infinitely many primes) and $w = a^p \in L$.</span>
+<span class="k">Split</span><span>$y = a^m$ with $1 \le m \le n$, so $|xz| = p - m$.</span>
+<span class="k">Pump (k = p−m)</span><span>Pump $k = p - m$ times: $|xy^{\,p-m}z| = (p - m) + (p-m)\,m = (p - m)(1 + m)$.</span>
+<span class="k">Contradict</span><span>$1 + m \ge 2$ and $p - m \ge p - n \ge 2$, so the length is a product of two numbers ≥ 2, i.e. <b>not prime</b>, and the string ∉ L. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> choose the number of pumps so that the new length <b>factorises</b>. (Hopcroft Example 4.3.)</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#5</span><span class="lang">$L = \{w \mid n_a(w) &lt; n_b(w)\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$s = a^nb^{n+1} \in L$ (n a's &lt; n+1 b's). We call it s because w is already used in the definition of L.</span>
+<span class="k">Split</span><span>$|xy| \le n$, so $y = a^k$, $1 \le k \le n$.</span>
+<span class="k">Pump (k=2)</span><span>$xy^2z = a^{n+k}b^{n+1}$.</span>
+<span class="k">Contradict</span><span>$n_a = n + k \ge n + 1 = n_b$, so $n_a &lt; n_b$ fails and the string ∉ L. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> the same as #2. Order inside w doesn't matter to L, but choosing the a's first lets |xy| ≤ n trap y.</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#6</span><span class="lang">$L = \{w \mid n_a(w) = n_b(w)\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$s = a^nb^n \in L$, $|s| = 2n \ge n$.</span>
+<span class="k">Split</span><span>$y = a^k$, $1 \le k \le n$.</span>
+<span class="k">Pump (k=0)</span><span>$xz = a^{n-k}b^n$.</span>
+<span class="k">Contradict</span><span>$n - k \ne n$, so the numbers of a's and b's are unequal and $xz \notin L$. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">⚠️ <b>Don't</b> choose $s = (ab)^n$: the demon can take $y = ab$, and pumping keeps the counts equal, so you lose the game.</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#7</span><span class="lang">$L = \{ww \mid w \in \{a,b\}^*\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$s = a^nb\,a^nb \in L$ (it is $uu$ with $u = a^nb$), $|s| = 2n + 2 \ge n$.</span>
+<span class="k">Split</span><span>$|xy| \le n$, so y lies in the first block: $y = a^k$, $1 \le k \le n$.</span>
+<span class="k">Pump (k=2)</span><span>$t = xy^2z = a^{n+k}\,b\,a^n\,b$.</span>
+<span class="k">Contradict</span><span>Suppose $t = uu$. t has exactly two b's, so each u has exactly one b. t ends in b, so u ends in b, i.e. $u = a^mb$ and $t = a^mba^mb$. Comparing gives $m = n + k$ and $m = n$, so $k = 0$, which is impossible. So $t \notin L$ and <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> a b acts as a <b>marker</b> between the halves, so pumping the first half breaks the symmetry.</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#8</span><span class="lang">$L = \{a^n \mid n = k^2,\ k \ge 0\}$ (perfect squares)</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$w = a^{n^2} \in L$, with $|w| = n^2 \ge n$.</span>
+<span class="k">Split</span><span>$y = a^j$ with $1 \le j \le n$.</span>
+<span class="k">Pump (k=2)</span><span>$|xy^2z| = n^2 + j$.</span>
+<span class="k">Contradict</span><span>$n^2 &lt; n^2 + j \le n^2 + n &lt; n^2 + 2n + 1 = (n+1)^2$. The length is strictly between consecutive squares, so it is not a square and the string ∉ L. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> the gap between consecutive squares is 2n + 1, and you can add at most n.</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#9</span><span class="lang">$L = \{ww^R \mid w \in \{a,b\}^*\}$ (even palindromes)</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$s = a^n\,bb\,a^n \in L$ (it is $uu^R$ with $u = a^nb$), $|s| = 2n + 2 \ge n$.</span>
+<span class="k">Split</span><span>$y = a^k$, $1 \le k \le n$, inside the first block.</span>
+<span class="k">Pump (k=0)</span><span>$t = xz = a^{n-k}\,bb\,a^n$.</span>
+<span class="k">Contradict</span><span>Every string $ww^R$ is a palindrome. But the reverse of t is $a^n\,bb\,a^{n-k} \ne t$ (as $n - k \ne n$), so t is not a palindrome and $t \notin L$. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> to escape "palindrome" languages, break the mirror symmetry on one side only.</div></div>
+
+<div class="pl-card"><div class="plh"><span class="n">#10</span><span class="lang">$L = \{0^m \mid m \text{ is a power of } 2\}$</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is regular; let n be the pumping constant.</span>
+<span class="k">Choose</span><span>$w = 0^{2^n} \in L$, with $|w| = 2^n \ge n$.</span>
+<span class="k">Split</span><span>$y = 0^k$ with $1 \le k \le n$.</span>
+<span class="k">Pump (k=2)</span><span>$|xy^2z| = 2^n + k$.</span>
+<span class="k">Contradict</span><span>$2^n &lt; 2^n + k \le 2^n + n &lt; 2^n + 2^n = 2^{n+1}$ (since $n &lt; 2^n$). The length lies strictly between consecutive powers of 2, so the string ∉ L. <b>L is not regular</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> squeeze between $2^n$ and $2^{n+1}$, the same idea as #3 and #8.</div></div>
+
+<h2>Summary table (revise from this)</h2>
+<table class="grid full">
+<thead><tr><th>#</th><th class="l">Language</th><th class="l">Choose</th><th class="l">Pump</th><th class="l">Why the result ∉ L</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>$a^nb^n$</td><td>$a^nb^n$</td><td>k = 0</td><td>a's ≠ b's</td></tr>
+<tr><td>2</td><td>$a^ib^j,\ i&lt;j$</td><td>$a^nb^{n+1}$</td><td>k = 2</td><td>a's ≥ b's</td></tr>
+<tr><td>3</td><td>$a^{n!}$</td><td>$a^{n!}$</td><td>k = 2</td><td>$n! &lt; \text{len} &lt; (n+1)!$</td></tr>
+<tr><td>4</td><td>$a^{\text{prime}}$</td><td>$a^p,\ p \ge n+2$</td><td>k = p − |y|</td><td>len = (p−k)(1+k), composite</td></tr>
+<tr><td>5</td><td>$n_a &lt; n_b$</td><td>$a^nb^{n+1}$</td><td>k = 2</td><td>$n_a \ge n_b$</td></tr>
+<tr><td>6</td><td>$n_a = n_b$</td><td>$a^nb^n$</td><td>k = 0</td><td>$n_a \ne n_b$</td></tr>
+<tr><td>7</td><td>$ww$</td><td>$a^nba^nb$</td><td>k = 2</td><td>halves differ</td></tr>
+<tr><td>8</td><td>$a^{k^2}$</td><td>$a^{n^2}$</td><td>k = 2</td><td>$n^2 &lt; \text{len} &lt; (n+1)^2$</td></tr>
+<tr><td>9</td><td>$ww^R$</td><td>$a^nbba^n$</td><td>k = 0</td><td>not a palindrome</td></tr>
+<tr><td>10</td><td>$0^{2^m}$</td><td>$0^{2^n}$</td><td>k = 2</td><td>$2^n &lt; \text{len} &lt; 2^{n+1}$</td></tr>
+</tbody></table>
+
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Mistakes that make the whole proof wrong</div>
+<ol>
+<li><b>Choosing the split yourself</b> ("let x = a, y = a"). The demon chooses! Your argument must work for <b>every</b> split with |xy| ≤ n, |y| ≥ 1.</li>
+<li><b>Choosing a number for n</b> ("let n = 3"). n is unknown. Keep it as a letter.</li>
+<li><b>Choosing w ∉ L</b>, or w shorter than n (e.g. w = aabb).</li>
+<li><b>Using the lemma to prove a language IS regular.</b> Impossible: the lemma is only a <i>necessary</i> condition. To prove regularity, build a DFA or an RE.</li>
+<li>Forgetting to <b>state the contradiction</b> and the conclusion at the end.</li>
+</ol>
+</div>

@@ -1,0 +1,13 @@
+{
+  "name": "fafl-guide",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Build sources for the FAFL (CS53) CIE-1 survival guide PDF",
+  "author": "jnanottamgy",
+  "scripts": {
+    "build": "python3 src/build.py"
+  },
+  "dependencies": {
+    "katex": "^0.16.11"
+  }
+}

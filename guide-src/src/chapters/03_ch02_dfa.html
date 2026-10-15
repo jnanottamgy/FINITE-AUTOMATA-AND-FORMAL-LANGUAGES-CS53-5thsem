@@ -1,0 +1,153 @@
+<!--meta
+part: II
+title: Deterministic Finite Automata
+subtitle: The simplest machine, and the one every other topic is built on
+stars: 2
+time: 45 min
+short: CH 2 · DFA
+chips: Definition 9
+toc: 5-tuple · diagram · table · δ̂ · language · dead state
+learn: Define a DFA as a 5-tuple (Def 9) ;; Draw a DFA as a diagram and as a transition table ;; Run a DFA on a string and decide accept or reject ;; Use the extended transition function δ̂ ;; Explain what a dead (trap) state is and why it is needed
+-->
+
+<h2>The idea: a machine with a tiny memory</h2>
+
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>A <b>DFA</b> is a machine that can only remember <b>which state it is in</b>. It reads the input string <b>one symbol at a time, left to right, exactly once</b>. For every symbol it follows exactly <b>one arrow</b> to the next state. When the string ends, it looks at the state it stopped in: a <b>final</b> state means ACCEPT, anything else means REJECT.</p>
+</div>
+
+<p>Here is the smallest interesting example: a light bulb with one push-button <code>p</code>.</p>
+{{light_switch}}
+<p>The states <b>OFF</b> and <b>ON</b> are the machine's entire memory. It cannot count how many times you pressed. It only knows whether the light is currently on or off, and that is enough to decide whether the number of presses was odd.</p>
+
+<div class="box key"><div class="bh"><span class="ico">✅</span>The word "deterministic"</div>
+<p><b>Deterministic</b> means <mark>no choices, no guessing</mark>. From every state, on every input symbol, there is <b>exactly one</b> next state. Given the same input, a DFA always does exactly the same thing.</p>
+</div>
+
+<h2>Formal definition: the 5-tuple <span class="tag stars">★★☆</span></h2>
+
+<div class="ans"><div class="ah">✍️ Def 9: Define a DFA <span class="r">4–5 marks</span></div>
+<p>A <b>Deterministic Finite Automaton (DFA)</b> is a 5-tuple
+$$A = (Q,\ \Sigma,\ \delta,\ q_0,\ F)$$ where</p>
+<ol>
+  <li>$Q$ is a <b>finite set of states</b>;</li>
+  <li>$\Sigma$ is a finite set of <b>input symbols</b> (the alphabet);</li>
+  <li>$\delta$ is the <b>transition function</b>, $\delta : Q \times \Sigma \rightarrow Q$. It takes a state and an input symbol and returns <mark>exactly one</mark> state;</li>
+  <li>$q_0 \in Q$ is the <b>start state</b>;</li>
+  <li>$F \subseteq Q$ is the set of <b>final (accepting) states</b>.</li>
+</ol>
+<p>The DFA accepts a string $w$ if, starting from $q_0$ and following $\delta$ for each symbol of $w$, it ends in a state of $F$.</p>
+</div>
+
+<table class="grid full">
+<thead><tr><th class="l">Part</th><th class="l">Name</th><th class="l">What it really means</th><th class="l">In the light-bulb machine</th></tr></thead>
+<tbody>
+<tr><td><b>Q</b></td><td>states</td><td>the machine's possible "memories"</td><td>{OFF, ON}</td></tr>
+<tr><td><b>Σ</b></td><td>alphabet</td><td>the symbols it can read</td><td>{p}</td></tr>
+<tr><td><b>δ</b></td><td>transition function</td><td>the arrows: "in state q, reading a, go to …"</td><td>δ(OFF, p) = ON, δ(ON, p) = OFF</td></tr>
+<tr><td><b>q<sub>0</sub></b></td><td>start state</td><td>where every run begins</td><td>OFF</td></tr>
+<tr><td><b>F</b></td><td>final states</td><td>"happy" states: ending here means ACCEPT</td><td>{ON}</td></tr>
+</tbody></table>
+
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick for the order Q, Σ, δ, q₀, F</div>
+<p><b>"Quality Students Don't Quit Finals"</b>: <b>Q</b>-uality, <b>S</b>(Σ)-tudents, <b>D</b>(δ)-on't, <b>Q</b>(q₀)-uit, <b>F</b>-inals.</p>
+<p>And the type of δ: <b>δ : Q × Σ → Q</b>, i.e. "(state, symbol) in, <b>one</b> state out".</p>
+</div>
+
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps in the definition</div>
+<ul>
+  <li>Writing $\delta : Q \times \Sigma \rightarrow 2^Q$ for a DFA. That is the <b>NFA</b> type (Chapter 4). A DFA returns a <b>single</b> state.</li>
+  <li>Writing $q_0 \subseteq Q$. The start state is <b>one element</b>: $q_0 \in Q$. The final states form a <b>subset</b>: $F \subseteq Q$.</li>
+  <li>Forgetting that $F$ may be empty (then nothing is accepted), or may contain $q_0$ (then ε is accepted).</li>
+</ul>
+</div>
+
+<h2>Three ways to show the same DFA</h2>
+<p>Examiners love "give the transition diagram <i>and</i> the transition table". Let's see all three forms for one machine: <b>DFA A accepts all strings over {0, 1} that contain <code>01</code> as a substring</b>.</p>
+
+<h3>① Transition diagram</h3>
+{{ex21_diagram}}
+<p><b>How to read it.</b> Circles are states. The <span class="c-start">blue arrow labelled "start"</span> marks $q_0$. The <span class="c-final">double green circle</span> is a final state. An arrow from $p$ to $q$ labelled $a$ means $\delta(p, a) = q$. A loop means "stay where you are".</p>
+<p><b>Why it works.</b> $q_0$ means "I haven't seen a 0 yet". $q_2$ means "I just saw a 0, waiting for a 1". $q_1$ means "I have seen 01, so I'm happy forever".</p>
+
+<div class="row top">
+<div>
+<h3>② Transition table</h3>
+{{ex21_table}}
+<p class="small"><span class="c-start">→</span> marks the start state, <span class="c-final">*</span> marks final states. Each cell is $\delta(\text{row}, \text{column})$.</p>
+</div>
+<div>
+<h3>③ The 5-tuple</h3>
+<p>$A = (\{q_0, q_1, q_2\},\ \{0,1\},\ \delta,\ q_0,\ \{q_1\})$</p>
+<p>where δ is given by the table, e.g. $\delta(q_0,0) = q_2$, $\delta(q_2,1) = q_1$.</p>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div>
+<p>In a DFA table <b>every cell has exactly one state</b>. If you find an empty cell, you forgot a transition. Add a dead state (§2.7).</p></div>
+</div>
+</div>
+
+<h2>Running a DFA on a string</h2>
+<p>Start in $q_0$ and follow one arrow per symbol. These <b>traces</b> show each step:</p>
+{{ex21_traces}}
+<p><code>1001</code> contains <code>01</code> (positions 3–4), so it is accepted. <code>1100</code> and <code>0</code> never see a 1 after a 0, so they are rejected.</p>
+
+<h2>The extended transition function δ̂ ("delta-hat")</h2>
+<p>δ moves on <b>one symbol</b>. We also want a function that moves on a <b>whole string</b>. That function is $\dhat$.</p>
+
+<div class="ans"><div class="ah">✍️ Define δ̂ for a DFA <span class="r">3 marks</span></div>
+<p>The <b>extended transition function</b> $\dhat : Q \times \Sigma^* \rightarrow Q$ is defined by induction on the length of the string:</p>
+<ul>
+  <li><b>Basis:</b> $\dhat(q, \varepsilon) = q$. (Reading nothing, you stay where you are.)</li>
+  <li><b>Induction:</b> if $w = xa$ (x is a string, a is its last symbol), then $\dhat(q, w) = \delta\big(\dhat(q, x),\ a\big)$.</li>
+</ul>
+<p>In words: to process $xa$, first process $x$, then take one more step on $a$.</p>
+</div>
+
+<p>Computing $\dhat(q_0, 1001)$ on DFA A, one symbol at a time:</p>
+{{dhat_table}}
+<p>$\dhat(q_0, 1001) = q_1 \in F$, so <code>1001</code> is accepted, which matches the trace above.</p>
+
+<h2>The language of a DFA</h2>
+<div class="ans"><div class="ah">✍️ Language of a DFA · regular language <span class="r">2 marks</span></div>
+<p>The <b>language accepted</b> by a DFA $A = (Q, \Sigma, \delta, q_0, F)$ is
+$$L(A) = \{\, w \in \Sigma^* \mid \dhat(q_0, w) \in F \,\}$$
+the set of all strings that take the start state to a final state.</p>
+<p>A language $L$ is a <b>regular language</b> if $L = L(A)$ for some DFA $A$.</p>
+</div>
+<p>For DFA A: $L(A) = \{x01y \mid x, y \in \{0,1\}^*\}$, all strings with 01 somewhere inside.</p>
+
+<h2>The dead state (trap state)</h2>
+<div class="row top">
+<div>
+{{dead_demo}}
+</div>
+<div class="auto">
+{{dead_table}}
+</div>
+</div>
+<div class="box def"><div class="bh"><span class="ico">📘</span>Definition</div>
+<p>A <b>dead state</b> (trap state) is a <mark>non-final state with every transition looping back to itself</mark>. Once the machine enters it, the string can <b>never</b> be accepted.</p>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Why we need it</div>
+<p>A DFA's δ must be defined for <b>every</b> (state, symbol) pair. When a symbol makes acceptance impossible, we still have to send the machine <i>somewhere</i>. That somewhere is the dead state.</p>
+</div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div>
+<p>Some textbooks allow you to "leave out" the dead state and say "all missing transitions go to a dead state". In an exam answer it is <b>safer to draw it</b> (in red if you have a red pen). It shows the examiner that your δ is complete.</p>
+</div>
+
+<h2>Exam-ready answer: "Define DFA and explain with an example"</h2>
+<div class="ans split"><div class="ah">✍️ Full answer <span class="r">6–8 marks</span></div>
+<p><b>Definition.</b> A DFA is a 5-tuple $A = (Q, \Sigma, \delta, q_0, F)$ where $Q$ is a finite set of states, $\Sigma$ a finite input alphabet, $\delta: Q \times \Sigma \to Q$ the transition function, $q_0 \in Q$ the start state, and $F \subseteq Q$ the set of final states. For each state and input symbol there is <b>exactly one</b> next state.</p>
+<p><b>Example.</b> A DFA accepting all strings over {0,1} containing the substring 01:
+$A = (\{q_0, q_1, q_2\}, \{0,1\}, \delta, q_0, \{q_1\})$ with δ: $\delta(q_0,0)=q_2$, $\delta(q_0,1)=q_0$, $\delta(q_2,0)=q_2$, $\delta(q_2,1)=q_1$, $\delta(q_1,0)=\delta(q_1,1)=q_1$.</p>
+<p><b>[Draw the transition diagram and the transition table from §2.3.]</b></p>
+<p><b>Working.</b> On 1001: $q_0 \xrightarrow{1} q_0 \xrightarrow{0} q_2 \xrightarrow{0} q_2 \xrightarrow{1} q_1$. Since $q_1 \in F$, 1001 is accepted.</p>
+<p><b>Language.</b> $L(A) = \{w \mid \dhat(q_0,w) \in F\} = \{x01y \mid x,y \in \{0,1\}^*\}$.</p>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Quick check</div>
+<ol>
+<li>Can a DFA have two arrows labelled <code>a</code> leaving the same state? → <b>No.</b> That would be a choice, which makes it an NFA.</li>
+<li>If $q_0 \in F$, which special string is accepted? → <b>ε</b>, because $\dhat(q_0, \varepsilon) = q_0 \in F$.</li>
+<li>How many cells does the transition table of a DFA with 5 states over {a, b} have? → $5 \times 2 = 10$, each holding exactly one state.</li>
+</ol>
+</div>

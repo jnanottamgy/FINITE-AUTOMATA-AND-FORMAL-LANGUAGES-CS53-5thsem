@@ -1,0 +1,106 @@
+<!--meta
+part: IV
+title: State Elimination: DFA → RE
+subtitle: Delete states one by one and let the arrows carry regular expressions
+stars: 3
+time: 50 min
+short: CH 14 · STATE ELIMINATION
+chips: 3 solved problems
+toc: the core rule · 2-state formula · 3 solved problems
+learn: Apply the core rule R4 + R1 R2* R3 when deleting a state ;; Use the 2-state formula (R + SU*T)*SU* and the 1-state formula R* ;; Handle several final states (one RE per final, then add them) ;; Solve Hopcroft Example 3.6 and the divisible-by-3 DFA ;; Present a clean exam answer
+-->
+
+<h2>The idea: arrows that carry REs</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>Imagine a metro map. If you <b>close a station</b>, you must replace every route that passed <i>through</i> it with a direct route. That route is "go in, circle at the station as long as you like, come out". In state elimination, arrows are labelled with <b>regular expressions</b> instead of single symbols. We delete states one by one until only the start and a final state are left. The label on the remaining arrow (or loop) is the answer.</p>
+</div>
+
+<h2>The core rule (memorise this picture) <span class="tag stars">★★★</span></h2>
+{{se_formula}}
+<div class="formula"><div class="fh">Eliminating state s</div>
+$$\text{new label}(q \to p) \;=\; \underbrace{R_4}_{\text{old direct arrow}} \;+\; \underbrace{R_1}_{\text{in}}\;\underbrace{R_2^{\,*}}_{\text{loop}}\;\underbrace{R_3}_{\text{out}}$$
+<div class="note">do this for EVERY pair (q, p) with q → s and s → p · if s has no loop, drop R₂* · if there was no direct arrow, drop R₄</div></div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "IN · LOOP* · OUT, plus the OLD road"</div>
+<p>Say it out loud while you work: <b>"in, loop-star, out… plus old"</b>. Forgetting the "plus old" ($R_4$) is the most common error.</p>
+</div>
+
+<h2>The procedure (Hopcroft's method)</h2>
+<ol class="steps">
+<li><b>Prepare:</b> delete dead states (they can't reach a final state). Merge parallel arrows into one with + (an arrow labelled "0, 1" becomes <code>0+1</code>).</li>
+<li><b>For each final state q</b>, separately: eliminate <b>every</b> state except the start state $q_0$ and q.</li>
+<li><b>Read off the answer</b> using one of the two formulas below.</li>
+<li><b>Final RE</b> = the <b>sum (+)</b> of the REs obtained for each final state.</li>
+</ol>
+<div class="row top">
+<div>{{se_two_state}}
+<div class="formula" style="margin-top:0"><div class="fh">2 states left (start ≠ final)</div>$$(R + SU^*T)^*\,SU^*$$</div></div>
+<div>{{se_one_state}}
+<div class="formula" style="margin-top:0"><div class="fh">start = final</div>$$R^*$$</div></div>
+</div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Reading the 2-state formula</div>
+<p>$(R + SU^*T)^*$: wander around the start, either by its own loop R or by a round-trip "go to final, loop there, come back" ($SU^*T$). Then $SU^*$: make the final trip to the final state and loop there. If an arrow is missing, its label is ∅. Use $\emptyset R = \emptyset$ and $\emptyset^* = \varepsilon$ to simplify.</p>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Style B (always works, no formula to remember)</div>
+<p>Add a <b>new start state S</b> with an ε-arrow to $q_0$, and a <b>new final state F</b> with ε-arrows from every old final state. Then eliminate <b>all</b> the old states using only the core rule. The single arrow S → F carries the answer. This handles several final states automatically.</p>
+</div>
+
+<h2>Example 1: strings ending in 1 (both styles)</h2>
+<div class="row">
+<div>{{se_ex1}}</div>
+<div><p><b>Style A:</b> two states are already left. Read off <b>R = 0</b> (loop on A), <b>S = 1</b> (A→B), <b>T = 0</b> (B→A), <b>U = 1</b> (loop on B).</p>
+<p>$(R + SU^*T)^*SU^* = $ {{se1_re}}</p></div>
+</div>
+<p><b>Style B:</b> add S and F, then eliminate B (in: A→B = 1, loop: 1, out: B→A = 0 and B→F = ε):</p>
+<div class="row">
+<div>{{se_ex1_b}}</div>
+<div>{{se_ex1_b2}}</div>
+</div>
+<p>Eliminate A (in: S→A = ε, loop: $0 + 11^*0$, out: $11^*$): $\varepsilon(0 + 11^*0)^*11^* = (0+11^*0)^*11^*$, <mark class="g">the same answer</mark>.</p>
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>Is it right? Simplify!</div>
+<p>The language is "ends in 1", whose obvious RE is $(0+1)^*1$. Both REs describe the same language (verified by computer up to length 12). In an exam, the unsimplified form is fully correct. You may add "$= (0+1)^*1$" as a bonus.</p>
+</div>
+
+<h2>Example 2: Hopcroft Example 3.6 (two final states) <span class="tag stars">★★★</span></h2>
+<p class="qq"><b>Q.</b> Convert the automaton below (it accepts strings with a 1 in the 2nd or 3rd position from the end) to an RE by state elimination.</p>
+{{se_ex2_a}}
+{{se_ex2_b}}
+{{se_ex2_c}}
+{{se_ex2_d}}
+<ul>
+<li><b>Final C:</b> R = 0+1, S = 1(0+1), T = ∅, U = ∅. So $(R + S U^* T)^* S U^* = (0+1)^*\,1(0+1)$, because $\emptyset^* = \varepsilon$ and $S\emptyset^*\emptyset = \emptyset$.</li>
+<li><b>Final D:</b> R = 0+1, S = 1(0+1)(0+1), T = U = ∅, giving $(0+1)^*1(0+1)(0+1)$.</li>
+</ul>
+<div class="formula"><div class="fh">Answer = sum over the final states</div>
+{{se2_re}}</div>
+
+<h2>Example 3: binary numbers divisible by 3 <span class="tag stars">★★★</span></h2>
+<p class="qq"><b>Q.</b> Find an RE for the DFA of Chapter 3 that accepts binary multiples of 3.</p>
+{{se_ex3_a}}
+<div class="row">
+<div>{{se_ex3_b}}</div>
+<div>{{se_ex3_c}}</div>
+</div>
+<p><b>Eliminate 2</b>: in = 1→2 on <code>0</code>, loop = <code>1</code>, out = 2→1 on <code>0</code>. Pair (1, 1): old label ∅, so the new loop on 1 is $0\,1^*\,0$.<br>
+<b>Eliminate 1</b>: in = 0→1 on <code>1</code>, loop = $01^*0$, out = 1→0 on <code>1</code>. Pair (0, 0): old loop <code>0</code>, so the new loop is $0 + 1(01^*0)^*1$.<br>
+Start = final, so the answer is $R^*$:</p>
+<div class="formula"><div class="fh">Binary multiples of 3</div>{{se3_re}}<div class="note">verified by computer on all binary strings up to length 13</div></div>
+
+<h2>Writing it in the exam</h2>
+<div class="ans split"><div class="ah">✍️ Template: "Obtain the RE for the given DFA using state elimination" <span class="r">8–10 marks</span></div>
+<ol>
+<li>Remove dead or unreachable states. Write the arrow labels as REs (merge parallel arrows with +).</li>
+<li>State the order of elimination: "We eliminate B, then …".</li>
+<li>For each eliminated state, write the in / loop / out labels and the new label using $R_4 + R_1R_2^*R_3$. <b>Draw the automaton after each step.</b></li>
+<li>For each final state, write R, S, T, U and apply $(R+SU^*T)^*SU^*$, or $R^*$ if start = final.</li>
+<li>Answer = the sum over all final states. Simplify if you can, but it isn't required.</li>
+</ol>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps</div>
+<ol>
+<li>Forgetting the <b>old direct arrow</b> $R_4$ when patching a path.</li>
+<li>Forgetting the <b>star on the loop</b> ($R_2^*$, not $R_2$).</li>
+<li>Missing a pair: if s has 2 incoming and 2 outgoing arrows, you must patch <b>2 × 2 = 4</b> pairs, including pairs like (q, q) that create a loop.</li>
+<li>With Hopcroft's method, eliminating the start state or the final state you are currently working on.</li>
+<li>Forgetting to <b>add</b> (+) the REs of different final states.</li>
+</ol>
+</div>

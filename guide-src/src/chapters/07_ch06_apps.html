@@ -1,0 +1,68 @@
+<!--meta
+part: II
+title: Applications of Finite Automata
+subtitle: Where DFAs, NFAs and ε-NFAs show up in real life (Def 12)
+stars: 1
+time: 20 min
+short: CH 6 · APPLICATIONS
+chips: Definition 12
+toc: lexers · text search (web/ebay) · decimal numbers · protocols
+learn: List 6+ applications of DFA with one-line explanations ;; Explain the keyword-search NFA (web / ebay) ;; Explain the decimal-number ε-NFA ;; Write a 5-mark "applications" answer
+-->
+
+<h2>Applications of DFA</h2>
+<p>A DFA is perfect whenever a system has <b>a fixed, small number of situations</b> and moves between them on <b>events</b>. Because it never has to guess, a DFA runs in a single left-to-right pass, which makes it fast and easy to put into code or hardware.</p>
+<table class="grid full">
+<thead><tr><th class="l">Application</th><th class="l">States are…</th><th class="l">Input symbols are…</th></tr></thead>
+<tbody>
+<tr><td><b>1. Lexical analyser</b> (first phase of a compiler)</td><td>"inside an identifier", "inside a number", "saw =", …</td><td>characters of the program</td></tr>
+<tr><td><b>2. Text search / pattern matching</b> (Ctrl+F, <code>grep</code>)</td><td>how much of the pattern has matched so far</td><td>characters of the document</td></tr>
+<tr><td><b>3. Vending machines, lifts, traffic lights</b></td><td>₹0 / ₹5 / ₹10 inserted; floor numbers; red / green / yellow</td><td>coins, button presses, timer ticks</td></tr>
+<tr><td><b>4. Digital circuits</b> (sequential circuits, counters)</td><td>flip-flop contents</td><td>clock pulses and input bits</td></tr>
+<tr><td><b>5. Communication protocols</b> (TCP handshake, ATM/PIN entry)</td><td>CLOSED, SYN-SENT, ESTABLISHED, …</td><td>messages received</td></tr>
+<tr><td><b>6. Input validation &amp; spell checking</b></td><td>"valid so far" / "invalid"</td><td>typed characters</td></tr>
+<tr><td><b>7. Games &amp; AI characters</b></td><td>idle, chase, attack, flee</td><td>game events</td></tr>
+<tr><td><b>8. Verifying systems</b> (model checking)</td><td>system configurations</td><td>actions / events</td></tr>
+</tbody></table>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "LTV-CPI-GV"</div>
+<p><b>L</b>exer · <b>T</b>ext search · <b>V</b>ending machine · <b>C</b>ircuits · <b>P</b>rotocols · <b>I</b>nput validation · <b>G</b>ames · <b>V</b>erification. Say it as "<b>Let The Vendor Cook Pani-puri In Goa, Vro</b>" 😄</p>
+</div>
+
+<h2>Application of NFA: searching text for keywords <span class="tag stars">★★☆</span></h2>
+<p>Suppose a search engine must find every document containing the word <b>web</b> or <b>ebay</b>. The NFA almost writes itself:</p>
+{{text_search_nfa}}
+<ol class="steps">
+<li><b>Start state loops on every character (Σ):</b> "the keyword hasn't started yet". It keeps reading the document.</li>
+<li><b>At each character it also <i>guesses</i></b> "maybe a keyword starts here" and branches into the <code>w-e-b</code> chain or the <code>e-b-a-y</code> chain.</li>
+<li><b>A final state</b> (4 or 8) means a keyword has just been found.</li>
+<li>To <b>implement</b> it, convert it to a DFA with the subset construction (Chapter 8). For keyword NFAs the DFA has <b>no more states than the NFA</b>, so it is cheap to build and runs in one pass.</li>
+</ol>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Why an NFA here?</div>
+<p>Designing the DFA directly needs all the "fallback" arrows from Chapter 3. With an NFA, the self-loop on the start state does the fallback work for free. <mark>NFA = easy to design. DFA = easy to run.</mark></p>
+</div>
+
+<h2>Applications of ε-NFA</h2>
+<h3>(a) Recognising decimal numbers</h3>
+{{decimal_enfa}}
+<p>A number = optional sign, digits, a decimal point, more digits, with at least one digit on one side of the point. The <span class="c-eps">ε</span> on $q_0 \to q_1$ makes the sign optional ("take it or skip it"), and the <span class="c-eps">ε</span> on $q_3 \to q_5$ lets the machine stop after the last digit. Accepted: <code>5.2</code>, <code>+.6</code>, <code>-12.</code>. Rejected: <code>.</code>, <code>+-3</code>.</p>
+<h3>(b) Turning regular expressions into machines</h3>
+<p>Tools like <b>LEX / Flex</b> (compiler generators) and <code>grep</code> convert a regular expression into an ε-NFA by gluing small pieces with ε-arrows (Chapter 13). Then they convert that into a DFA (Chapter 9) to run it fast. The ε-NFA is the glue of the whole pipeline:</p>
+<p class="center"><span class="pill e">Regular expression</span> → <span class="pill e">ε-NFA</span> → <span class="pill">DFA</span> → <span class="pill f">minimised DFA</span> → <span class="pill s">fast scanner code</span></p>
+<h3>(c) Combining machines</h3>
+<p>Union, concatenation and star of languages are each one or two ε-arrows (Chapter 13). Building "keywords OR identifiers OR numbers" for a programming language becomes "draw each machine, then join them with ε".</p>
+
+<h2>Exam-ready answer</h2>
+<div class="ans split"><div class="ah">✍️ "List the applications of finite automata (DFA / NFA / ε-NFA)" <span class="r">5 marks</span></div>
+<ol>
+<li><b>Lexical analysis:</b> the lexical analyser of a compiler uses DFAs to recognise tokens such as identifiers, keywords and numbers.</li>
+<li><b>Text search:</b> an NFA can search for keywords (e.g. "web", "ebay") in documents. It is converted to a DFA for efficient, single-pass searching.</li>
+<li><b>Pattern matching</b> in editors and tools like <code>grep</code> uses regular expressions, which are converted to ε-NFAs and then DFAs.</li>
+<li><b>Control systems</b> such as vending machines, elevators and traffic lights are designed as finite-state machines.</li>
+<li><b>Digital circuit design:</b> sequential circuits and counters are finite automata.</li>
+<li><b>Communication protocols</b> (e.g. TCP connection set-up, ATM transactions) are specified and verified as finite automata.</li>
+<li><b>ε-NFA:</b> used to recognise structured strings like decimal numbers, and to build automata from regular expressions easily (union, concatenation, star).</li>
+</ol>
+</div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div>
+<p>If the question says "application of <b>NFA</b>", lead with <b>text search (web/ebay)</b> and draw the small diagram. If it says "<b>ε-NFA</b>", lead with <b>decimal numbers</b> and <b>RE → automaton</b>. A diagram in a theory answer earns easy extra marks.</p>
+</div>

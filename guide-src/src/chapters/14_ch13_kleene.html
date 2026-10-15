@@ -1,0 +1,71 @@
+<!--meta
+part: IV
+title: Kleene's Theorem
+subtitle: Finite automata and regular expressions describe exactly the same languages
+stars: 2
+time: 40 min
+short: CH 13 · KLEENE'S THEOREM
+chips: Theorem | RE → ε-NFA
+toc: statement · RE → ε-NFA (Thompson) · FA → RE · proof
+learn: State Kleene's theorem precisely ;; Build an ε-NFA for any RE from the 6 basic pieces ;; Construct the ε-NFA for (a+b)*abb ;; Explain the FA → RE direction (R<sub>ij</sub><sup>(k)</sup> and state elimination) ;; Write the full theorem answer
+-->
+
+<h2>The statement</h2>
+<div class="ans"><div class="ah">✍️ Kleene's theorem <span class="r">statement: 2 marks</span></div>
+<p><b>A language is accepted by a finite automaton if and only if it is denoted by a regular expression.</b></p>
+<p>Equivalently: the class of languages accepted by DFAs (= NFAs = ε-NFAs) is exactly the class of languages described by REs, namely the <b>regular languages</b>.</p>
+</div>
+<p>It has two halves, and each half is a conversion you already know (or will in a minute):</p>
+<div class="vs">
+<div class="box ex" style="margin:0"><div class="bh"><span class="ico">①</span>RE ⟹ FA</div>
+<p>Every RE has an ε-NFA. <b>Thompson's construction</b>: build it piece by piece (this chapter).</p></div>
+<div class="box def" style="margin:0"><div class="bh"><span class="ico">②</span>FA ⟹ RE</div>
+<p>Every DFA has an RE. Use the $R_{ij}^{(k)}$ formula or <b>state elimination</b> (Chapter 14).</p></div>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>"Kleene = Keen on both sides."</b> RE → ε-NFA → NFA → DFA → RE: a full circle. Since you can go around the circle, all four are equally powerful.</p>
+</div>
+
+<h2>Part ①: every RE has an ε-NFA <span class="tag stars">★★☆</span></h2>
+<p>We prove it by <b>induction on the structure of the RE</b>, building an ε-NFA with <b>one start state, one final state</b>, no arrows into the start and no arrows out of the final. <b>Basis</b>, for the three atoms:</p>
+{{th_basis}}
+<p><b>Induction</b>: assume R and S already have such machines (drawn as dashed boxes with their own start and final states):</p>
+{{th_union}}
+<div class="row top">
+<div>{{th_concat}}</div>
+<div>{{th_star}}</div>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Why this proves Part ①</div>
+<p>Every RE is built from the atoms using +, · and *. We have a machine for every atom and a recipe for every operation, so by induction <b>every RE gets an ε-NFA</b> accepting exactly its language.</p>
+</div>
+
+<h3>Worked example: ε-NFA for (a + b)*abb <span class="stars">★★★</span></h3>
+{{th_example}}
+<ol class="steps">
+<li><b>a</b> and <b>b</b>: basis pieces (2→3 on a, 4→5 on b).</li>
+<li><b>a + b</b>: new start 1 splits by ε to 2 and 4; ends 3 and 5 join by ε at 6.</li>
+<li><b>(a + b)*</b>: new start 0 and new end 7. Use ε 0→1 to enter, 6→1 to loop again, 6→7 to leave, and 0→7 to skip entirely.</li>
+<li><b>…abb</b>: concatenate the pieces for a, b and b (7→8→9→10).</li>
+</ol>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div>
+<p>Hopcroft joins concatenated pieces with an <b>ε-arrow</b> (final of R → start of S). Many textbooks (and the figure above) <b>merge</b> those two states instead, which saves states. Both are correct; say which you use. Don't simplify "obvious" ε-chains unless allowed. Examiners check that you followed the construction.</p>
+</div>
+
+<h2>Part ②: every finite automaton has an RE</h2>
+<p><b>Method 1, the $R_{ij}^{(k)}$ formula (Hopcroft Theorem 3.4).</b> Number the DFA's states 1 … n. Let $R_{ij}^{(k)}$ be an RE for all strings that take state $i$ to state $j$ <b>without passing through any state numbered above k</b> (the endpoints themselves don't count).</p>
+<ul>
+<li><b>Basis (k = 0):</b> $R_{ij}^{(0)}$ = the sum of the symbols on direct arcs from $i$ to $j$ (∅ if there are none). If $i = j$, also add ε.</li>
+<li><b>Induction:</b> $$R_{ij}^{(k)} = R_{ij}^{(k-1)} + R_{ik}^{(k-1)}\big(R_{kk}^{(k-1)}\big)^* R_{kj}^{(k-1)}$$ i.e. either avoid state k, or go to k, loop at k, and leave k.</li>
+<li><b>Answer:</b> the sum of $R_{1j}^{(n)}$ over all final states $j$ (state 1 = start).</li>
+</ul>
+<p><b>Method 2, state elimination</b>, does the same thing with pictures and is much faster by hand. It gets a whole chapter next.</p>
+
+<h2>Exam-ready answer</h2>
+<div class="ans split"><div class="ah">✍️ "State and prove Kleene's theorem" <span class="r">8–10 marks</span></div>
+<p><b>Statement.</b> A language L is regular (accepted by some finite automaton) if and only if L = L(R) for some regular expression R.</p>
+<p><b>Proof (RE ⟹ ε-NFA), by induction on the number of operators in R.</b> We show every RE R has an ε-NFA with exactly one start state, one final state, no arcs into the start and none out of the final.<br>
+<i>Basis:</i> for ε, ∅ and a, use the machines with an ε-arc, no arc, and an a-arc respectively. <b>[draw 3 diagrams]</b><br>
+<i>Induction:</i> for R + S, add a new start with ε-arcs to the starts of R and S, and ε-arcs from their finals to a new final. For RS, add an ε-arc from the final of R to the start of S. For R*, add a new start and final, with ε-arcs start→R, R-final→R-start, R-final→final, and start→final. <b>[draw 3 diagrams]</b> Each construction accepts exactly L(R+S), L(R)L(S) and L(R)* respectively. Hence every RE has an ε-NFA, and therefore (Chapter 9) a DFA.</p>
+<p><b>Proof (DFA ⟹ RE).</b> Number the states 1 … n and define $R_{ij}^{(k)}$ as above (basis and induction). By induction on k, $R_{ij}^{(k)}$ describes exactly the paths from i to j through states ≤ k. Then $L(A) = \sum_{j \in F} R_{1j}^{(n)}$. <i>(Or: state elimination.)</i></p>
+<p><b>Conclusion.</b> Both directions hold, so finite automata and regular expressions define the same class of languages. ∎</p>
+</div>

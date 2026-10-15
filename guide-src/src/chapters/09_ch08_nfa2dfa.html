@@ -1,0 +1,155 @@
+<!--meta
+part: III
+title: NFA → DFA: The Subset Construction
+subtitle: The most-asked 10-mark problem, done the textbook way and the fast way
+stars: 3
+time: 60 min
+short: CH 8 · NFA → DFA
+chips: 3 solved problems
+toc: textbook procedure · lazy method · 3 solved problems
+learn: Explain why a DFA state = a set of NFA states ;; Write the textbook 5-step procedure (Procedure NFA_DFA) ;; Convert any NFA to a DFA fast with the lazy (reachable-only) method ;; Handle the empty set ∅ correctly (dead state) ;; Present the answer: table, renaming, diagram, check
+-->
+
+<h2>The idea in one picture</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Remember Chapter 4?</div>
+<p>To run an NFA we tracked <b>the set of states the clones are in</b>, like $\{q_0\} \to \{q_0,q_1\} \to \{q_0,q_2\}$. Each of those sets depends <b>only</b> on the input read so far, never on a guess. So we can build a DFA whose <mark>states ARE these sets</mark>. That's the whole trick, and it is called the <b>subset construction</b>.</p>
+</div>
+<div class="formula"><div class="fh">The subset construction in one line</div>
+$$\delta_D(S, a) \;=\; \bigcup_{p \in S} \delta_N(p, a) \qquad\quad \text{start} = \{q_0\} \qquad\quad F_D = \{\, S \mid S \cap F_N \neq \emptyset \,\}$$
+<div class="note">"From a set S on symbol a, go to the union of where every member of S goes." A set is final if it contains at least one NFA final state.</div></div>
+
+<h2>The textbook procedure <span class="tag stars">★★★</span></h2>
+<p>This is "Procedure NFA_DFA" exactly as your textbook writes it. Reproduce it when the question says "explain the procedure" or "explain the subset construction".</p>
+<div class="ans"><div class="ah">✍️ Procedure NFA_DFA (subset construction) <span class="r">4–5 marks</span></div>
+<p>Given an NFA $M_N = (Q_N, \Sigma, \delta_N, q_0, F_N)$ accepting $L(M_N)$, we find an equivalent DFA $M_D = (Q_D, \Sigma, \delta_D, \{q_0\}, F_D)$ such that $L(M_D) = L(M_N)$.</p>
+<ol>
+<li><b>Start state of DFA:</b> since $q_0$ is the start state of the NFA, $\{q_0\}$ is the start state of the DFA.</li>
+<li><b>Input alphabet of DFA:</b> the same as the NFA's alphabet, Σ.</li>
+<li><b>States of DFA $Q_D$:</b> the set of all subsets of $Q_N$ (the power set). If $Q_N$ has $n$ states, $Q_D$ has $2^n$ states. E.g. $Q_N = \{q_0,q_1,q_2\}$ gives $Q_D = \{\emptyset, \{q_0\}, \{q_1\}, \{q_2\}, \{q_0,q_1\}, \{q_0,q_2\}, \{q_1,q_2\}, \{q_0,q_1,q_2\}\}$, so $|Q_D| = 8$.</li>
+<li><b>Final states of DFA $F_D$:</b> a state $\{q_i, q_j, \dots, q_k\}$ of $Q_D$ is final if <b>at least one</b> of $q_i, q_j, \dots, q_k$ is a final state of the NFA.</li>
+<li><b>Transitions of DFA $\delta_D$:</b> for each state $\{q_i, q_j, \dots, q_k\}$ in $Q_D$ and each symbol $a \in \Sigma$:
+$$\delta_D(\{q_i, q_j, \dots, q_k\}, a) = \delta_N(q_i, a) \cup \delta_N(q_j, a) \cup \dots \cup \delta_N(q_k, a)$$</li>
+</ol>
+<p>Thus the DFA is obtained by the <b>subset construction method</b>.</p>
+</div>
+
+<h2>The smart way: only build the states you can reach</h2>
+<p>Most of the $2^n$ subsets can <b>never be reached</b> from the start state, so they are useless. In practice (and in exams, to save time) we build only the reachable ones. This is called <b>lazy evaluation</b>:</p>
+<ol class="steps">
+<li><b>Start</b> with the set $\{q_0\}$ and put it in a to-do list.</li>
+<li><b>Pick</b> an unprocessed set S. For <b>each symbol</b> a, compute $\bigcup_{p\in S}\delta_N(p,a)$ by looking up each member's row in the NFA table and taking the union.</li>
+<li><b>New set?</b> If the result has not appeared before, add it to the to-do list (mark it <span class="newb">NEW</span>).</li>
+<li><b>Repeat</b> until every set in the list has been processed and nothing new appears.</li>
+<li><b>Final states:</b> mark (with *) every set that contains an NFA final state.</li>
+<li><b>Dead state:</b> if ∅ appears, keep it as a state. On every symbol it goes to ∅.</li>
+<li><b>Rename</b> the sets A, B, C, … (optional, but neat) and draw the diagram.</li>
+</ol>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: SURF the subsets 🏄</div>
+<p><b>S</b>tart with {q₀} → <b>U</b>nion the moves → <b>R</b>epeat for every new set → <b>F</b>inal = any set holding an NFA final state.</p>
+</div>
+
+<h2>Example 1: strings ending in 01 (the textbook one)</h2>
+<p class="qq"><b>Q.</b> Convert the NFA below to an equivalent DFA.</p>
+<div class="row">
+<div>{{nfa01_diagram}}</div>
+<div class="auto">{{nfa01_table}}</div>
+</div>
+
+<h3>Method A: full textbook table (all 2³ = 8 subsets)</h3>
+<div class="row top">
+<div class="auto">{{c8_ex1_full}}</div>
+<div>
+<p>Every subset gets a row, and each entry is the <b>union</b> of the NFA rows of its members. For example, for $\{q_0,q_1\}$ on input 1: $\delta_N(q_0,1) \cup \delta_N(q_1,1) = \{q_0\} \cup \{q_2\} = \{q_0,q_2\}$.</p>
+<p>The <span class="c-final">*</span> rows contain $q_2$. The <span class="muted">grey rows</span> can <b>never be reached</b> from $\{q_0\}$. They are correct but useless, which is why Method B skips them.</p>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>When to use Method A</div>
+<p>Only when the question explicitly asks for "all 2<sup>n</sup> states", or the NFA has 2–3 states. Otherwise use Method B and save 10 minutes.</p></div>
+</div>
+</div>
+
+<h3>Method B: lazy (reachable states only)</h3>
+<div class="row top">
+<div class="auto">{{c8_ex1_lazy}}</div>
+<div>
+<p><b>Row A = {q₀}:</b> on 0 → $\{q_0,q_1\}$ <span class="newb">NEW</span>; on 1 → $\{q_0\}$, seen.</p>
+<p><b>Row B = {q₀,q₁}:</b> on 0 → $\{q_0,q_1\} \cup \emptyset = \{q_0,q_1\}$; on 1 → $\{q_0\} \cup \{q_2\} = \{q_0,q_2\}$ <span class="newb">NEW</span>.</p>
+<p><b>Row C = {q₀,q₂}:</b> on 0 → $\{q_0,q_1\} \cup \emptyset$; on 1 → $\{q_0\} \cup \emptyset$. Nothing new, so <b>stop</b>.</p>
+<p>Only <b>3</b> of the 8 subsets are reachable. $\{q_0, q_2\}$ is final because it contains $q_2$.</p>
+</div>
+</div>
+{{c8_ex1_diagram}}
+<div class="row">
+<div class="auto">{{c8_ex1_renamed}}</div>
+<div><p><b>Final answer (renamed):</b> A = {q₀}, B = {q₀,q₁}, C = {q₀,q₂}; start A; final C.</p>
+<p><b>Check</b> with 00101: the NFA set-trace and the DFA trace agree.</p></div>
+</div>
+{{c8_ex1_check}}
+
+<h2>Example 2: when ∅ appears (dead state)</h2>
+<p class="qq"><b>Q.</b> Convert to a DFA: the NFA accepting strings over {a, b} that <b>start with a and end with b</b>.</p>
+<div class="row">
+<div>{{c8_ex2_nfa}}</div>
+<div class="auto">{{c8_ex2_nfa_table}}</div>
+</div>
+<div class="row top">
+<div class="auto">{{c8_ex2_lazy}}</div>
+<div>
+<p>From $\{q_0\}$ on <code>b</code> the NFA has no move at all: $\delta_N(q_0, b) = \emptyset$. In the DFA, <b>∅ becomes a real state</b> (C here), and it loops to itself on every symbol: <mark class="r">it is the dead state</mark>.</p>
+<p>$\{q_1\}$ on <code>b</code> gives $\{q_1, q_2\}$ (the NFA's "guess"). It is final because it contains $q_2$.</p>
+</div>
+</div>
+<div class="row">
+<div>{{c8_ex2_diagram}}</div>
+<div class="auto">{{c8_ex2_renamed}}</div>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div>
+<p>Don't leave the ∅ cells blank in the DFA table, and don't forget the ∅ row itself (∅ → ∅ on every symbol). A DFA needs a move for every state and every symbol.</p>
+</div>
+
+<h2>Example 3: exam boss level (Hopcroft Exercise 2.3.1)</h2>
+<p class="qq"><b>Q.</b> Convert to a DFA:</p>
+<div class="row">
+<div>{{c8_ex3_nfa}}</div>
+<div class="auto">{{c8_ex3_nfa_table}}</div>
+</div>
+<div class="row top">
+<div class="auto">{{c8_ex3_lazy}}</div>
+<div>
+<p><b>How to fill a row quickly:</b> for the row $\{p,q,r\}$ on 0, read the 0-column of the NFA table for p, q and r: $\{p,q\} \cup \{r\} \cup \{s\} = \{p,q,r,s\}$.</p>
+<p>p is in <b>every</b> set, because p loops on 0 and 1, so the "background clone" never dies.</p>
+<p><b>8</b> of the 16 subsets are reachable. The four sets containing <b>s</b> are final (E, F, G, H).</p>
+<div class="box key" style="margin-top:6px"><div class="bh"><span class="ico">✅</span>What does it accept?</div>
+<p>Strings containing <code>000</code> or <code>010</code>, i.e. a 0, any symbol, then a 0.</p></div>
+</div>
+</div>
+{{c8_ex3_map}}
+{{c8_ex3_diagram}}
+{{c8_ex3_renamed}}
+
+<h2>Writing it in the exam</h2>
+<div class="ans split"><div class="ah">✍️ Answer template for "Convert the given NFA to DFA" <span class="r">8–10 marks</span></div>
+<ol>
+<li>Write: <i>"Let the NFA be $M_N = (Q_N, \Sigma, \delta_N, q_0, F_N)$. We construct $M_D = (Q_D, \Sigma, \delta_D, \{q_0\}, F_D)$ by the subset construction (lazy evaluation)."</i></li>
+<li><b>Start:</b> $\{q_0\}$.</li>
+<li>Compute the transitions for each new set, <b>showing the union</b> at least for the first few rows, e.g. $\delta_D(\{q_0,q_1\},1) = \delta_N(q_0,1)\cup\delta_N(q_1,1) = \{q_0\}\cup\{q_2\} = \{q_0,q_2\}$.</li>
+<li>Continue until no new states. Present the <b>DFA transition table</b> with → and *.</li>
+<li><b>Final states:</b> "all states containing $q_f$".</li>
+<li>Draw the <b>transition diagram</b> (rename to A, B, C … if the sets are long).</li>
+<li>Write $M_D = (\{A, B, C\}, \Sigma, \delta_D, A, \{C\})$.</li>
+</ol>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Top 5 mistakes in subset construction</div>
+<ol>
+<li>Taking the <b>intersection</b> instead of the <b>union</b>.</li>
+<li>Marking only the set <i>equal</i> to {final} as final. <b>Any</b> set that <b>contains</b> a final state is final.</li>
+<li>Treating {q₀,q₁} and {q₁,q₀} as different states. A set has no order, so it's the same state.</li>
+<li>Forgetting the ∅ (dead) state, or its self-loops.</li>
+<li>Stopping before every <span class="newb">NEW</span> set has its own row.</li>
+</ol>
+</div>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Quick check</div>
+<ol>
+<li>An NFA has 4 states. What is the maximum number of states of the DFA? → $2^4 = 16$ (Method A always lists all 16; Method B usually needs far fewer).</li>
+<li>Why is $\{q_0\}$, and not $q_0$, the start state of the DFA? → Because DFA states are <b>sets</b> of NFA states.</li>
+<li>Is the constructed DFA always minimal? → <b>No.</b> Minimise it afterwards if asked (Chapter 10).</li>
+</ol>
+</div>

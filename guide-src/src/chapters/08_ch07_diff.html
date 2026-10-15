@@ -1,0 +1,66 @@
+<!--meta
+part: II
+title: DFA vs NFA vs ε-NFA
+subtitle: The difference table: easy marks you should never drop (Def 13)
+stars: 2
+time: 15 min
+short: CH 7 · DIFFERENCES
+chips: Definition 13
+toc: same language, three machines · 14-row comparison table
+learn: Draw one language as a DFA, an NFA and an ε-NFA ;; Reproduce the full difference table ;; State what the three machines have in common
+-->
+
+<h2>One language, three machines</h2>
+<p>All three machines below accept <b>exactly the same language</b>: strings over {0, 1} that <b>end in 01</b> (each one checked by computer up to length 11).</p>
+<div class="cmp3">
+<div class="l3" style="background:#4f46e5">DFA</div><div>{{cmp_dfa}}</div>
+<div class="l3" style="background:#0891b2">NFA</div><div>{{cmp_nfa}}</div>
+<div class="l3" style="background:#c026d3">ε-NFA</div><div>{{cmp_enfa}}</div>
+</div>
+
+<h2>The difference table <span class="tag stars">★★☆</span></h2>
+<table class="cmp">
+<thead><tr><th class="h0">Feature</th><th class="h1">DFA</th><th class="h2">NFA</th><th class="h3">ε-NFA</th></tr></thead>
+<tbody>
+<tr><th>Full form</th><td>Deterministic Finite Automaton</td><td>Nondeterministic Finite Automaton</td><td>NFA with ε-transitions</td></tr>
+<tr><th>Transition function</th><td>$\delta: Q \times \Sigma \to Q$</td><td>$\delta: Q \times \Sigma \to 2^Q$</td><td>$\delta: Q \times (\Sigma \cup \{\varepsilon\}) \to 2^Q$</td></tr>
+<tr><th>Moves on one symbol</th><td><b>exactly one</b></td><td>zero, one or many</td><td>zero, one or many</td></tr>
+<tr><th>ε-moves</th><td>not allowed</td><td>not allowed</td><td><b>allowed</b> (move without input)</td></tr>
+<tr><th>Table entries</th><td>a single state, never empty</td><td>sets; ∅ allowed</td><td>sets; ∅ allowed; extra ε column</td></tr>
+<tr><th>Dead state</th><td>needed for completeness</td><td>not needed (use ∅)</td><td>not needed (use ∅)</td></tr>
+<tr><th>Current position</th><td>one state at a time</td><td>a set of states at a time</td><td>a set of states, closed under ε</td></tr>
+<tr><th>$\dhat(q,\varepsilon)$</th><td>$q$</td><td>$\{q\}$</td><td>$\E(q)$</td></tr>
+<tr><th>Accepts $w$ if</th><td>$\dhat(q_0,w) \in F$</td><td>$\dhat(q_0,w) \cap F \ne \emptyset$</td><td>$\dhat(q_0,w) \cap F \ne \emptyset$</td></tr>
+<tr><th>Number of states</th><td>can be large (up to $2^n$)</td><td>usually fewer</td><td>usually fewest; easiest to build</td></tr>
+<tr><th>Ease of design</th><td>hardest</td><td>easier</td><td>easiest (glue pieces with ε)</td></tr>
+<tr><th>Running / implementing</th><td>fastest: one path, no guessing, no backtracking</td><td>must track many states (or backtrack)</td><td>must also compute ε-closures</td></tr>
+<tr><th>Power</th><td colspan="3" class="center"><mark class="g"><b>All three accept exactly the regular languages</b></mark>, so they are equally powerful</td></tr>
+<tr><th>Conversion</th><td>it is already a DFA</td><td>→ DFA by subset construction</td><td>→ DFA by ECLOSE-subset construction</td></tr>
+</tbody></table>
+
+<div class="box key"><div class="bh"><span class="ico">✅</span>Similarities (often the "hidden" second half of the question)</div>
+<ul>
+<li>All three are 5-tuples $(Q, \Sigma, \delta, q_0, F)$ with a <b>finite</b> set of states.</li>
+<li>All three read the input left to right, once, with no extra memory.</li>
+<li>All three recognise <b>exactly</b> the class of regular languages, and any one can be converted into any other.</li>
+<li>Every DFA is an NFA, and every NFA is an ε-NFA (one that happens to have no ε-moves).</li>
+</ul>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>D = Decided</b> (exactly one way) · <b>N = Numerous</b> (none / one / many ways) · <b>ε = Escalators</b> (free rides).<br>
+"Same power, different comfort: DFA is the fastest car, NFA the most flexible, ε-NFA the easiest to build."</p>
+</div>
+
+<h2>Exam-ready answer</h2>
+<div class="ans split"><div class="ah">✍️ "Differentiate between DFA, NFA and ε-NFA" <span class="r">5–6 marks</span></div>
+<ol>
+<li><b>Transition function:</b> DFA $\delta: Q\times\Sigma \to Q$; NFA $\delta: Q\times\Sigma \to 2^Q$; ε-NFA $\delta: Q\times(\Sigma\cup\{\varepsilon\}) \to 2^Q$.</li>
+<li><b>Number of moves:</b> a DFA has exactly one move per state and symbol. An NFA or ε-NFA may have zero, one or several.</li>
+<li><b>ε-transitions:</b> allowed only in an ε-NFA.</li>
+<li><b>Acceptance:</b> DFA if $\dhat(q_0,w) \in F$. NFA and ε-NFA if $\dhat(q_0,w) \cap F \neq \emptyset$.</li>
+<li><b>Design vs implementation:</b> NFAs and ε-NFAs are easier to design and need fewer states. DFAs are easier and faster to implement (no guessing or backtracking) but may need up to $2^n$ states.</li>
+<li><b>Dead state:</b> needed in a DFA to make δ total. Not needed in an NFA or ε-NFA.</li>
+<li><b>Power:</b> all three accept exactly the regular languages, so they are equivalent. An NFA is converted to a DFA by the subset construction, and an ε-NFA by the subset construction with ε-closure.</li>
+</ol>
+<p><b>[Add the three small diagrams for "ends in 01" from §7.1 if time permits.]</b></p>
+</div>

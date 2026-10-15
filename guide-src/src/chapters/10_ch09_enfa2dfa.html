@@ -1,0 +1,144 @@
+<!--meta
+part: III
+title: ε-NFA → DFA
+subtitle: Subset construction + ε-closure. Your notes give this one ★★★
+stars: 3
+time: 60 min
+short: CH 9 · ε-NFA → DFA
+chips: 4 solved problems
+toc: Close → Move → Close · 4 solved problems · ε-NFA → NFA
+learn: Write the formal construction of a DFA from an ε-NFA ;; Compute the ECLOSE table first, every time ;; Fill the DFA table with Close → Move → Close ;; Solve the Hopcroft Exercise 2.5.1 / 2.5.2 problems ;; Remove ε-moves (ε-NFA → NFA) if that is what's asked
+-->
+
+<h2>The idea: the same subset construction, with closures</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>What changes compared to Chapter 8?</div>
+<p>Only one thing: whenever the ε-NFA lands in a state, it can <b>immediately slide along ε-arrows for free</b>. So every set of states we build must be <mark>closed under ε</mark>. Take ECLOSE of the start, and take ECLOSE again after every move.</p>
+</div>
+<div class="formula"><div class="fh">ε-NFA → DFA in one line</div>
+$$q_D = \E(q_0) \qquad \delta_D(S, a) = \E\Big(\bigcup_{p \in S} \delta_E(p, a)\Big) \qquad F_D = \{\, S \mid S \cap F_E \neq \emptyset \,\}$$
+<div class="note">Close the start · then Move on a, Close the result · final if it holds an ε-NFA final state</div></div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "C-M-C"</div>
+<p><b>Close → Move → Close.</b> Think of a lift with automatic doors: the doors <b>close</b> before it moves, it <b>moves</b>, and they <b>close</b> again after it arrives. The ε-moves are the passengers who slip in for free at each floor.</p>
+</div>
+
+<h2>The formal construction <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ "Explain how to convert an ε-NFA into a DFA" <span class="r">5 marks</span></div>
+<p>Let $E = (Q_E, \Sigma, \delta_E, q_0, F_E)$ be an ε-NFA. The equivalent DFA $D = (Q_D, \Sigma, \delta_D, q_D, F_D)$ is defined by:</p>
+<ol>
+<li>$Q_D$ is the set of subsets $S$ of $Q_E$ with $S = \E(S)$, i.e. the <b>ε-closed</b> sets. (In practice only the reachable ones.)</li>
+<li>$q_D = \E(q_0)$: the start state is the <b>ε-closure</b> of the ε-NFA's start state.</li>
+<li>$F_D = \{\, S \in Q_D \mid S \cap F_E \neq \emptyset \,\}$: the sets containing at least one final state.</li>
+<li>$\delta_D(S, a)$ for $S \in Q_D$, $a \in \Sigma$: let $S = \{p_1, \dots, p_k\}$ and compute $\bigcup_{i=1}^{k} \delta_E(p_i, a) = \{r_1, \dots, r_m\}$. Then $\delta_D(S, a) = \bigcup_{j=1}^{m} \E(r_j)$.</li>
+</ol>
+<p>Then $L(D) = L(E)$ (Hopcroft Theorem 2.22).</p>
+</div>
+
+<h3>The recipe you actually follow</h3>
+<ol class="steps">
+<li><b>Step 0: ECLOSE table.</b> Before anything else, write the ε-closure of <b>every</b> state. Every later step reuses it.</li>
+<li><b>Start state</b> = ECLOSE(q₀). Not {q₀}!</li>
+<li><b>For each new set S and symbol a:</b> <i>Move</i>, i.e. collect where the members of S go on a (ignore ε here). Then <i>Close</i>, i.e. take the union of the ECLOSEs of those states.</li>
+<li><b>Repeat</b> until no <span class="newb">NEW</span> sets appear. ∅ is the dead state.</li>
+<li><b>Final states:</b> every set containing an ε-NFA final state.</li>
+<li><b>Table and diagram.</b> The DFA has <b>no ε column</b>.</li>
+</ol>
+
+<h2>Example 1: a*b*c* (warm-up)</h2>
+<div class="row">
+<div>{{enfa_abc}}</div>
+<div class="auto">{{enfa_abc_eclose}}</div>
+</div>
+<p><b>Start</b> = ECLOSE(q₀) = {q₀, q₁, q₂}. In the table each cell shows <span class="mv">the Move result ⇒</span> then <b>its ECLOSE</b>:</p>
+{{c9_ex1_lazy}}
+<ul>
+<li><b>A on b:</b> Move: only $q_1$ has a b-arrow, so we get {q₁}. Close: ECLOSE(q₁) = {q₁, q₂}, which is NEW (B).</li>
+<li><b>B on a:</b> neither $q_1$ nor $q_2$ reads <code>a</code>, so we get ∅, the dead state D. Once you have read a b, an a can never come again. That matches a*b*c*!</li>
+<li>A, B and C all contain $q_2$, so they are all final.</li>
+</ul>
+<div class="row">
+<div>{{c9_ex1_diagram}}</div>
+<div class="auto">{{c9_ex1_renamed}}</div>
+</div>
+
+<h2>Example 2: Hopcroft Exercise 2.5.1 <span class="tag stars">★★★</span></h2>
+<p class="qq"><b>Q.</b> For the ε-NFA below: (a) compute the ε-closure of each state; (b) give all strings of length 3 or less accepted; (c) convert it to a DFA.</p>
+<div class="row">
+<div>{{c9_ex2_nfa}}</div>
+<div class="auto">{{c9_ex2_table}}</div>
+</div>
+<div class="row top">
+<div class="auto">{{c9_ex2_eclose}}</div>
+<div>
+<p><b>(a)</b> $p$ has no ε-arrows, so ECLOSE(p) = {p}. $q \xrightarrow{\varepsilon} p$, so ECLOSE(q) = {p, q}. $r \xrightarrow{\varepsilon} q \xrightarrow{\varepsilon} p$, so ECLOSE(r) = {p, q, r}. <b>Chains count!</b></p>
+</div>
+</div>
+<p><b>(c)</b> Start = ECLOSE(p) = {p}.</p>
+{{c9_ex2_lazy}}
+<ul>
+<li><b>A = {p} on b:</b> Move gives {q}. Close gives ECLOSE(q) = {p, q}, which is NEW (B).</li>
+<li><b>A on c:</b> Move gives {r}. Close gives ECLOSE(r) = {p, q, r}, which is NEW (C).</li>
+<li><b>B = {p,q} on b:</b> Move: p→q and q→r give {q, r}. Close: {p,q} ∪ {p,q,r} = {p, q, r} = C.</li>
+<li><b>C = {p,q,r}:</b> every symbol leads back to C. Only C contains r, so <b>C is the only final state</b>.</li>
+</ul>
+{{c9_ex2_diagram}}
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>(b) Strings of length ≤ 3 accepted ({{c9_ex2_count}} strings)</div>
+<p>Read them off the DFA: a string is accepted exactly when it reaches C, i.e. <b>it contains a c, or it contains at least two b's</b>:</p>
+<p class="small">{{c9_ex2_short}}</p>
+</div>
+
+<h2>Example 3: Hopcroft Exercise 2.5.2 <span class="tag stars">★★★</span></h2>
+<p class="qq"><b>Q.</b> Repeat for this ε-NFA.</p>
+<div class="row">
+<div>{{c9_ex3_nfa}}</div>
+<div class="auto">{{c9_ex3_table}}</div>
+</div>
+<div class="row top">
+<div class="auto">{{c9_ex3_eclose}}</div>
+<div><p>Now <b>p</b> has two ε-arrows (to q and r), so ECLOSE(p) = {p, q, r}. q and r have none, so ECLOSE(q) = {q} and ECLOSE(r) = {r}.</p>
+<p><b>Start</b> = ECLOSE(p) = {p, q, r}. It already contains the final state r, so the start state is final and <b>ε is accepted</b>.</p></div>
+</div>
+{{c9_ex3_lazy}}
+<ul>
+<li><b>A = {p,q,r} on a:</b> only q→p, giving {p}. Close: ECLOSE(p) = {p,q,r}, back to A.</li>
+<li><b>A on b:</b> p→q and q→r give {q, r}. Close gives {q, r}, which is NEW (B).</li>
+<li><b>B on b:</b> q→r gives {r}. Close gives {r}, which is NEW (C).</li>
+<li><b>C = {r}:</b> r has no moves at all, so every symbol leads to ∅ (D, dead).</li>
+</ul>
+{{c9_ex3_diagram}}
+
+<h2>Example 4: decimal numbers (textbook classic)</h2>
+<p>The ε-NFA from Chapter 6 (digits written as <code>d</code> = 0..9). Start = ECLOSE(q₀) = {q₀, q₁}.</p>
+{{c9_ex4_lazy}}
+{{c9_ex4_diagram}}
+<p class="small muted">Example: <code>+3.5</code> runs A → B ({q₁}) → D ({q₁,q₄}) → G ({q₂,q₃,q₅}) → F ({q₃,q₅}), which is final, so it is accepted.</p>
+
+<h2>Bonus: ε-NFA → NFA (removing ε-moves)</h2>
+<p>Some papers ask "eliminate ε-transitions" instead of "convert to DFA". You keep the <b>same states</b> and compute a new function δ′:</p>
+<div class="formula"><div class="fh">ε-removal</div>
+$$\delta'(q, a) = \E\big(\,\delta(\E(q),\, a)\,\big) \qquad F' = \{\, q \mid \E(q) \cap F \neq \emptyset \,\}$$
+<div class="note">close → move → close, but per <b>single state</b> instead of per set</div></div>
+<div class="row">
+<div class="auto">{{c9_enfa_to_nfa}}</div>
+<div><p>For a*b*c*: $\delta'(q_0, b) = \E(\delta(\{q_0,q_1,q_2\}, b)) = \E(\{q_1\}) = \{q_1,q_2\}$. Every state whose closure contains $q_2$ becomes final, so here <b>all three</b> states are final. The resulting NFA has no ε-moves and accepts the same language (verified by computer).</p></div>
+</div>
+
+<h2>Writing it in the exam</h2>
+<div class="ans split"><div class="ah">✍️ Answer template for "Convert the ε-NFA to DFA" <span class="r">8–10 marks</span></div>
+<ol>
+<li><b>ε-closures:</b> list ECLOSE(q) for every state, in a small table.</li>
+<li><b>Start state:</b> $q_D$ = ECLOSE($q_0$) = {…}. Call it A.</li>
+<li><b>Transitions:</b> for each set and symbol write <i>both</i> steps: "$\delta_D(A, a) = \E(\delta(p,a) \cup \delta(q,a)) = \E(\{\dots\}) = \{\dots\}$ = B".</li>
+<li>Continue until no new states. Mark ∅ as the dead state.</li>
+<li><b>Final states:</b> every set containing a final state of the ε-NFA.</li>
+<li><b>DFA table + diagram</b> + $D = (Q_D, \Sigma, \delta_D, A, F_D)$.</li>
+</ol>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps that cost marks</div>
+<ol>
+<li>Start state written as {q₀} instead of <b>ECLOSE(q₀)</b>. This is the #1 error in the whole subject.</li>
+<li>Taking ECLOSE <b>before</b> the move but forgetting it <b>after</b> the move.</li>
+<li>Following only one ε-step instead of whole chains (r → q → p).</li>
+<li>Adding an ε column to the DFA. A DFA never has ε-moves.</li>
+<li>Forgetting that the start set may already be final (then ε ∈ L).</li>
+</ol>
+</div>

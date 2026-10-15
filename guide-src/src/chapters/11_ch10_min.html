@@ -1,0 +1,148 @@
+<!--meta
+part: III
+title: Minimisation of DFA
+subtitle: Merge the "twin" states: the table-filling method and the partition method
+stars: 3
+time: 60 min
+short: CH 10 · MINIMISATION
+chips: 2 methods · 3 solved
+toc: equivalent states · table-filling · partition method · 3 solved
+learn: Define equivalent and distinguishable states ;; Remove unreachable states first ;; Run the table-filling (Myhill–Nerode) algorithm round by round ;; Run the partition (π₀, π₁, …) method ;; Build and present the minimised DFA
+-->
+
+<h2>The idea: find the twins</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>Two states are <b>twins</b> (equivalent) if <mark>no future input can ever tell them apart</mark>: from both, every string leads to "accept" or to "reject" in exactly the same way. Keeping both is a waste, so we merge them. Repeat until no two states are twins, and the result is the <b>minimum DFA</b>, which is unique for the language (up to renaming the states).</p>
+</div>
+<div class="ans"><div class="ah">✍️ Equivalent / distinguishable states <span class="r">3 marks</span></div>
+<p>Two states $p$ and $q$ of a DFA are <b>equivalent</b> ($p \equiv q$) if for every input string $w$:
+$$\dhat(p, w) \in F \iff \dhat(q, w) \in F$$
+If some string $w$ leads one of them to a final state and the other to a non-final state, then $p$ and $q$ are <b>distinguishable</b>, and $w$ distinguishes them.</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Step 0, always: remove unreachable states</div>
+<p>A state that cannot be reached from the start state (no path from $q_0$) is deleted <b>before</b> minimising. Check by following arrows from $q_0$. Examiners love to sneak one in.</p>
+</div>
+
+<h2>Method A: the table-filling algorithm <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ Table-filling algorithm (Myhill–Nerode) <span class="r">4 marks</span></div>
+<p><b>Basis:</b> if $p \in F$ and $q \notin F$, the pair $\{p, q\}$ is distinguishable. Mark it ×.</p>
+<p><b>Induction:</b> if for some input symbol $a$ the pair $\{\delta(p,a), \delta(q,a)\}$ is already marked distinguishable, then mark $\{p, q\}$ distinguishable.</p>
+<p>Repeat the induction until a full pass marks nothing new. Every <b>unmarked</b> pair is equivalent. Merge equivalent states.</p>
+</div>
+<ol class="steps">
+<li><b>Draw the staircase:</b> rows = states 2…n, columns = states 1…n−1. One cell per pair.</li>
+<li><b>Round 0:</b> put <span class="rn r0">×₀</span> in every cell pairing a <b>final</b> with a <b>non-final</b> state.</li>
+<li><b>Round 1, 2, …:</b> for each empty cell (p, q) and each symbol, look up the pair (δ(p,a), δ(q,a)). If <i>that</i> cell is already marked, mark (p, q) too. (If δ(p,a) = δ(q,a), that symbol tells nothing.)</li>
+<li><b>Stop</b> when a whole round adds no new ×.</li>
+<li><b>Empty cells</b> <span class="pill f">≡</span> are equivalent pairs. Group them and merge.</li>
+</ol>
+<div class="legend"><span><span class="rn r0">×₀</span> round 0: final vs non-final</span><span><span class="rn r1">×₁</span> round 1</span><span><span class="rn r2">×₂</span> round 2</span><span><span class="rn r3">×₃</span> round 3</span><span><span class="pill f">≡</span> never marked = equivalent</span></div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>"First split the happy from the sad, then follow the arrows."</b> A pair is distinguishable if its <b>children</b> (where the pair goes on some symbol) are distinguishable. Bad children ⇒ different parents.</p>
+</div>
+
+<h2>Method B: the partition (equivalence) method</h2>
+<ol class="steps">
+<li><b>π₀:</b> two groups, the non-final states and the final states.</li>
+<li><b>π<sub>k+1</sub>:</b> inside each group, two states stay together only if, for <b>every</b> symbol, they go to states in the <b>same group of π<sub>k</sub></b>. Otherwise split the group.</li>
+<li><b>Stop</b> when π<sub>k+1</sub> = π<sub>k</sub>. Each final group becomes one state of the minimum DFA.</li>
+</ol>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Which method should I use?</div>
+<p>If the question names a method ("using table filling" / "using Myhill–Nerode"), use that one. Otherwise the <b>partition method</b> is usually faster to write for big DFAs, and the <b>table</b> is more visual for small ones. Both give the same answer, as Example 1 shows.</p>
+</div>
+
+<h2>Example 1: both methods on the same DFA</h2>
+<p class="qq"><b>Q.</b> Minimise the DFA below (it accepts strings ending in <code>abb</code>).</p>
+<div class="row">
+<div>{{c10_ex1_dfa}}</div>
+<div class="auto">{{c10_ex1_table}}</div>
+</div>
+<p>All states are reachable from A, so we can start.</p>
+<h3>Method A: table filling</h3>
+<div class="row top">
+<div class="auto">{{c10_ex1_tf}}</div>
+<div>{{c10_ex1_rounds}}
+<p>Round 3 marks nothing, so we stop. The only unmarked cell is <mark class="g">(A, C) ⇒ A ≡ C</mark>.</p></div>
+</div>
+<h3>Method B: partitions</h3>
+{{c10_ex1_pi}}
+<p>π₀ splits off E (final). π₁: D goes to E on b (the final group) while A, B, C don't, so D splits off. π₂: B goes to D on b, A and C go to C, so B splits off. π₃ = π₂, so we stop with groups <mark class="g">{A, C}, {B}, {D}, {E}</mark>, the same answer.</p>
+<div class="row">
+<div>{{c10_ex1_min}}</div>
+<div class="auto">{{c10_ex1_mintable}}</div>
+</div>
+
+<h2>Example 2: Hopcroft's textbook DFA (Fig. 4.8)</h2>
+<p class="qq"><b>Q.</b> Minimise the following DFA using the table-filling algorithm.</p>
+<div class="row top">
+<div class="auto">{{c10_ex2_table}}</div>
+<div>
+<p><b>Step 0, reachability:</b> from A we reach B, F; from those G, C; then E; then H. <mark class="r">D is never reached</mark>, so delete it. We minimise the other 7 states.</p>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Note for the textbook</div>
+<p>Hopcroft keeps D in his table and finds D ≡ F. Since D is unreachable, it disappears anyway. The final machine is the same.</p></div>
+</div>
+</div>
+<div class="row top">
+<div class="auto">{{c10_ex2_tf}}</div>
+<div>{{c10_ex2_rounds}}
+<p>Round 3 marks nothing. Unmarked pairs: <mark class="g">(A, E)</mark> and <mark class="g">(B, H)</mark>.</p></div>
+</div>
+<div class="row">
+<div>{{c10_ex2_min}}</div>
+<div class="auto">{{c10_ex2_mintable}}</div>
+</div>
+
+<h2>Example 3: 9 states → 3 (partition method)</h2>
+<p class="qq"><b>Q.</b> Minimise (Hopcroft Exercise 4.4.2). Final states: C, F, I.</p>
+<div class="row top">
+<div class="auto">{{c10_ex3_table}}</div>
+<div>
+<p>All 9 states are reachable.</p>
+{{c10_ex3_pi}}
+<p><b>π₁:</b> inside the non-final group, A, D and G go on 0 to non-final states (B, E, H), while B, E and H go on 0 to <b>final</b> states (C, F, I). So the group splits into {A,D,G} and {B,E,H}. The final group {C,F,I} stays together.</p>
+<p><b>π₂ = π₁</b>, so we stop.</p>
+</div>
+</div>
+<div class="row">
+<div>{{c10_ex3_min}}</div>
+<div class="auto">{{c10_ex3_mintable}}</div>
+</div>
+<p class="small muted">The same answer with table filling (for comparison):</p>
+<div class="center">{{c10_ex3_tf}}</div>
+
+<h2>Building the minimised DFA</h2>
+<ol class="steps">
+<li><b>States</b> = the groups of equivalent states (write them as {A,E} or "AE").</li>
+<li><b>Start state</b> = the group containing the old start state.</li>
+<li><b>Final states</b> = groups containing old final states. A group is either all final or all non-final, never mixed.</li>
+<li><b>Transitions:</b> pick any member of a group and see which <b>group</b> its arrow lands in. All members agree, which is exactly what "equivalent" guarantees.</li>
+</ol>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Practice: Hopcroft Exercise 4.4.1 (with a trap!)</div>
+<div class="row top">
+<div class="auto">{{c10_prac_table}}</div>
+<div>
+<p>Minimise it. <b>Answer:</b> first check reachability. From A we reach A, B, C, D only, so <mark class="r">E, F, G, H are unreachable</mark> and get deleted. Table filling on A–D then marks <b>every</b> pair:</p>
+<div class="center">{{c10_prac_tf}}</div>
+<p>So the minimum DFA is just A, B, C, D (4 states, nothing merges). If you forgot the reachability check, you'd be minimising states that don't matter.</p>
+</div>
+</div>
+</div>
+
+<div class="ans split"><div class="ah">✍️ Answer template for "Minimise the DFA" <span class="r">8–10 marks</span></div>
+<ol>
+<li>"Unreachable states: … (removed)" or "All states are reachable from $q_0$".</li>
+<li>Draw the staircase table. Mark round 0 (final vs non-final) with ×.</li>
+<li>For each round, write the reason for each new mark: "(A, B) marked since δ(A,b)=C, δ(B,b)=D and (C, D) is marked."</li>
+<li>"No new marks in round k, so stop. Equivalent pairs: (A, C) …"</li>
+<li>Minimised DFA: states, start, finals, transition table, diagram.</li>
+</ol>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Top mistakes</div>
+<ol>
+<li>Not removing unreachable states first.</li>
+<li>Stopping after round 1. Some pairs only get marked in round 2 or 3 (Example 1: (A, B) in round 2). Keep making passes until one <b>full pass</b> adds no new ×.</li>
+<li>Checking only one symbol. A pair is marked if <b>any</b> symbol leads to a marked pair, so check them all.</li>
+<li>Merging a final state with a non-final state. Impossible: they are separated in round 0.</li>
+</ol>
+</div>

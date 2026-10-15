@@ -1,0 +1,188 @@
+<!--meta
+part: II
+title: Designing DFAs
+subtitle: A recipe plus 10 patterns that cover almost every "Design a DFA" question
+stars: 2
+time: 60 min
+short: CH 3 · DESIGN DFA
+chips: Design DFA | 10 patterns
+toc: recipe · starts/ends/contains · mod counting · product · divisibility
+learn: Follow a 6-step recipe to design any DFA ;; Handle starts-with, ends-with and contains questions (the fallback rule) ;; Count modulo k, and combine two conditions with a product DFA ;; Build the binary divisible-by-3 machine from the cover ;; Write a design answer that collects every mark
+-->
+
+<h2>The recipe (use it for every design question)</h2>
+
+<div class="box intu"><div class="bh"><span class="ico">💡</span>The golden idea</div>
+<p><b>Each state = one thing the machine needs to remember.</b> Before drawing anything, ask: <mark>"What is the minimum information about the part I've read so far that decides YES/NO?"</mark> Every possible answer to that question becomes one state.</p>
+</div>
+
+<ol class="steps">
+<li><b>Understand the language.</b> Write 3–4 short strings that <b>are</b> in L and 3–4 that are <b>not</b>. Always check ε.</li>
+<li><b>Decide the memory.</b> List the situations the machine must tell apart. Each one becomes a state: "seen nothing useful", "seen a", "seen ab", "count is odd"…</li>
+<li><b>Draw the success path.</b> Draw the arrows for the shortest accepted string first.</li>
+<li><b>Complete every state.</b> For every state and every symbol, draw exactly one arrow. Ask "where does this symbol leave my memory?". Add a dead state if acceptance becomes impossible.</li>
+<li><b>Mark start and final states.</b> The final states are the situations that mean YES.</li>
+<li><b>Test.</b> Trace 2 accepted and 2 rejected strings. Fix any wrong arrow.</li>
+</ol>
+
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>"U-D-D-C-M-T": Understand, Decide memory, Draw path, Complete, Mark, Test.</b> Or just: <i>"Every state is a memory. Every state needs every arrow."</i></p>
+</div>
+
+<h2>Pattern 1: Starts with a fixed string</h2>
+<p><b>Q.</b> Design a DFA over Σ = {a, b} accepting all strings that <b>start with</b> <code>ab</code>.</p>
+<div class="row top">
+<div>{{p_startab}}</div>
+<div class="auto">{{p_table startab}}</div>
+</div>
+<p><b>Memory:</b> $q_0$ = nothing read yet, $q_1$ = read "a", $q_2$ = read "ab" (success; after this, anything is fine), <span class="c-dead">D</span> = the start was wrong, rejected forever.</p>
+{{p_trace startab abba ba}}
+<div class="box key"><div class="bh"><span class="ico">✅</span>Pattern rule</div>
+<p><b>Starts with</b> a string of length k means k+1 states in a line, a self-loop of all symbols on the last one, and a <b>dead state</b> for any wrong symbol along the way.</p>
+</div>
+
+<h2>Pattern 2: Ends with a fixed string</h2>
+<p><b>Q.</b> Design a DFA over {a, b} accepting strings that <b>end with</b> <code>ab</code>.</p>
+<div class="row top">
+<div>{{p_endab}}</div>
+<div class="auto">{{p_table endab}}</div>
+</div>
+<p><b>Memory:</b> $q_0$ = the string doesn't end in a useful prefix, $q_1$ = it ends in "a", $q_2$ = it ends in "ab" (final). There is <b>no dead state</b>: the string can always be rescued later.</p>
+{{p_trace endab aab abb}}
+
+<div class="box key"><div class="bh"><span class="ico">✅</span>The fallback rule (the most important design trick)</div>
+<p>When the next symbol breaks your match, <b>don't jump straight back to the start</b>. Go to the state for the <mark>longest suffix of what you've read that is still a prefix of the pattern</mark>.</p>
+<p>Example: in $q_2$ ("…ab") we read <code>a</code>. The input now ends in "…aba". Its longest suffix that starts the pattern "ab" is "a", so we go to $q_1$, <b>not</b> $q_0$.</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div>
+<p>Sending every mismatch back to $q_0$ is the #1 design mistake. Test the string <code>aab</code>: a wrong machine would lose the second <code>a</code> and reject a string that should be accepted.</p>
+</div>
+
+<h2>Pattern 3: Contains a substring (and its complement)</h2>
+<p><b>Q.</b> Design a DFA over {a, b} accepting strings that <b>contain</b> <code>abb</code>.</p>
+{{p_abb}}
+<div class="row top">
+<div>
+<p><b>Memory:</b> how much of "abb" has just been matched: $q_0$ = "", $q_1$ = "a", $q_2$ = "ab", $q_3$ = "abb" found. Once found, stay happy forever (loop on a, b).</p>
+<p><b>Fallback table</b> (from the rule above):</p>
+<table class="grid c">
+<thead><tr><th>In state</th><th>Read</th><th>Input ends in</th><th>Longest prefix of "abb"</th><th>Go to</th></tr></thead>
+<tbody>
+<tr><td>q<sub>0</sub></td><td>b</td><td>…b</td><td>""</td><td>q<sub>0</sub></td></tr>
+<tr><td>q<sub>1</sub></td><td>a</td><td>…aa</td><td>"a"</td><td>q<sub>1</sub></td></tr>
+<tr><td>q<sub>2</sub></td><td>a</td><td>…aba</td><td>"a"</td><td>q<sub>1</sub></td></tr>
+</tbody></table>
+</div>
+<div class="auto">{{p_table abb}}</div>
+</div>
+{{p_trace abb babba abab}}
+
+<p><b>Q.</b> Now design a DFA for strings that do <b>not</b> contain <code>abb</code>.</p>
+{{p_notabb}}
+<div class="box key"><div class="bh"><span class="ico">✅</span>The complement trick</div>
+<p>For a <b>complete</b> DFA, <mark>swap final and non-final states</mark> and you get the complement language $\overline{L} = \Sigma^* - L$. Every "does NOT contain / does NOT end with" question takes 10 seconds this way.</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div>
+<p>The swap only works if the DFA is <b>complete</b> (dead state included). If you left out a dead state, the strings that should have gone to it get lost instead of being accepted by the complement.</p>
+</div>
+
+<h2>Pattern 4: Counting modulo k</h2>
+<p>Questions like "even number of a's", "number of a's divisible by 3" or "length divisible by 3". The machine only needs to remember the <b>remainder</b>.</p>
+<div class="row top">
+<div>
+<h4>Even number of a's</h4>
+{{p_evena}}
+</div>
+<div>
+<h4>Number of a's ≡ 0 (mod 3)</h4>
+{{p_mod3a}}
+</div>
+<div>
+<h4>|w| ≡ 0 (mod 3)</h4>
+{{p_len3}}
+</div>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Pattern rule</div>
+<p><b>"Count of X mod k"</b> needs <b>k states in a cycle</b>. Symbol X moves one step around the cycle and every other symbol loops in place. If every symbol counts (length questions), every symbol moves. The final states are the remainders you want.</p>
+</div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Variants in 5 seconds</div>
+<p>"Odd number of a's": same machine, final = O. "a's ≡ 1 (mod 3)": final = $q_1$. "|w| ≥ 3": a line of 4 states with the last one looping. Change the <b>final states</b>, not the machine.</p>
+</div>
+
+<h2>Pattern 5: Two conditions at once (product DFA)</h2>
+<p><b>Q.</b> Design a DFA over {a, b} accepting strings with an <b>even number of a's AND an even number of b's</b>.</p>
+<div class="row">
+<div>{{p_evenevn}}</div>
+<div class="auto">{{p_table evenevn}}</div>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>The product idea</div>
+<p>Remember <b>both</b> things at once: a state is a <b>pair</b> (a-parity, b-parity). 2 × 2 = 4 states. Reading <code>a</code> flips the first letter and reading <code>b</code> flips the second.</p>
+<ul>
+<li><b>AND</b> → final = pairs where <b>both</b> parts are good: only EE.</li>
+<li><b>OR</b> → final = pairs where <b>at least one</b> part is good: EE, EO and OE.</li>
+</ul>
+</div>
+{{p_trace evenevn abab aab}}
+
+<h2>Pattern 6: Exactly / at least / at most k</h2>
+{{p_counts}}
+<div class="box key"><div class="bh"><span class="ico">✅</span>Pattern rule</div>
+<p>Count up to k and stop. <b>Exactly k</b> needs a dead state for the (k+1)-th occurrence, with only $q_k$ final. <b>At least k</b> loops forever on $q_k$. <b>At most k</b> makes $q_0 \dots q_k$ all final and sends extra occurrences to the dead state.</p>
+</div>
+
+<h2>Pattern 7: Binary numbers divisible by 3 <span class="tag stars">★★★</span></h2>
+<p><b>Q.</b> Design a DFA that accepts binary strings whose value is <b>divisible by 3</b>. This is the machine on the cover.</p>
+{{p_div3}}
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Why (2r + b) mod 3?</div>
+<p>Reading a binary number left to right: appending a bit $b$ to a number $n$ gives $2n + b$ (e.g. 11 → 110 is 3 → 6). We only care about the remainder: if $n \equiv r \pmod 3$ then $2n + b \equiv 2r + b \pmod 3$. So the states are the remainders <b>0, 1, 2</b>, and remainder 0 is final.</p>
+</div>
+<table class="grid c">
+<thead><tr><th>Remainder r</th><th>read 0 → (2r+0) mod 3</th><th>read 1 → (2r+1) mod 3</th></tr></thead>
+<tbody>
+<tr><td><b>0</b> (start, final)</td><td>0</td><td>1</td></tr>
+<tr><td><b>1</b></td><td>2</td><td>0</td></tr>
+<tr><td><b>2</b></td><td>1</td><td>2</td></tr>
+</tbody></table>
+{{p_trace div3 110 101 1001}}
+<p class="small muted">110 = 6 ✓, 101 = 5 ✗, 1001 = 9 ✓. For "divisible by k", use k states with δ(r, b) = (2r + b) mod k. For decimal digits use (10r + d) mod k.</p>
+
+<h2>Pattern 8: Starts and ends with the same symbol</h2>
+<div class="row">
+<div>{{p_same}}</div>
+<div class="auto">{{p_table same}}</div>
+</div>
+<p>After the first symbol the machine splits into two "worlds": the top one remembers "first was a", the bottom one "first was b". Inside each world it only tracks the <b>last</b> symbol. Single-letter strings like <code>a</code> are accepted, because they start and end with the same symbol.</p>
+{{p_trace same abba abab b}}
+
+<h2>Pattern 9: The k-th symbol from the end</h2>
+<p><b>Q.</b> DFA over {0, 1} for strings whose <b>second-last symbol is 1</b>.</p>
+<div class="row">
+<div>{{p_second1}}</div>
+<div class="auto">{{p_table second1}}</div>
+</div>
+<p>The machine must remember the <b>last two symbols</b>, so it has 2² = 4 states. For "k-th from the end" a DFA needs $2^k$ states. The NFA for the same language needs only k + 1 states, because it can <i>guess</i> where the end is. That is exactly why NFAs exist (next chapter!).</p>
+{{p_trace second1 0110 1101}}
+
+<h2>How to write a design answer (full marks)</h2>
+<div class="ans split"><div class="ah">✍️ Template: "Design a DFA to accept …" <span class="r">6–10 marks</span></div>
+<ol>
+<li><b>Understanding:</b> "L = {w | … }. Strings in L: …. Strings not in L: …."</li>
+<li><b>Idea / state meaning:</b> one line per state, e.g. "$q_1$: the last symbol read was a".</li>
+<li><b>Transition diagram</b>, with start arrow, double circles for finals, and every arrow labelled.</li>
+<li><b>Transition table</b>, with → on the start row, * on the final rows, and no empty cells.</li>
+<li><b>Formal 5-tuple:</b> $M = (Q, \Sigma, \delta, q_0, F)$ with Q, Σ, q₀ and F written out.</li>
+<li><b>Verification:</b> trace one accepted and one rejected string.</li>
+</ol>
+</div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Where marks are lost</div>
+<p>Missing dead states, missing transitions, an unmarked start state, and no final states marked in the table. Neatness counts: draw states in a straight line when you can and avoid crossing arrows.</p>
+</div>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Practice (answers use the patterns above)</div>
+<ol>
+<li>Strings over {0,1} ending in <code>00</code> → Pattern 2 (states "", "0", "00"; from "00" reading 0 stays in "00").</li>
+<li>Strings over {a,b} with <code>aa</code> as a substring → Pattern 3 (3 states; the last loops on a, b).</li>
+<li>Strings over {a,b} with an odd number of b's → Pattern 4 (2 states, final = Odd).</li>
+<li>Strings over {a,b} where |w| ≥ 2 and the first two symbols are equal → Pattern 1 style with a split after the first symbol.</li>
+<li>Decimal numbers divisible by 4 → Pattern 7 with δ(r, d) = (10r + d) mod 4.</li>
+</ol>
+</div>

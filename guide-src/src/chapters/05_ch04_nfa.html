@@ -1,0 +1,98 @@
+<!--meta
+part: II
+title: Nondeterministic Finite Automata
+subtitle: Machines that can guess, and why that makes design so much easier
+stars: 2
+time: 40 min
+short: CH 4 · NFA
+chips: Definition 10
+toc: choices &amp; clones · 5-tuple with 2<sup>Q</sup> · computation tree · δ̂ · language
+learn: Explain nondeterminism with the "clones" picture ;; Define an NFA as a 5-tuple with δ : Q × Σ → 2<sup>Q</sup> (Def 10) ;; Draw an NFA's transition table (cells hold sets) ;; Decide acceptance using the computation tree or the set-of-states method ;; Define δ̂ and L(A) for an NFA
+-->
+
+<h2>Why do we need another machine?</h2>
+<p>In Chapter 3 the DFA for "second-last symbol is 1" needed 4 states, and for the k-th symbol from the end a DFA needs $2^k$ states. Here is an NFA for the same language. It has <b>3 states</b> and you can understand it in one look:</p>
+{{nfa_second1}}
+<p>State $p$ reads anything and stays in $p$. But when it reads a <code>1</code> it may also <b>guess</b>: "this 1 is the second-last symbol!" and jump to $q$. Then exactly one more symbol must follow to reach $r$.</p>
+
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like… clones (parallel universes)</div>
+<p>Whenever the NFA has a choice, imagine it <b>splits into clones</b>, one clone per choice, all reading the rest of the input in parallel. A clone that has <b>no move</b> for the next symbol simply <b>dies</b>. At the end, <mark>if ANY clone is sitting in a final state, the string is accepted</mark>.</p>
+<p>It is also like an optimist who always guesses right: if <i>some</i> sequence of choices leads to a final state, the NFA finds it.</p>
+</div>
+
+<div class="vs">
+<div class="box def" style="margin:0"><div class="bh"><span class="ico">🅳</span>DFA, at each step</div><p>exactly <b>1</b> next state.</p></div>
+<div class="box ex" style="margin:0"><div class="bh"><span class="ico">🅽</span>NFA, at each step</div><p><b>0</b> (the clone dies), <b>1</b>, or <b>many</b> next states (the clone splits).</p></div>
+</div>
+
+<h2>Formal definition <span class="tag stars">★★☆</span></h2>
+<div class="ans"><div class="ah">✍️ Def 10: Define an NFA <span class="r">4–5 marks</span></div>
+<p>A <b>Nondeterministic Finite Automaton (NFA)</b> is a 5-tuple $A = (Q, \Sigma, \delta, q_0, F)$ where</p>
+<ol>
+<li>$Q$ is a finite set of states;</li>
+<li>$\Sigma$ is a finite set of input symbols;</li>
+<li>$\delta : Q \times \Sigma \rightarrow 2^Q$ is the transition function. It returns a <mark>set of states</mark> (possibly empty);</li>
+<li>$q_0 \in Q$ is the start state;</li>
+<li>$F \subseteq Q$ is the set of final states.</li>
+</ol>
+<p>The NFA <b>accepts</b> $w$ if <b>at least one</b> sequence of choices on $w$ leads from $q_0$ to a final state.</p>
+</div>
+
+<div class="box key"><div class="bh"><span class="ico">✅</span>The only formal difference from a DFA</div>
+<p>DFA: $\delta : Q \times \Sigma \rightarrow \mathbf{Q}$ (one state). &nbsp; NFA: $\delta : Q \times \Sigma \rightarrow \mathbf{2^Q}$ (a set of states, i.e. an element of the power set; see Def 4). Everything else in the 5-tuple is the same.</p>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>N for "Number of choices: None, one or Numerous".</b> And "2<sup>Q</sup> = a <b>bag</b> of states". The NFA returns a bag, the DFA returns one state.</p>
+</div>
+
+<h2>Example: strings that end in 01</h2>
+<div class="row">
+<div>{{nfa01_diagram}}</div>
+<div class="auto">{{nfa01_table}}</div>
+</div>
+<p><b>Reading the table:</b> every cell is a <b>set</b>. $\delta(q_0, 0) = \{q_0, q_1\}$ is the choice. $\delta(q_1, 0) = $ <span class="dead">∅</span> means "no move": a clone in $q_1$ that reads 0 dies. Nothing ever leaves $q_2$, so a clone that reaches $q_2$ survives only if the input ends right there.</p>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div>
+<p>In an NFA, <span class="dead">∅</span> is <b>allowed</b> and needs no dead state. Never write a bare $q_1$ in an NFA table. Write $\{q_1\}$, because the entries are <b>sets</b>.</p>
+</div>
+
+<h2>How an NFA reads a string: two views</h2>
+<h3>View 1: the computation tree (all clones)</h3>
+{{nfa01_tree}}
+<h3>View 2: track the SET of states (what you'll use in exams)</h3>
+<p>Instead of drawing clones, keep <b>one set</b> containing every state some clone is in. On each symbol, replace the set by the <b>union</b> of the moves from each of its states:</p>
+{{nfa01_sets}}
+<p><code>00101</code> ends with $\{q_0, q_2\}$. It contains the final state $q_2$, so it is accepted. <code>0110</code> ends with $\{q_0, q_1\}$, no final state, so it is rejected.</p>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Big insight (this IS the NFA → DFA conversion)</div>
+<p>The set of current states is completely determined by the input. If we treat each set as <b>one state of a new machine</b>, that machine is a <b>DFA</b>. That is the subset construction of Chapter 8. You have already done it here without noticing!</p>
+</div>
+
+<h2>Extended transition function δ̂ and the language of an NFA</h2>
+<div class="ans"><div class="ah">✍️ δ̂ and L(A) for an NFA <span class="r">3–4 marks</span></div>
+<p>$\dhat : Q \times \Sigma^* \rightarrow 2^Q$ is defined by</p>
+<ul>
+<li><b>Basis:</b> $\dhat(q, \varepsilon) = \{q\}$</li>
+<li><b>Induction:</b> if $w = xa$ and $\dhat(q, x) = \{p_1, p_2, \dots, p_k\}$, then $$\dhat(q, w) = \bigcup_{i=1}^{k} \delta(p_i, a)$$</li>
+</ul>
+<p><b>Language:</b> $L(A) = \{\, w \mid \dhat(q_0, w) \cap F \neq \emptyset \,\}$, i.e. $w$ is accepted if the final set of states contains <b>at least one</b> final state.</p>
+</div>
+<p>Worked computation of $\dhat(q_0, 00101)$ (Hopcroft Example 2.8):</p>
+{{nfa01_dhat}}
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div>
+<p>Learn the phrase <mark>"$\dhat(q_0, w) \cap F \neq \emptyset$"</mark>. It is the NFA acceptance condition, and examiners specifically look for "∩ F ≠ ∅" instead of the DFA's "∈ F".</p>
+</div>
+
+<h2>Exam-ready answer</h2>
+<div class="ans split"><div class="ah">✍️ "Define NFA. Give an example and show that it accepts 00101." <span class="r">6–8 marks</span></div>
+<p><b>Definition:</b> An NFA is a 5-tuple $A = (Q, \Sigma, \delta, q_0, F)$ with $\delta : Q \times \Sigma \to 2^Q$ … <i>(write all 5 parts as above)</i>. Unlike a DFA, an NFA can be in several states at once, and may have zero, one or more transitions on a symbol.</p>
+<p><b>Example:</b> $A = (\{q_0,q_1,q_2\}, \{0,1\}, \delta, q_0, \{q_2\})$ accepting all strings ending in 01, where $\delta(q_0,0)=\{q_0,q_1\}$, $\delta(q_0,1)=\{q_0\}$, $\delta(q_1,0)=\emptyset$, $\delta(q_1,1)=\{q_2\}$, $\delta(q_2,0)=\delta(q_2,1)=\emptyset$. <b>[draw diagram + table]</b></p>
+<p><b>Processing 00101:</b> $\{q_0\} \xrightarrow{0} \{q_0,q_1\} \xrightarrow{0} \{q_0,q_1\} \xrightarrow{1} \{q_0,q_2\} \xrightarrow{0} \{q_0,q_1\} \xrightarrow{1} \{q_0,q_2\}$.</p>
+<p>Since $\dhat(q_0, 00101) \cap F = \{q_2\} \neq \emptyset$, the string 00101 is accepted.</p>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Quick check</div>
+<ol>
+<li>Is every DFA an NFA? → <b>Yes.</b> Replace each $\delta(q,a) = p$ by $\{p\}$ (proved in Chapter 16).</li>
+<li>An NFA's current set becomes ∅ in the middle of a string. What happens? → All clones are dead, so the string is <b>rejected</b> whatever comes next.</li>
+<li>Can an NFA accept a language that no DFA accepts? → <b>No!</b> They are equally powerful. NFAs are just smaller and easier to design.</li>
+</ol>
+</div>

@@ -1,0 +1,95 @@
+<!--meta
+part: II
+title: ε-NFA: NFAs with Free Moves
+subtitle: Epsilon transitions and ε-closure, the key to Chapter 9
+stars: 2
+time: 40 min
+short: CH 5 · ε-NFA
+chips: Definition 11
+toc: ε-moves · 5-tuple with Σ ∪ {ε} · ECLOSE · δ̂ · language
+learn: Explain what an ε-transition is ;; Define an ε-NFA as a 5-tuple (Def 11) ;; Compute ECLOSE of any state without mistakes ;; Run an ε-NFA on a string with the Close → Move → Close rule ;; Define δ̂ and L(E) for an ε-NFA
+-->
+
+<h2>The idea: moves that read nothing</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>An <b>ε-transition</b> is a <b>free teleport</b>: the machine may jump along it <mark>without reading any input symbol</mark> (ε = the empty string). Picture a moving walkway at the airport. You can step on it and arrive somewhere else without taking a step yourself.</p>
+</div>
+<p>Why would anyone want that? Because it makes <b>gluing machines together</b> trivial. "Some a's, <i>then</i> some b's, <i>then</i> some c's" = three tiny machines joined by ε-arrows:</p>
+{{enfa_abc}}
+<p>To accept <code>ac</code> the machine reads <code>a</code> in $q_0$, takes the free moves $q_0 \to q_1 \to q_2$, then reads <code>c</code> in $q_2$. Without ε-moves we would have to work out every combination by hand.</p>
+
+<h2>Formal definition <span class="tag stars">★★☆</span></h2>
+<div class="ans"><div class="ah">✍️ Def 11: Define an ε-NFA <span class="r">4–5 marks</span></div>
+<p>An <b>ε-NFA</b> is a 5-tuple $E = (Q, \Sigma, \delta, q_0, F)$ where $Q, \Sigma, q_0, F$ are as for an NFA, and the transition function is
+$$\delta : Q \times (\Sigma \cup \{\varepsilon\}) \rightarrow 2^Q$$
+i.e. $\delta(q, a)$ is the set of states reachable from $q$ on input $a \in \Sigma$, and $\delta(q, \varepsilon)$ is the set of states reachable by <mark>a spontaneous ε-transition, without consuming input</mark>.</p>
+<p>$E$ accepts $w$ if some path from $q_0$ to a final state spells out $w$ (ε-labels contribute nothing to the spelling).</p>
+</div>
+<div class="row top">
+<div>{{enfa_abc_table}}<p class="small center">Transition table of the a*b*c* machine. Note the extra <span class="c-eps">ε column</span>.</p></div>
+<div class="box mem" style="margin-top:8px"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p>Same 5-tuple as an NFA, just <b>one extra column</b> in the table: <b>Σ ∪ {ε}</b>. "ε-NFA = NFA + Escalators."</p></div>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div>
+<p>ε is <b>not</b> a symbol of Σ. It never appears in the input string, and it is <b>not</b> a column of the DFA you build from an ε-NFA (Chapter 9).</p>
+</div>
+
+<h2>ε-closure (ECLOSE): the single most important tool <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ Define ε-closure <span class="r">3 marks</span></div>
+<p>The <b>ε-closure</b> of a state $q$, written $\E(q)$, is the set of all states reachable from $q$ using <mark>only ε-transitions (zero or more)</mark>. Formally:</p>
+<ul>
+<li><b>Basis:</b> $q \in \E(q)$. A state is always in its own closure.</li>
+<li><b>Induction:</b> if $p \in \E(q)$ and $r \in \delta(p, \varepsilon)$, then $r \in \E(q)$.</li>
+</ul>
+<p>For a set of states $S$: $\E(S) = \bigcup_{q \in S} \E(q)$.</p>
+</div>
+{{eclose_demo}}
+<ol class="steps">
+<li><b>Start</b> with the state itself: {1}.</li>
+<li><b>Follow every ε-arrow</b> out of the states you have: 1 → 2 and 1 → 4, giving {1, 2, 4}.</li>
+<li><b>Repeat</b> from the newly added states: 2 → 3 gives {1, 2, 3, 4}; then 3 → 6 gives {1, 2, 3, 4, 6}.</li>
+<li><b>Stop</b> when nothing new appears. Arrows labelled with real symbols (4 → 5 on a) are <b>never</b> followed.</li>
+</ol>
+<div class="row top">
+<div>{{enfa_abc_eclose}}<p class="small center">ε-closures for the a*b*c* machine.</p></div>
+<div class="box trap" style="margin-top:8px"><div class="bh"><span class="ico">⚠️</span>The #1 mistake in the whole unit</div>
+<p><b>Forgetting the state itself.</b> ECLOSE($q_2$) = {$q_2$}, never ∅. Even a state with no ε-arrows is in its own closure.</p>
+<p>Second mistake: stopping after <b>one</b> ε-step. Keep following chains ($q_0 \to q_1 \to q_2$).</p></div>
+</div>
+
+<h2>Running an ε-NFA: Close → Move → Close</h2>
+<div class="formula"><div class="fh">The rule for every step</div>
+$$S_{\text{new}} = \E\Big(\bigcup_{p \in S} \delta(p, a)\Big) \qquad \text{start with } S_0 = \E(q_0)$$
+<div class="note">Close the start · then for each symbol: Move on the symbol, then Close again</div></div>
+{{enfa_abc_traces}}
+<p><code>abbc</code>: start with ECLOSE($q_0$) = {q0, q1, q2}. Reading <code>a</code>, only $q_0$ can move (to $q_0$), and closing gives {q0, q1, q2} again. Reading <code>b</code>, only $q_1$ moves (to $q_1$), and closing gives {q1, q2}. … We end in a set containing $q_2$: <b>accept</b>. <code>ba</code>: after <code>b</code> we are in {q1, q2}. Nobody can read <code>a</code>, so the set becomes ∅: <b>reject</b>. The empty string is accepted because ECLOSE($q_0$) already contains $q_2$.</p>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>"Close the door before you leave and after you arrive."</b> Take ECLOSE at the start, then after <b>every</b> move. Forgetting the first close (at the start state) is the most common exam error.</p>
+</div>
+
+<h2>δ̂ and the language of an ε-NFA</h2>
+<div class="ans"><div class="ah">✍️ Extended δ̂ for an ε-NFA <span class="r">3–4 marks</span></div>
+<ul>
+<li><b>Basis:</b> $\dhat(q, \varepsilon) = \E(q)$</li>
+<li><b>Induction:</b> if $w = xa$, let $\dhat(q, x) = \{p_1, \dots, p_k\}$ and $\bigcup_{i=1}^{k} \delta(p_i, a) = \{r_1, \dots, r_m\}$. Then $$\dhat(q, w) = \bigcup_{j=1}^{m} \E(r_j)$$</li>
+</ul>
+<p><b>Language:</b> $L(E) = \{\, w \mid \dhat(q_0, w) \cap F \neq \emptyset \,\}$.</p>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Compare the three basis cases (very common viva/short question)</div>
+<p>DFA: $\dhat(q,\varepsilon) = q$ &nbsp;·&nbsp; NFA: $\dhat(q,\varepsilon) = \{q\}$ &nbsp;·&nbsp; ε-NFA: $\dhat(q,\varepsilon) = \E(q)$</p>
+</div>
+
+<h2>Exam-ready answer</h2>
+<div class="ans split"><div class="ah">✍️ "Define ε-NFA and ε-closure with an example" <span class="r">6–8 marks</span></div>
+<p><b>Definition.</b> An ε-NFA is $E = (Q, \Sigma, \delta, q_0, F)$ with $\delta: Q \times (\Sigma \cup \{\varepsilon\}) \to 2^Q$. It may change state without reading input (an ε-transition).</p>
+<p><b>Example.</b> $E = (\{q_0,q_1,q_2\}, \{a,b,c\}, \delta, q_0, \{q_2\})$ with $\delta(q_0,a)=\{q_0\}$, $\delta(q_0,\varepsilon)=\{q_1\}$, $\delta(q_1,b)=\{q_1\}$, $\delta(q_1,\varepsilon)=\{q_2\}$, $\delta(q_2,c)=\{q_2\}$, all others ∅. It accepts $a^*b^*c^*$. <b>[diagram + table]</b></p>
+<p><b>ε-closure.</b> ECLOSE(q) is the set of states reachable from $q$ by ε-transitions alone, including $q$ itself: ECLOSE($q_0$) = {q0, q1, q2}, ECLOSE($q_1$) = {q1, q2}, ECLOSE($q_2$) = {q2}.</p>
+<p><b>Acceptance of abbc:</b> {q0,q1,q2} → a → {q0,q1,q2} → b → {q1,q2} → b → {q1,q2} → c → {q2}. It contains $q_2 \in F$, so abbc is accepted.</p>
+</div>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Quick check</div>
+<ol>
+<li>ECLOSE of a state with no ε-arrows? → $\{q\}$ (just itself).</li>
+<li>Does an ε-NFA accept ε if a final state is reachable from $q_0$ by ε-moves alone? → <b>Yes</b>, because $\dhat(q_0,\varepsilon) = \E(q_0)$ contains a final state.</li>
+<li>Are ε-NFAs more powerful than DFAs? → <b>No.</b> Every ε-NFA can be converted to a DFA (Chapter 9).</li>
+</ol>
+</div>

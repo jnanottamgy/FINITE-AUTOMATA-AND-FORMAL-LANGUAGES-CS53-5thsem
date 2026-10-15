@@ -1,0 +1,108 @@
+<!--meta
+part: VI
+title: The Two Important Theorems
+subtitle: Theorem 1 (the subset construction is correct) and Theorem 2 (DFA ≡ NFA), as exam answers
+stars: 3
+time: 45 min
+short: CH 16 · THEOREMS
+chips: Theorem 1 | Theorem 2 | Bonus: ε-NFA ≡ DFA
+toc: Theorem 1: L(D) = L(N) · Theorem 2: DFA ≡ NFA · bonus
+learn: Understand what each theorem really says, in plain words ;; Write the induction proof of Theorem 1 (basis, induction, conclusion) ;; Write Theorem 2 in both directions, with Theorem 1 inside Part 2 ;; Sketch the ε-NFA ≡ DFA theorem ;; Avoid the classic proof-writing mistakes
+-->
+
+<h2>How the two theorems fit together</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In plain words</div>
+<p><b>Theorem 1</b> says the subset-construction recipe of Chapter 8 <b>really works</b>: the DFA you build accepts <i>exactly</i> the same strings as the NFA you started from.<br>
+<b>Theorem 2</b> says DFAs and NFAs are <b>equally powerful</b>: a language has a DFA if and only if it has an NFA. Its hard half ("NFA ⟹ DFA") <mark>is</mark> Theorem 1. That's why your notes say "write the proof of Theorem 1 here".</p>
+</div>
+<div class="vs">
+<div class="box def" style="margin:0"><div class="bh"><span class="ico">①</span>Theorem 1 (Hopcroft Thm 2.11)</div><p>If D is built from N by the subset construction, then <b>L(D) = L(N)</b>.</p></div>
+<div class="box key" style="margin:0"><div class="bh"><span class="ico">②</span>Theorem 2 (Hopcroft Thm 2.12)</div><p>L is accepted by some <b>DFA</b> ⟺ L is accepted by some <b>NFA</b>.</p></div>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "B-I-C"</div>
+<p>Every induction proof in this unit has 3 parts: <b>B</b>asis (empty string), <b>I</b>nduction (w = xa: "one more symbol"), <b>C</b>onclusion (so the languages are equal). "<b>B</b>uild <b>I</b>t <b>C</b>arefully."</p>
+</div>
+
+<h2>Theorem 1: the subset construction is correct <span class="tag stars">★★★</span></h2>
+<div class="ans split"><div class="ah">✍️ Theorem 1, statement and proof <span class="r">8–10 marks</span></div>
+<p><b>Theorem.</b> If $D = (Q_D, \Sigma, \delta_D, \{q_0\}, F_D)$ is the DFA constructed from the NFA $N = (Q_N, \Sigma, \delta_N, q_0, F_N)$ by the subset construction, then $L(D) = L(N)$.</p>
+<p><b>Recall the construction:</b> $Q_D$ = subsets of $Q_N$; $F_D = \{S \subseteq Q_N \mid S \cap F_N \neq \emptyset\}$; $\delta_D(S, a) = \bigcup_{p \in S} \delta_N(p, a)$.</p>
+<p><b>Proof.</b> We prove, by induction on $|w|$, that
+$$\dhat_D(\{q_0\}, w) = \dhat_N(q_0, w) \qquad (\star)$$
+Note that both sides are <b>sets of NFA states</b>: for D, the single state reached <i>is</i> a set.</p>
+<p><b><span class="c-def">Basis</span> ($|w| = 0$, i.e. $w = \varepsilon$):</b> by the definition of $\dhat$ for a DFA, $\dhat_D(\{q_0\}, \varepsilon) = \{q_0\}$. By the definition of $\dhat$ for an NFA, $\dhat_N(q_0, \varepsilon) = \{q_0\}$. So both sides are $\{q_0\}$ and (⋆) holds.</p>
+<p><b><span class="c-def">Induction</span>:</b> let $|w| = n + 1$ and write $w = xa$, where $|x| = n$ and $a \in \Sigma$ is the last symbol. <b>Inductive hypothesis:</b> (⋆) holds for x, i.e. $\dhat_D(\{q_0\}, x) = \dhat_N(q_0, x) = \{p_1, p_2, \dots, p_k\}$.</p>
+<ul>
+<li><b>NFA side</b> (definition of $\dhat_N$): $\dhat_N(q_0, w) = \bigcup_{i=1}^{k} \delta_N(p_i, a)$.</li>
+<li><b>DFA side</b> (definition of $\dhat_D$, then the hypothesis, then the subset construction):
+$\dhat_D(\{q_0\}, w) = \delta_D\big(\dhat_D(\{q_0\}, x), a\big) = \delta_D(\{p_1, \dots, p_k\}, a) = \bigcup_{i=1}^{k} \delta_N(p_i, a)$.</li>
+</ul>
+<p>The two right-hand sides are identical, so (⋆) holds for w.</p>
+<p><b><span class="c-def">Conclusion</span>:</b> D accepts w ⟺ $\dhat_D(\{q_0\}, w) \in F_D$ ⟺ $\dhat_D(\{q_0\}, w) \cap F_N \neq \emptyset$ ⟺ (by ⋆) $\dhat_N(q_0, w) \cap F_N \neq \emptyset$ ⟺ N accepts w. Hence $L(D) = L(N)$. ∎</p>
+</div>
+<table class="cmp">
+<thead><tr><th class="h0">Induction step</th><th class="h2">NFA N</th><th class="h1">DFA D</th></tr></thead>
+<tbody>
+<tr><th>After reading x</th><td>$\dhat_N(q_0,x) = \{p_1..p_k\}$</td><td>$\dhat_D(\{q_0\},x) = \{p_1..p_k\}$ <span class="small muted">(hypothesis)</span></td></tr>
+<tr><th>Read one more a</th><td>union of $\delta_N(p_i,a)$ <span class="small muted">(NFA δ̂ rule)</span></td><td>$\delta_D(\{p_1..p_k\},a)$ = union of $\delta_N(p_i,a)$ <span class="small muted">(construction)</span></td></tr>
+<tr><th>Result</th><td colspan="2" class="center"><mark class="g"><b>the same set ⇒ (⋆) holds for xa</b></mark></td></tr>
+</tbody></table>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Where the marks are</div>
+<p>(1) Stating (⋆) clearly, (2) the basis with both δ̂ definitions, (3) writing w = xa and the inductive hypothesis, (4) the chain of equalities on the DFA side with a <b>reason</b> for each step, (5) the acceptance argument with "∩ F<sub>N</sub> ≠ ∅".</p>
+</div>
+
+<h2>Theorem 2: DFA ≡ NFA <span class="tag stars">★★★</span></h2>
+<p>This follows the structure of <b>your Theorem-2 notes</b>, with every step made rigorous and Theorem 1 written into Part 2 as the notes ask.</p>
+<div class="ans split"><div class="ah">✍️ Theorem 2: "DFA and NFA accept the same class of languages" <span class="r">10 marks</span></div>
+<p><b>Statement.</b> A language L is accepted by some DFA <b>if and only if</b> L is accepted by some NFA.</p>
+<p><b>Proof.</b> To prove an "if and only if" statement, we prove two parts.</p>
+
+<p><b><span class="c-key">Part 1: If L is accepted by a DFA, then L is accepted by an NFA.</span></b></p>
+<ul>
+<li>Every DFA is also an NFA, because an NFA can behave like a DFA.</li>
+<li>A DFA has exactly one transition for each state and input symbol, while an NFA may have several. Formally, given a DFA $D = (Q, \Sigma, \delta_D, q_0, F)$, define the NFA $N = (Q, \Sigma, \delta_N, q_0, F)$ with $$\delta_N(q, a) = \{\delta_D(q, a)\}$$ i.e. the same transitions, each written as a one-element set.</li>
+<li>By induction on |w|, $\dhat_N(q_0, w) = \{\dhat_D(q_0, w)\}$. <i>Basis:</i> both sides are $\{q_0\}$. <i>Induction:</i> if $\dhat_N(q_0,x) = \{p\}$ with $p = \dhat_D(q_0,x)$, then $\dhat_N(q_0,xa) = \delta_N(p,a) = \{\delta_D(p,a)\} = \{\dhat_D(q_0,xa)\}$.</li>
+<li>So N accepts w ⟺ $\{\dhat_D(q_0,w)\} \cap F \neq \emptyset$ ⟺ $\dhat_D(q_0,w) \in F$ ⟺ D accepts w.</li>
+</ul>
+<p>Therefore every language accepted by a DFA is also accepted by an NFA: <mark class="g">$L(\text{DFA}) \subseteq L(\text{NFA})$</mark>.</p>
+
+<p><b><span class="c-key">Part 2: If L is accepted by an NFA, then L is accepted by a DFA.</span></b></p>
+<ul>
+<li>Every NFA can be converted into an equivalent DFA using the <b>subset construction</b>: given $N = (Q_N, \Sigma, \delta_N, q_0, F_N)$, build $D = (Q_D, \Sigma, \delta_D, \{q_0\}, F_D)$ with $Q_D = 2^{Q_N}$, $F_D = \{S \mid S \cap F_N \neq \emptyset\}$ and $\delta_D(S,a) = \bigcup_{p \in S}\delta_N(p,a)$.</li>
+<li>In this method, each DFA state represents a set of NFA states.</li>
+<li><b>Proof that D accepts exactly the same strings as N (Theorem 1):</b> by induction on |w|, $\dhat_D(\{q_0\}, w) = \dhat_N(q_0, w)$.
+<br><i>Basis:</i> $w = \varepsilon$: both sides equal $\{q_0\}$.
+<br><i>Induction:</i> $w = xa$, and by hypothesis $\dhat_D(\{q_0\},x) = \dhat_N(q_0,x) = \{p_1,\dots,p_k\}$. Then $\dhat_D(\{q_0\},w) = \delta_D(\{p_1,\dots,p_k\},a) = \bigcup_{i}\delta_N(p_i,a) = \dhat_N(q_0,w)$.
+<br>Hence D accepts w ⟺ $\dhat_D(\{q_0\},w) \cap F_N \neq \emptyset$ ⟺ $\dhat_N(q_0,w) \cap F_N \neq \emptyset$ ⟺ N accepts w.</li>
+</ul>
+<p>Therefore every language accepted by an NFA is also accepted by a DFA: <mark class="g">$L(\text{NFA}) \subseteq L(\text{DFA})$</mark>.</p>
+
+<p><b>Conclusion.</b> Since both inclusions hold, $$L(\text{DFA}) = L(\text{NFA})$$ Therefore a language is accepted by a DFA if and only if it is accepted by an NFA. ∎</p>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Proof skeleton (memorise the shape)</div>
+<p><b>Part 1</b> (easy): DFA ⟹ NFA by wrapping each move in {braces}. <b>Part 2</b> (hard): NFA ⟹ DFA by the subset construction plus the induction (⋆). <b>Conclusion:</b> both inclusions, so the classes are equal.</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Classic mistakes in these proofs</div>
+<ol>
+<li>Writing only "every NFA can be converted to a DFA" without the induction. That is a claim, not a proof. The induction <b>(⋆)</b> is the proof.</li>
+<li>Mixing up the two bases: DFA $\dhat(q,\varepsilon) = q$, NFA $\dhat(q,\varepsilon) = \{q\}$.</li>
+<li>Splitting w as $a x$ (first symbol) instead of $x a$ (last symbol). Hopcroft's δ̂ is defined on the <b>last</b> symbol, so use $w = xa$.</li>
+<li>Forgetting the acceptance step: you must connect (⋆) to "∈ F<sub>D</sub>" and "∩ F<sub>N</sub> ≠ ∅".</li>
+</ol>
+</div>
+
+<h2>Bonus: ε-NFA ≡ DFA (Hopcroft Theorem 2.22)</h2>
+<div class="ans split"><div class="ah">✍️ Statement and proof sketch <span class="r">6 marks</span></div>
+<p><b>Theorem.</b> A language L is accepted by some ε-NFA if and only if L is accepted by some DFA.</p>
+<p><b>(If)</b> A DFA is an ε-NFA with no ε-transitions: write $\delta(q,a) = p$ as $\{p\}$ and set $\delta(q,\varepsilon) = \emptyset$.</p>
+<p><b>(Only if)</b> Given $E = (Q_E, \Sigma, \delta_E, q_0, F_E)$, build $D$ by the ECLOSE subset construction: $q_D = \E(q_0)$ and $\delta_D(S,a) = \E\big(\bigcup_{p \in S}\delta_E(p,a)\big)$, with $F_D$ = the sets meeting $F_E$. Show by induction on |w| that $\dhat_D(q_D, w) = \dhat_E(q_0, w)$.<br>
+<i>Basis:</i> both sides equal $\E(q_0)$. <i>Induction:</i> $w = xa$; both sides equal $\E\big(\bigcup_{p \in \dhat_E(q_0,x)} \delta_E(p,a)\big)$ by the two definitions. So D accepts w iff E accepts w. ∎</p>
+</div>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Viva-style quick questions</div>
+<ol>
+<li>What is proved by induction in Theorem 1? → $\dhat_D(\{q_0\}, w) = \dhat_N(q_0, w)$ for every string w.</li>
+<li>Why is $\{q_0\}$ the start state of D, and not $q_0$? → DFA states are <b>sets</b> of NFA states.</li>
+<li>Which part of Theorem 2 is trivial? → DFA ⟹ NFA (every DFA already is an NFA).</li>
+<li>Does Theorem 2 mean NFAs are useless? → No. They are just as powerful, but often <b>exponentially smaller</b> and much easier to design.</li>
+</ol>
+</div>

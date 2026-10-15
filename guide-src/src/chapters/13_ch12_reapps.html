@@ -1,0 +1,68 @@
+<!--meta
+part: IV
+title: Applications of Regular Expressions
+subtitle: grep, compilers, search, and validating PAN &amp; GSTIN numbers (Def 16)
+stars: 1
+time: 20 min
+short: CH 12 · RE APPLICATIONS
+chips: Definition 16
+toc: UNIX regex · lexical analysis (LEX) · pattern finding
+learn: Translate between textbook REs and UNIX notation ;; Explain how LEX turns REs into a scanner ;; Give real examples of pattern matching and validation ;; Write a 5-mark "applications of RE" answer
+-->
+
+<h2>Application 1: regular expressions in UNIX (grep, editors)</h2>
+<p>Text tools like <code>grep</code>, <code>sed</code>, <code>awk</code>, editors (vi, VS Code "Find") and programming languages use REs with a <b>shorthand notation</b>. Everything in it can be rewritten using only +, · and *. Here is the translation table:</p>
+<table class="grid full">
+<thead><tr><th class="l">UNIX notation</th><th class="l">Meaning</th><th class="l">Textbook RE</th></tr></thead>
+<tbody>
+<tr><td><code>.</code></td><td>any one character</td><td>$(a_1 + a_2 + \cdots + a_n)$, all symbols</td></tr>
+<tr><td><code>[abc]</code></td><td>one of a, b, c</td><td>$a + b + c$</td></tr>
+<tr><td><code>[a-z]</code>, <code>[0-9]</code></td><td>any character in the range</td><td>$a + b + \cdots + z$</td></tr>
+<tr><td><code>R|S</code></td><td>R or S</td><td>$R + S$</td></tr>
+<tr><td><code>R*</code></td><td>zero or more R</td><td>$R^*$</td></tr>
+<tr><td><code>R+</code></td><td>one or more R</td><td>$RR^*$</td></tr>
+<tr><td><code>R?</code></td><td>zero or one R (optional)</td><td>$\varepsilon + R$</td></tr>
+<tr><td><code>R{3}</code></td><td>exactly 3 copies</td><td>$RRR$</td></tr>
+</tbody></table>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap: the meaning of + changes!</div>
+<p>In the <b>textbook</b>, $R + S$ means <b>union</b>. In <b>UNIX</b>, <code>R+</code> means <b>one or more</b>, and union is written <code>|</code>. Say which notation you are using when you write an answer.</p>
+</div>
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>Example (Hopcroft §3.3)</div>
+<p><code>grep '[A-Z][a-z]*'</code> finds every capitalised word. A pattern for street addresses: <code>[0-9]+[A-Z]? [A-Z][a-z]*( [A-Z][a-z]*)* (Street|St\.|Avenue|Ave\.|Road|Rd\.)</code> means house number, optional letter, street name, then the street type.</p>
+</div>
+
+<h2>Application 2: lexical analysis (compilers)</h2>
+<p>The first phase of a compiler splits the program text into <b>tokens</b>. Each kind of token is described by an RE, and a tool such as <b>LEX/Flex</b> turns the REs into a fast DFA-based scanner automatically:</p>
+<p class="center"><span class="pill e">token REs</span> → <span class="pill e">ε-NFA (Ch 13)</span> → <span class="pill">DFA (Ch 9)</span> → <span class="pill f">minimised DFA (Ch 10)</span> → <span class="pill s">scanner code</span></p>
+<div class="row top">
+<div>
+<h4>A LEX input (Hopcroft Fig. 3.19)</h4>
+<pre class="mono" style="background:#0f172a;color:#e2e8f0;border-radius:10px;padding:10px 14px;font-size:8.8pt;line-height:1.5;margin:0">else                  {return(ELSE);}
+[A-Za-z][A-Za-z0-9]*  {enter in symbol table;
+                       return(ID);}
+&gt;=                    {return(GE);}
+=                     {return(ASGN);}</pre>
+</div>
+<div>
+<p>Each line is <b>an RE plus an action</b>. When <code>else</code> matches both the keyword RE and the identifier RE, the <b>first</b> rule listed wins, so <code>else</code> becomes the keyword ELSE. The longest possible match is always taken, so <code>&gt;=</code> becomes GE rather than <code>&gt;</code> followed by <code>=</code>.</p>
+</div>
+</div>
+
+<h2>Application 3: finding and validating patterns</h2>
+<p>Search engines, log analysers, spam filters, DNA-sequence search, web scrapers and every form on the internet use REs to <b>find</b> or <b>validate</b> text. Some everyday Indian examples (each pattern checked by computer against the sample strings shown):</p>
+{{real_table}}
+<p class="small muted">In textbook notation the PAN pattern is $L^5 D^4 L$, where $L = (A + B + \cdots + Z)$ and $D = (0 + 1 + \cdots + 9)$.</p>
+
+<h2>Exam-ready answer</h2>
+<div class="ans split"><div class="ah">✍️ "Explain the applications of regular expressions" <span class="r">5 marks</span></div>
+<ol>
+<li><b>Regular expressions in UNIX:</b> commands like <code>grep</code> and editors use REs (with shorthands such as <code>.</code>, <code>[a-z]</code>, <code>R+</code>, <code>R?</code>) to search for patterns in files. Internally the RE is converted to an ε-NFA/DFA.</li>
+<li><b>Lexical analysis:</b> compiler tools such as LEX take the REs for each token (keywords, identifiers, numbers, operators) and generate a DFA-based lexical analyser automatically.</li>
+<li><b>Finding patterns in text:</b> search engines and text processors use REs to find words, phone numbers, addresses, e-mail IDs and so on.</li>
+<li><b>Data validation:</b> input forms validate PAN numbers, PIN codes, mobile numbers and passwords using REs.</li>
+<li><b>Other areas:</b> log analysis, spam filtering, bioinformatics (searching DNA motifs), web scraping.</li>
+</ol>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "U-L-F-V-O"</div>
+<p><b>U</b>NIX · <b>L</b>exer · <b>F</b>inding patterns · <b>V</b>alidation · <b>O</b>thers. Think "<b>U Look For Valid Options</b>".</p>
+</div>

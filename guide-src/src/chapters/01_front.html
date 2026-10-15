@@ -1,0 +1,90 @@
+<!--meta
+kind: raw
+-->
+<section class="front" style="page: front; --acc:#4f46e5; --acc-bg:#eef2ff; --acc-bd:#c7d2fe;">
+  <h1 class="ft">Read me first <span class="hand" style="font-size:22pt">(2 minutes, promise)</span></h1>
+  <p class="lede">This guide assumes you know <b>nothing</b> about FAFL. Read it <b>once, in order</b>: every chapter only uses ideas from the chapters before it. After that, use the ★ marks, the <b>✍️ exam-answer boxes</b> and the <b>cheat sheet</b> (Chapter 17) for revision.</p>
+
+  <h3 style="margin-top:6px">The colour code — the same everywhere in this guide</h3>
+  <div class="legend-grid">
+    <div class="box def"><div class="bh"><span class="ico">📘</span>Definition</div><p>The formal meaning. Learn the <b>wording</b>: this is what examiners look for.</p></div>
+    <div class="box intu"><div class="bh"><span class="ico">💡</span>Intuition</div><p>The idea in plain words or an everyday analogy. Read this <b>first</b> if a definition feels scary.</p></div>
+    <div class="box key"><div class="bh"><span class="ico">✅</span>Key point</div><p>Must remember. If you forget everything else, keep these.</p></div>
+    <div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div><p>How marks are given, what to draw, what to write, and how to save time.</p></div>
+    <div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div><p>Mnemonics and one-liners that make the steps stick.</p></div>
+    <div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div><p>The mistakes students lose marks on most often. Avoid them.</p></div>
+    <div class="box ex"><div class="bh"><span class="ico">✏️</span>Worked example</div><p>Fully solved, step by step. Every one was computed and checked by a program.</p></div>
+    <div class="box q"><div class="bh"><span class="ico">❓</span>Try it</div><p>A quick self-test with the answer right below it.</p></div>
+    <div class="ans"><div class="ah">✍️ Write this</div>
+      <p>Looks like your <b>answer booklet</b>. A ready-made exam answer: copy the structure and keywords.</p>
+    </div>
+  </div>
+
+  <h3>Colours inside automata diagrams</h3>
+  {{legend_diagram}}
+
+  <div class="row top" style="margin-top:6px">
+    <div class="box key" style="margin:0"><div class="bh"><span class="ico">🖍️</span>Highlighter meaning</div>
+      <p><mark>Yellow</mark> = memorise these words &nbsp; <mark class="g">Green</mark> = the result or answer &nbsp; <mark class="p">Pink</mark> = the trick or catch &nbsp; <mark class="b">Blue</mark> = notation to recognise</p></div>
+    <div class="box tip" style="margin:0"><div class="bh"><span class="ico">⭐</span>Star ratings</div>
+      <p><span class="stars">★★★</span> sure-shot long question (10 marks) &nbsp;·&nbsp; <span class="stars">★★☆</span> likely, medium &nbsp;·&nbsp; <span class="stars">★☆☆</span> short answer / definition</p></div>
+  </div>
+</section>
+
+<section class="front pb" style="page: front; --acc:#4f46e5; --acc-bg:#eef2ff; --acc-bd:#c7d2fe;">
+  <h1 class="ft">Contents</h1>
+  <p class="lede">17 chapters in 6 colour-coded parts. The coloured strip on the right edge of every page tells you which part you are in.</p>
+  <!--TOC-->
+</section>
+
+<section class="front pb" style="page: front; --acc:#4f46e5; --acc-bg:#eef2ff; --acc-bd:#c7d2fe;">
+  <h1 class="ft">Your CIE-1 hit-list</h1>
+  <p class="lede">These are exactly the questions from your notes, mapped to the chapter that answers them. Tick each one off once you can write it <b>without looking</b>.</p>
+
+  <div class="row top">
+    <div>
+      <h4 style="margin-top:0">🔥 Big problems (10-mark type)</h4>
+      <ul class="check">
+        <li><b>NFA → DFA</b> (subset construction) <span class="stars">★★★</span> — <span class="kw">Ch 8</span></li>
+        <li><b>ε-NFA → DFA</b> <span class="stars">★★★</span> — <span class="kw">Ch 9</span></li>
+        <li><b>Minimisation of DFA</b> <span class="stars">★★★</span> — <span class="kw">Ch 10</span></li>
+        <li><b>Pumping Lemma</b> + all 10 proofs <span class="stars">★★★</span> — <span class="kw">Ch 15</span></li>
+        <li><b>State Elimination</b> (DFA → RE) <span class="stars">★★★</span> — <span class="kw">Ch 14</span></li>
+        <li><b>Design DFA</b> <span class="stars">★★☆</span> — <span class="kw">Ch 3</span></li>
+        <li><b>Kleene's theorem</b> <span class="stars">★★☆</span> — <span class="kw">Ch 13</span></li>
+        <li><b>Theorem 1</b> (subset construction is correct) — <span class="kw">Ch 16</span></li>
+        <li><b>Theorem 2</b> (DFA ≡ NFA) — <span class="kw">Ch 16</span></li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="margin-top:0">📘 Definitions &amp; theory (2–5 marks)</h4>
+      <ul class="check">
+        <li>1 Empty set · 2 Subset · 4 Power set — <span class="kw">Ch 1</span></li>
+        <li>3 Alphabet · 5 String · 6 Length · 7 Powers of Σ — <span class="kw">Ch 1</span></li>
+        <li>8 Language — <span class="kw">Ch 1</span></li>
+        <li>9 DFA — <span class="kw">Ch 2</span></li>
+        <li>10 NFA — <span class="kw">Ch 4</span></li>
+        <li>11 ε-NFA — <span class="kw">Ch 5</span></li>
+        <li>12 Applications of DFA, NFA, ε-NFA — <span class="kw">Ch 6</span></li>
+        <li>13 Difference: DFA vs NFA vs ε-NFA — <span class="kw">Ch 7</span></li>
+        <li>14 Regular language · 15 Regular expression — <span class="kw">Ch 11</span></li>
+        <li>16 Applications of RE — <span class="kw">Ch 12</span></li>
+        <li>17 Pumping lemma (statement) — <span class="kw">Ch 15</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Pick your study plan</h3>
+  <div class="plan">
+    <div class="pc" style="border-top:4px solid #16a34a"><h5 style="color:#16a34a">🐢 3 days (best)</h5>
+      <ol><li><b>Day 1:</b> Ch 1–7. Definitions, DFA, NFA, ε-NFA, design.</li><li><b>Day 2:</b> Ch 8–10. Conversions and minimisation. Solve every example yourself.</li><li><b>Day 3:</b> Ch 11–16, then the cheat sheet.</li></ol></div>
+    <div class="pc" style="border-top:4px solid #d97706"><h5 style="color:#d97706">🐇 1 day</h5>
+      <ol><li>Morning: Ch 2, 4, 5, 7 (just the ✍️ boxes) and Ch 3.</li><li>Afternoon: Ch 8, 9, 10. Do one example of each on paper.</li><li>Evening: Ch 14, 15 (all 10 proofs), 16, then Ch 17.</li></ol></div>
+    <div class="pc" style="border-top:4px solid #dc2626"><h5 style="color:#dc2626">🚨 Last 2 hours</h5>
+      <ol><li>Chapter 17 cheat sheet (15 min).</li><li>Redo one subset construction, one ε-closure conversion and one table-filling (60 min).</li><li>Read the 10 pumping-lemma cards (30 min).</li><li>Read the ⚠️ traps again (15 min).</li></ol></div>
+  </div>
+
+  <div class="box tip" style="margin-top:12px"><div class="bh"><span class="ico">🎯</span>How CIE-1 marks work (from your syllabus)</div>
+    <p>Internal Test-I is worth <b>30 marks</b> and tests <b>CO1</b> (build DFA, NFA, ε-NFA and RE) and <b>CO2</b> (closure and decision properties, pumping lemma). Quiz-I adds <b>10 marks</b>. Conversions and proofs are long answers. Definitions and differences are the quick marks you should <b>never</b> drop.</p>
+  </div>
+</section>
