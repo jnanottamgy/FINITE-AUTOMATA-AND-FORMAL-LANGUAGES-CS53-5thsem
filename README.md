@@ -17,4 +17,17 @@ Every box colour has a meaning: definition, intuition, key point, exam tip, memo
 
 Notation follows Hopcroft, Motwani & Ullman, *Introduction to Automata Theory, Languages and Computation* (3rd ed.).
 
-The sources for rebuilding the PDF are in [`guide-src/`](guide-src/).
+## 📗 CIE-2 Survival Guide (Units 3, 4 & 5)
+
+**[CIE-2/FAFL_CIE2_Survival_Guide.pdf](CIE-2/FAFL_CIE2_Survival_Guide.pdf)**: 62 pages, same colour code, again written for a complete beginner.
+
+| Part | Chapters |
+|---|---|
+| Unit 3 · CFG & PDA | 1 Grammars from zero · 2 Constructing CFGs ★ · 3 Ambiguous grammars ★ · 4 Pushdown automata · 5 Constructing PDAs ★ · 6 CFG ⇄ PDA |
+| Unit 4 · Normal forms & CFL properties | 7 ε, unit & useless productions · 8 Chomsky Normal Form ★ · 9 Pumping lemma for CFLs ★ · 10 Closure properties & DPDA |
+| Unit 5 · Turing machines | 11 Definition & working principle ★ · 12 TM for aⁿbⁿ ★ · 13 TM for aⁿbⁿcⁿ ★ · 14 Types of TM (all 7, multitrack working) ★ |
+| Exam Kit | 15 Answer keys for the 2025 CIE-2 paper, cheat sheet, 20 traps, practice set, checklist |
+
+All 9 questions of the 2025 CIE-2 paper are solved in full. Every grammar, PDA, CNF conversion, pumping-lemma proof and Turing-machine simulation was computed and checked by a program.
+
+The sources for rebuilding both PDFs are in [`guide-src/`](guide-src/).

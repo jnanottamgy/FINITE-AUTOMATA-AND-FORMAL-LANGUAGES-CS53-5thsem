@@ -1,0 +1,92 @@
+<!--meta
+part: U3
+title: Constructing PDAs
+subtitle: ww<sup>R</sup>, wcw<sup>R</sup>, a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup>, equal a's and b's: every PDA with its full ID simulation
+stars: 3
+time: 60 min
+short: UNIT 3 · CH 5 · CONSTRUCT PDA
+chips: Unit 3 | PYQ 2a | PYQ 3a
+toc: recipe · ww<sup>R</sup> (PYQ 2a) · wcw<sup>R</sup> · aⁿbᵐcⁿ⁺ᵐ (PYQ 3a) · nₐ = n_b · aⁿb²ⁿ
+learn: Follow a 5-step recipe to design any PDA ;; Use nondeterminism to guess the middle (ww<sup>R</sup>) ;; Solve PYQ 2a and PYQ 3a with ID simulation ;; Handle the Z₀ and n = 0 corner cases ;; Present a PDA answer that collects every mark
+-->
+
+<h2>The recipe</h2>
+<ol class="steps">
+<li><b>What must be remembered?</b> Usually a count or a sequence. Put it on the <b>stack</b>.</li>
+<li><b>Split the string into phases</b> (push phase, pop phase, …), with one state per phase.</li>
+<li><b>Write the moves for every (state, input, top) pair you need</b>, including the cases where the top is <b>Z₀</b> (the first symbol of a phase).</li>
+<li><b>Accept:</b> when Z₀ is exposed again and the input is finished, take δ(q, ε, Z₀) = (q<sub>f</sub>, Z₀).</li>
+<li><b>Simulate</b> one string with IDs. That's how "obtain + simulate" questions are marked.</li>
+</ol>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>"Push the first part, pop with the second, ε-Z₀ to the finish."</b> Almost every exam PDA has exactly this shape.</p>
+</div>
+
+<h2>ww<sup>R</sup> with |w| ≥ 1 <span class="pyq">PYQ 2a · 5 marks</span></h2>
+<p class="qq"><b>Q.</b> Obtain a PDA to accept L = {ww<sup>R</sup> : |w| ≥ 1, w ∈ (a + b)*} (and the equivalent CFG).</p>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>The trick: guess the middle</div>
+<p>Push every symbol of w. The PDA can't see where w ends, so whenever the input symbol equals the top of the stack, it <b>guesses</b>: maybe this is the middle. One copy keeps pushing, the other starts popping. If any guess works out, the string is accepted. That's the power of nondeterminism.</p>
+</div>
+{{u3_wwr_diag}}
+<div class="row top">
+<div>{{u3_wwr_delta}}<p class="small">P = ({q₀, q₁, q₂}, {a, b}, {a, b, Z₀}, δ, q₀, Z₀, {q₂}), accepted by final state.</p></div>
+<div class="auto"><p><b>Equivalent CFG</b>:</p>{{u3_wwr_cfg}}</div>
+</div>
+<p><b>Simulation for abba</b> (the accepting run, with the right guess at the middle):</p>
+{{u3_wwr_trace}}
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Why |w| ≥ 1 matters</div>
+<p>The "guess" moves read (a, top a) and (b, top b), so at least one symbol has already been pushed. ε is therefore not accepted, exactly as |w| ≥ 1 demands. For L = {ww<sup>R</sup>} with ε allowed, also add δ(q₀, ε, Z₀) = (q₂, Z₀).</p>
+</div>
+
+<h2>wcw<sup>R</sup>: the deterministic cousin</h2>
+{{u3_wcwr_diag}}
+<p>Here the middle is <b>marked</b> by c, so there is never a choice. This is a <b>DPDA</b> (Chapter 10). Contrast it with ww<sup>R</sup>, which provably needs nondeterminism.</p>
+{{u3_wcwr_trace}}
+
+<h2>a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup> (n, m ≥ 0) <span class="pyq">PYQ 3a · 5 marks</span></h2>
+<p class="qq"><b>Q.</b> Obtain a PDA for L = {a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup> | n, m ≥ 0}. Simulate the PDA for the ID abcc.</p>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>The idea</div>
+<p>The number of c's equals the number of a's plus the number of b's. So <b>push every a and every b</b>, and <b>pop one symbol for every c</b>. If Z₀ shows up exactly when the c's end, the counts match. The states enforce the order a's → b's → c's.</p>
+</div>
+{{u3_abc_diag}}
+{{u3_abc_delta}}
+<p class="small">P = ({q₀, q₁, q₂, q<sub>f</sub>}, {a, b, c}, {a, b, Z₀}, δ, q₀, Z₀, {q<sub>f</sub>}), accepted by final state. The move δ(q₀, ε, Z₀) = (q<sub>f</sub>, Z₀) accepts ε (n = m = 0).</p>
+<p><b>Simulation for abcc</b> (n = 1, m = 1, so c<sup>2</sup>):</p>
+{{u3_abc_trace}}
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Note on the question paper</div>
+<p>The scanned paper looks like it says a<sup>n</sup>b<sup>n</sup>c<sup>n+m</sup>, but the standard question (and the ID abcc) is a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup>. The PDA above is the standard answer. Copy the exponents from your actual paper and adjust if they differ.</p>
+</div>
+
+<h2>Equal number of a's and b's</h2>
+{{u3_eq_diag}}
+<p>The stack holds the letters that are "ahead". An a on top of an a (or b on b) is pushed. An a when a b is on top (or the reverse) <b>cancels</b> it by popping. Equal counts means Z₀ is exposed at the end.</p>
+{{u3_eq_trace}}
+
+<h2>a<sup>n</sup>b<sup>2n</sup> (n ≥ 1)</h2>
+{{u3_a2b_diag}}
+{{u3_a2b_trace}}
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>Two quick variations (both checked by computer)</div>
+<ul>
+<li><b>a<sup>n</sup>b<sup>n</sup> with n ≥ 0:</b> take the aⁿbⁿ PDA of Chapter 4 and add δ(q₀, ε, Z₀) = (q₂, Z₀) so that ε is accepted.</li>
+<li><b>a<sup>2n</sup>b<sup>n</sup> (n ≥ 1):</b> push one a per a. Each b must pop <b>two</b> a's, so use a helper state r: δ(q₀, b, a) = (r, ε), δ(q₁, b, a) = (r, ε), δ(r, ε, a) = (q₁, ε), and accept with δ(q₁, ε, Z₀) = (q₂, Z₀).</li>
+</ul>
+</div>
+
+<h2>Writing it in the exam</h2>
+<div class="ans split"><div class="ah">✍️ Template: "Obtain a PDA for L = … and simulate for w" <span class="r">5–8 marks</span></div>
+<ol>
+<li><b>Idea</b> in 2 lines: what is pushed, what is popped, when you accept.</li>
+<li><b>Transitions δ</b>, numbered, covering the Z₀ cases.</li>
+<li><b>Transition diagram</b> with labels "a, X / γ".</li>
+<li><b>Formal tuple</b> P = (Q, Σ, Γ, δ, q₀, Z₀, F) and the acceptance type.</li>
+<li><b>ID simulation</b>: (q₀, w, Z₀) ⊢ … ⊢ (q<sub>f</sub>, ε, Z₀). Write "accepted", and mark each move with its rule number if time allows.</li>
+</ol>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Top mistakes</div>
+<ol>
+<li>No move for the first symbol when <b>Z₀</b> is on top (δ(q₀, a, Z₀) is missing).</li>
+<li>Forgetting the final ε-move on Z₀, so the PDA never reaches F.</li>
+<li>Popping when you meant to push (γ = Y instead of YX).</li>
+<li>Not handling n = 0 or m = 0 when the language allows it.</li>
+</ol>
+</div>

@@ -1,0 +1,50 @@
+<!--meta
+part: U5
+title: TM for a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>
+subtitle: The language no PDA can accept, with table, diagram and full simulation
+stars: 3
+time: 35 min
+short: UNIT 5 · CH 13 · TM aⁿbⁿcⁿ
+chips: Unit 5 | Solved problem
+toc: cross off a, b, c per round · table · diagram · simulation of aabbcc
+learn: Extend the aⁿbⁿ idea to three blocks ;; Write the six-state transition table ;; Simulate the TM on aabbcc ;; Show a rejection (aabc)
+-->
+
+<h2>The idea: cross off a triple per round</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Same plan, one more letter</div>
+<p>Each round marks <b>a → X</b>, then the first <b>b → Y</b>, then the first <b>c → Z</b>, then runs back to the X. When no a's are left, check that only Y's and Z's remain before the blank. A PDA can't do this (Chapter 9 proved aⁿbⁿcⁿ is not context-free), but the TM can re-read and re-mark the tape as often as it likes.</p>
+</div>
+{{u5_abc_rounds}}
+<table class="grid full">
+<thead><tr><th class="l">State</th><th class="l">Its job</th></tr></thead>
+<tbody>
+<tr><td><b>q₀</b></td><td>mark the leftmost a as X. If it sees Y instead, every a is done, so go to q₄.</td></tr>
+<tr><td><b>q₁</b></td><td>move right over a's and Y's, and mark the first b as Y.</td></tr>
+<tr><td><b>q₂</b></td><td>move right over b's and Z's, and mark the first c as Z.</td></tr>
+<tr><td><b>q₃</b></td><td>move left over Z, b, Y, a back to X, then step right.</td></tr>
+<tr><td><b>q₄</b></td><td>check that only Y's and Z's remain, until B.</td></tr>
+<tr><td><b>q₅</b></td><td>final (accept).</td></tr>
+</tbody></table>
+
+<h2>The machine</h2>
+<div class="ans split"><div class="ah">✍️ "Obtain a TM to accept L = {a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> | n ≥ 1}" <span class="r">5–8 marks</span></div>
+<p>$M = (\{q_0, \dots, q_5\},\ \{a, b, c\},\ \{a, b, c, X, Y, Z, B\},\ \delta,\ q_0,\ B,\ \{q_5\})$, with δ:</p>
+{{u5_abc_table}}
+{{u5_abc_diag}}
+</div>
+
+<h2>Simulation for aabbcc</h2>
+{{u5_abc_ids}}
+
+<h2>A rejected input: aabc</h2>
+{{u5_abc_reject}}
+<p>In round 2, q₁ skips the Y but then meets Z: there is no b left to mark, and δ(q₁, Z) is undefined. The machine halts in q₁ (not final), so <b>aabc is rejected</b>.</p>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Pattern for any "equal blocks" language</div>
+<p>One marker symbol per block (X, Y, Z, …), one "run right" state per block, one "run back" state, and one "final check" state. a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>d<sup>n</sup> just adds one more marker and one more state.</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps</div>
+<ol>
+<li>In q₁ you must skip <b>Y</b> as well as a. In q₂ you must skip <b>Z</b> as well as b. Those markers come from earlier rounds.</li>
+<li>The return state q₃ must pass over <b>every</b> symbol that can lie between the c's and the X: Z, b, Y, a.</li>
+</ol>
+</div>

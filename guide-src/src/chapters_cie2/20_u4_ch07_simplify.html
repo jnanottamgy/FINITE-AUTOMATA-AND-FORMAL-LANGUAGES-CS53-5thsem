@@ -1,0 +1,102 @@
+<!--meta
+part: U4
+title: Simplifying Grammars
+subtitle: Removing useless symbols, ε-productions and unit productions (PYQ 3b, 3c)
+stars: 3
+time: 45 min
+short: UNIT 4 · CH 7 · SIMPLIFICATION
+chips: Unit 4 | PYQ 3b | PYQ 3c
+toc: useless symbols · ε-productions (PYQ 3b) · unit productions (PYQ 3c) · the right order
+learn: Find generating and reachable symbols and remove useless ones ;; Find nullable variables and remove ε-productions (PYQ 3b) ;; Find unit pairs and remove unit productions (PYQ 3c) ;; Apply the three steps in the correct order ;; Define grammar, ε-production and unit production
+-->
+
+<h2>Why simplify?</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>Cleaning a messy recipe book: remove recipes that can never be finished (<b>useless</b>), remove steps that say "do nothing" (<b>ε-productions</b>), and remove steps that just say "see recipe B" (<b>unit productions</b>). The food (the language) stays exactly the same. A clean grammar is also the first step towards <b>Chomsky Normal Form</b> (Chapter 8).</p>
+</div>
+<div class="ans"><div class="ah">✍️ Define: grammar · ε-production · unit production · useless symbol <span class="r">4 marks</span></div>
+<ul>
+<li>A <b>grammar</b> is a 4-tuple $G = (V, T, P, S)$ of variables, terminals, productions and a start symbol (see Chapter 1).</li>
+<li>An <b>ε-production</b> is a production of the form $A \rightarrow \varepsilon$.</li>
+<li>A <b>unit production</b> is a production of the form $A \rightarrow B$, where A and B are both <b>variables</b>.</li>
+<li>A symbol X is <b>useful</b> if $S \Rightarrow^* \alpha X \beta \Rightarrow^* w$ for some terminal string w. Otherwise it is <b>useless</b>. Useful means it is both <b>generating</b> ($X \Rightarrow^* w$) and <b>reachable</b> ($S \Rightarrow^* \alpha X \beta$).</li>
+</ul>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>The safe order (Hopcroft)</div>
+<p><mark>① Eliminate ε-productions → ② eliminate unit productions → ③ eliminate useless symbols.</mark> Each step can create work for the later ones, never for the earlier ones.</p>
+</div>
+
+<h2>Useless symbols</h2>
+<div class="row top">
+<div>
+<p><b>Step A: generating symbols.</b> <i>Basis:</i> every terminal is generating. <i>Induction:</i> if A → α and every symbol of α is generating, then A is generating. Delete every non-generating variable and every production that mentions one.</p>
+<p><b>Step B: reachable symbols.</b> <i>Basis:</i> S is reachable. <i>Induction:</i> if A is reachable and A → α, then every symbol in α is reachable. Delete everything unreachable.</p>
+</div>
+<div class="auto">{{u4_use_g}}</div>
+</div>
+{{u4_use_gen}}
+<p>B never becomes generating: both of its bodies contain B itself, so it can never finish. Delete B and every production mentioning B:</p>
+<div class="row top"><div class="auto">{{u4_use_g1}}</div><div class="auto">{{u4_use_g2}}</div></div>
+<p>All of S, A, C are reachable, so nothing more is removed. The language is just {ba}, and both grammars generate exactly that (checked).</p>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Order trap: generating FIRST, then reachable</div>
+<div class="row top"><div class="auto">{{u4_ord_g}}</div>
+<div><p>B is not generating, so remove S → AB. Only <b>then</b> is A unreachable, and the result is S → a. If you check reachability first, A looks reachable (through S → AB) and survives as junk.</p></div></div>
+</div>
+
+<h2>ε-productions <span class="pyq">PYQ 3b · 5 marks</span></h2>
+<ol class="steps">
+<li><b>Find the nullable variables.</b> <i>Basis:</i> if A → ε, then A is nullable. <i>Induction:</i> if A → B₁B₂…B<sub>k</sub> and every Bᵢ is nullable, then A is nullable.</li>
+<li><b>Rewrite every production:</b> for each body, add every version you get by <b>dropping any combination of nullable symbols</b>. Never add an empty body.</li>
+<li><b>Delete all A → ε.</b> The new grammar generates L(G) − {ε}.</li>
+</ol>
+<p class="qq"><b>Q.</b> Define grammar. Eliminate all ε-productions from:</p>
+{{u4_3b_g}}
+<div class="ans split"><div class="ah">✍️ Answer <span class="r">5 marks</span></div>
+<p><b>Definition:</b> a grammar is $G = (V, T, P, S)$ (write all four parts). An ε-production is one of the form A → ε.</p>
+<p><b>Step 1, nullable variables:</b></p>
+{{u4_3b_null}}
+<p>Nullable = {B, C, A, S}. D is not nullable (D → d).</p>
+<p><b>Step 2, new productions</b>, dropping nullable symbols in every possible way:</p>
+<ul>
+<li>S → ABC: drop none, one or two of A, B, C, giving <b>ABC, AB, AC, BC, A, B, C</b> (dropping all three would give ε, so we don't).</li>
+<li>S → bD: nothing nullable, so it stays <b>bD</b>.</li>
+<li>A → BC: <b>BC, B, C</b>. A → b stays.</li>
+<li>B → b and C → c stay. B → ε and C → ε are deleted.</li>
+</ul>
+{{u4_3b_new}}
+<p>Since S was nullable, ε ∈ L(G). The new grammar generates <b>L(G) − {ε}</b>. If ε must be kept, add a new start symbol S₀ → S | ε.</p>
+</div>
+<p class="small muted">Checked by computer: the new grammar generates exactly the same strings as the original, apart from ε (all strings up to length 7).</p>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p>A body with k nullable symbols turns into up to <b>2ᵏ</b> versions (each nullable symbol: keep it or drop it), minus the empty one. ABC with all three nullable gives 2³ − 1 = 7 bodies.</p>
+</div>
+
+<h2>Unit productions <span class="pyq">PYQ 3c · 5 marks</span></h2>
+<ol class="steps">
+<li><b>Find all unit pairs</b> (A, B): A ⇒* B using unit productions only. <i>Basis:</i> (A, A) for every A. <i>Induction:</i> if (A, B) is a pair and B → C is a unit production, then (A, C) is a pair.</li>
+<li><b>For every unit pair (A, B)</b>, add A → α for every <b>non-unit</b> production B → α.</li>
+<li><b>Delete all unit productions.</b></li>
+</ol>
+<p class="qq"><b>Q.</b> Define unit production. Eliminate all unit productions for the grammar:</p>
+{{u4_3c_g}}
+<div class="ans split"><div class="ah">✍️ Answer <span class="r">5 marks</span></div>
+<p><b>Definition:</b> a unit production is of the form A → B, where A and B are variables. Here they are B → C, C → D and D → E.</p>
+<p><b>Step 1, unit pairs</b> (besides the trivial (X, X)):</p>
+{{u4_3c_pairs}}
+<p><b>Step 2:</b> for each pair (A, B), copy B's non-unit productions to A. The non-unit productions are S → AB, A → a, B → b, D → bC, E → d | Ab.</p>
+<ul>
+<li>B gets: b (from B), bC (from D), d and Ab (from E). C → D gives nothing directly.</li>
+<li>C gets: bC (from D), d and Ab (from E).</li>
+<li>D gets: bC (its own), d and Ab (from E).</li>
+</ul>
+{{u4_3c_new}}
+{{u4_3c_final}}
+</div>
+<p class="small muted">Checked by computer: all three grammars generate exactly the same strings (up to length 8).</p>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps</div>
+<ol>
+<li>Copying <b>unit</b> productions along the chain. Only copy <b>non-unit</b> bodies.</li>
+<li>Forgetting chains: B → C → D → E means (B, E) is a unit pair too.</li>
+<li>Thinking S → AB is a unit production. A unit body is a <b>single</b> variable.</li>
+</ol>
+</div>

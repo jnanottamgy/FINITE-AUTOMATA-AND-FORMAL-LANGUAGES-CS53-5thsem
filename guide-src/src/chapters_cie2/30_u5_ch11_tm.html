@@ -1,0 +1,99 @@
+<!--meta
+part: U5
+title: Turing Machine: Definition &amp; Working
+subtitle: The most powerful machine of the course: tape, head, moves, IDs and acceptance
+stars: 3
+time: 40 min
+short: UNIT 5 · CH 11 · TURING MACHINE
+chips: Unit 5 | Definition | Working principle
+toc: the model · 7-tuple · working principle · ID · language · halting · FA vs PDA vs TM
+learn: Describe the parts of a Turing machine ;; Define a TM as a 7-tuple and explain δ(q, X) = (p, Y, D) ;; Explain the working principle step by step ;; Write instantaneous descriptions and moves ;; Define the language of a TM and explain halting
+-->
+
+<h2>The idea: a machine with a notebook</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>A DFA can only read. A PDA has a stack, but it can only touch the top. A <b>Turing machine</b> has an <b>infinite notebook (tape)</b> and a pencil with an eraser. It can <b>read and write anywhere</b>, moving <b>left and right</b> as often as it likes. That makes it as powerful as any computer: anything an algorithm can do, a TM can do (the <b>Church–Turing thesis</b>).</p>
+</div>
+{{u5_tm_model}}
+
+<h2>Formal definition: the 7-tuple <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ Define a Turing machine <span class="r">5 marks</span></div>
+<p>A <b>Turing machine (TM)</b> is a 7-tuple $M = (Q, \Sigma, \Gamma, \delta, q_0, B, F)$ where</p>
+<ol>
+<li>$Q$: a finite set of <b>states</b> of the finite control;</li>
+<li>$\Sigma$: a finite set of <b>input symbols</b>;</li>
+<li>$\Gamma$: the complete set of <b>tape symbols</b>, with $\Sigma \subset \Gamma$;</li>
+<li>$\delta$: the <b>transition function</b> $\delta: Q \times \Gamma \rightarrow Q \times \Gamma \times \{L, R\}$ (it may be undefined for some pairs);</li>
+<li>$q_0 \in Q$: the <b>start state</b>;</li>
+<li>$B \in \Gamma - \Sigma$: the <b>blank</b> symbol (every cell outside the input initially holds B);</li>
+<li>$F \subseteq Q$: the set of <b>final (accepting) states</b>.</li>
+</ol>
+<p>$\delta(q, X) = (p, Y, D)$ means: in state q, scanning tape symbol X, the TM <b>writes Y</b> in that cell, <b>moves the head</b> one cell in direction D (L = left, R = right), and <b>enters state p</b>.</p>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: (Q, Σ, Γ, δ, q₀, B, F)</div>
+<p>Same as the PDA's 7-tuple, but swap Z₀ (stack bottom) for <b>B (blank)</b>. "<b>Q</b>ueen <b>S</b>ita <b>G</b>oes <b>D</b>ancing <b>Q</b>uietly at the <b>B</b>each <b>F</b>estival."</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps</div>
+<ul>
+<li>A TM move <b>always writes</b> (possibly the same symbol it read) <b>and always moves</b> L or R.</li>
+<li>δ takes <b>no input symbol</b> separately: the input is already written on the tape, and the TM reads from the tape.</li>
+<li>B is in Γ but <b>not</b> in Σ. The input never contains blanks.</li>
+<li><b>Which way is the tape infinite?</b> Many textbooks, and the "types of TM" list in your notes, give the basic tape a <b>left end</b>, infinite only to the right. Hopcroft's book draws it infinite both ways. Chapter 14 shows the two have exactly the same power, so either picture is fine in the exam.</li>
+</ul>
+</div>
+
+<h2>Working principle, step by step <span class="tag stars">★★★</span></h2>
+<div class="ans split"><div class="ah">✍️ "Explain the working principle of a Turing machine" <span class="r">5 marks</span></div>
+<ol>
+<li><b>Initial setup:</b> the input $w = a_1a_2\cdots a_n$ is written on the tape in consecutive cells. Every other cell holds the blank B. The head is on the <b>leftmost input symbol</b>, and the control is in the start state q₀.</li>
+<li><b>One move:</b> depending on the current state q and the symbol X under the head, the TM
+  <ol type="a"><li>changes its state to p,</li><li>writes Y in the scanned cell (replacing X),</li><li>moves the head one cell left or right,</li></ol>
+  exactly as $\delta(q, X) = (p, Y, D)$ says.</li>
+<li><b>Repeat:</b> it keeps making moves. Because it can move back and forth and rewrite cells, it can mark symbols (X, Y, …), count, compare and copy.</li>
+<li><b>Halting:</b> the TM <b>halts</b> when δ(q, X) is undefined (no move possible).</li>
+<li><b>Acceptance:</b> the input is <b>accepted</b> if the TM enters a <b>final state</b>. It is rejected if it halts in a non-final state, or never halts.</li>
+</ol>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>What makes a TM stronger than a PDA</div>
+<p>① It can <b>write</b> on the input itself (mark symbols as "used"). ② It can <b>move both ways</b> and re-read. ③ Its memory (the tape) is <b>unlimited</b> and fully accessible, not just the top of a stack.</p>
+</div>
+
+<h2>Instantaneous descriptions (IDs) and moves</h2>
+<div class="ans"><div class="ah">✍️ ID of a Turing machine <span class="r">3 marks</span></div>
+<p>An <b>ID</b> is written $X_1X_2\cdots X_{i-1}\ q\ X_iX_{i+1}\cdots X_n$. The tape (non-blank part) is written left to right, and the state q is written <b>just before the symbol under the head</b> ($X_i$ is being scanned).</p>
+<p><b>Moves</b> (written ⊢):</p>
+<ul>
+<li>If $\delta(q, X_i) = (p, Y, R)$: $X_1\cdots X_{i-1}\,q\,X_i\cdots X_n \vdash X_1\cdots X_{i-1}Y\,p\,X_{i+1}\cdots X_n$</li>
+<li>If $\delta(q, X_i) = (p, Y, L)$: $X_1\cdots X_{i-1}\,q\,X_i\cdots X_n \vdash X_1\cdots X_{i-2}\,p\,X_{i-1}Y X_{i+1}\cdots X_n$</li>
+</ul>
+</div>
+<p class="small">In this guide the state in an ID is highlighted like this: <span class="tl">Xa</span><span class="tq">q<sub>1</sub></span><span class="tr">abbb</span>, meaning the head is on the symbol right after the orange box.</p>
+
+<h2>Language of a TM and halting</h2>
+<div class="ans"><div class="ah">✍️ Language accepted by a TM · recursively enumerable · recursive <span class="r">3 marks</span></div>
+<p>$L(M) = \{\, w \in \Sigma^* \mid q_0w \vdash^* \alpha\,p\,\beta \text{ for some } p \in F \text{ and any tape strings } \alpha, \beta \,\}$.</p>
+<ul>
+<li>Languages accepted by TMs are called <b>recursively enumerable (RE)</b>.</li>
+<li>A TM <b>halts</b> on w if it reaches an ID with no possible move. If a TM halts on <b>every</b> input, its language is <b>recursive</b> (decidable). That's our notion of an <b>algorithm</b>.</li>
+<li>We usually assume a TM halts as soon as it accepts.</li>
+</ul>
+</div>
+
+<h2>FA vs PDA vs TM</h2>
+<table class="cmp">
+<thead><tr><th class="h0">Feature</th><th class="h1">Finite automaton</th><th class="h2">Pushdown automaton</th><th class="h3">Turing machine</th></tr></thead>
+<tbody>
+<tr><th>Memory</th><td>states only</td><td>states + stack</td><td>states + infinite tape</td></tr>
+<tr><th>Head movement</th><td>right only</td><td>right only (on the input)</td><td>left and right</td></tr>
+<tr><th>Write?</th><td>no</td><td>only on the stack (top)</td><td>anywhere on the tape</td></tr>
+<tr><th>Languages</th><td>regular</td><td>context-free</td><td>recursively enumerable</td></tr>
+<tr><th>aⁿbⁿ</th><td class="badge-no">✗</td><td class="badge-yes">✓</td><td class="badge-yes">✓</td></tr>
+<tr><th>aⁿbⁿcⁿ</th><td class="badge-no">✗</td><td class="badge-no">✗</td><td class="badge-yes">✓</td></tr>
+</tbody></table>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Quick check</div>
+<ol>
+<li>Where is the head at the start? → On the <b>leftmost symbol of the input</b>.</li>
+<li>When does a TM stop? → When δ is undefined for the current (state, symbol). It accepts if that state is final.</li>
+<li>Can a TM accept aⁿbⁿcⁿ? → <b>Yes</b> (Chapter 13). Neither a DFA nor a PDA can.</li>
+</ol>
+</div>

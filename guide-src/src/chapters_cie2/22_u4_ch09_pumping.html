@@ -1,0 +1,85 @@
+<!--meta
+part: U4
+title: Pumping Lemma for CFLs
+subtitle: Proving a language is NOT context-free: uvwxy, the template, and solved proofs
+stars: 3
+time: 45 min
+short: UNIT 4 · CH 9 · PUMPING LEMMA (CFL)
+chips: Unit 4 | 3 solved proofs
+toc: intuition · statement · 5-step template · aⁿbⁿcⁿ · ww · aᵖ (prime)
+learn: Explain why long strings in a CFL can be pumped ;; State the pumping lemma for CFLs with its three conditions ;; Use the 5-step template with case analysis ;; Prove aⁿbⁿcⁿ, ww and aᵖ are not context-free ;; Compare it with the regular-language pumping lemma
+-->
+
+<h2>The intuition</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Same game as CIE-1, but with two pumps</div>
+<p>In CIE-1, a long string forced a DFA to repeat a <b>state</b>, so one piece (y) could be pumped. For a CFL, a long string forces its <b>parse tree</b> to be tall, so some <b>variable A repeats</b> on one path. The part between the two A's can be copied or removed. That pumps <b>two pieces at once</b> (v and x) in step.</p>
+</div>
+{{u4_pl_tree}}
+
+<h2>The statement <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ Pumping lemma for context-free languages <span class="r">4 marks</span></div>
+<p>Let L be a CFL. Then there is a constant n (depending only on L) such that every string z ∈ L with |z| ≥ n can be written as <b>z = uvwxy</b>, where:</p>
+<ol>
+<li>$|vwx| \le n$ (the pumped part is short);</li>
+<li>$vx \ne \varepsilon$, i.e. $|vx| \ge 1$ (at least one of v, x is non-empty);</li>
+<li>for all $i \ge 0$, $uv^iwx^iy \in L$.</li>
+</ol>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: the differences from CIE-1</div>
+<p>Regular: <b>xyz</b>, |xy| ≤ n, |y| ≥ 1, xy<sup>i</sup>z. &nbsp; CFL: <b>uvwxy</b>, <b>|vwx| ≤ n</b>, <b>|vx| ≥ 1</b>, u<b>v<sup>i</sup></b>w<b>x<sup>i</sup></b>y.<br>
+"<b>Five pieces, two pumps, and the middle window vwx is short.</b>" Note that vwx can be <b>anywhere</b>, not just at the start.</p>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Proof idea (for a 6-mark "prove the lemma")</div>
+<p>Take a CNF grammar with m variables and let n = 2<sup>m</sup>. A parse tree of a string with |z| ≥ 2<sup>m</sup> has height &gt; m, so its longest path has more than m variables. By the <b>pigeonhole principle</b>, some variable A repeats on that path. Then S ⇒* uAy, A ⇒* vAx and A ⇒* w. Repeating the middle derivation i times gives uv<sup>i</sup>wx<sup>i</sup>y ∈ L. Choosing the lowest repeat gives |vwx| ≤ n, and CNF guarantees vx ≠ ε.</p>
+</div>
+
+<h2>The 5-step template</h2>
+<ol class="steps">
+<li><b>Assume</b> L is context-free, and let n be the pumping constant.</li>
+<li><b>Choose</b> z ∈ L with |z| ≥ n. Use n in the exponents, e.g. z = aⁿbⁿcⁿ.</li>
+<li><b>Split:</b> let z = uvwxy with |vwx| ≤ n and |vx| ≥ 1. Since vwx is short, it touches <b>at most two neighbouring blocks</b>. List the cases.</li>
+<li><b>Pump</b> (usually i = 0 or i = 2) and show uv<sup>i</sup>wx<sup>i</sup>y ∉ L <b>in every case</b>.</li>
+<li><b>Contradiction:</b> so L is not context-free. ∎</li>
+</ol>
+
+<h2>Proof 1: L = {a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> | n ≥ 1} <span class="tag stars">★★★</span></h2>
+<div class="pl-card"><div class="plh"><span class="n">#1</span><span class="lang">$L = \{a^nb^nc^n \mid n \ge 1\}$ is not context-free</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is a CFL, and let n be the pumping-lemma constant.</span>
+<span class="k">Choose</span><span>$z = a^nb^nc^n \in L$, with $|z| = 3n \ge n$.</span>
+<span class="k">Split</span><span>Let z = uvwxy with |vwx| ≤ n and |vx| ≥ 1. The b-block has length n, so vwx <b>cannot contain both a's and c's</b>. Two cases: <b>(a)</b> vx has no c's; <b>(b)</b> vx has no a's.</span>
+<span class="k">Pump (i=0)</span><span>$uwy$: removing v and x deletes at least one symbol.</span>
+<span class="k">Contradict</span><span>(a) uwy still has n c's, but fewer than n a's or fewer than n b's. (b) It still has n a's, but fewer than n b's or c's. Either way the three counts are no longer equal, so uwy ∉ L. This contradicts the lemma, so <b>L is not context-free</b>. ∎</span>
+</div></div>
+<div class="trick">💡 <b>Trick:</b> the window vwx is too short to reach all three blocks, so pumping can never keep all three counts in step.</div></div>
+
+<h2>Proof 2: L = {ww | w ∈ {a,b}*}</h2>
+<div class="pl-card"><div class="plh"><span class="n">#2</span><span class="lang">$L = \{ww \mid w \in \{a,b\}^*\}$ is not context-free</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is a CFL, with pumping constant n.</span>
+<span class="k">Choose</span><span>$z = a^nb^na^nb^n \in L$ (w = aⁿbⁿ), |z| = 4n.</span>
+<span class="k">Split</span><span>z = uvwxy, |vwx| ≤ n, |vx| ≥ 1. Pump down: t = uwy, with |t| = 4n − |vx|. If |vx| is odd, t has odd length and t ∉ L, so assume it is even. The window lies (a) inside the first aⁿbⁿ, (b) inside the second aⁿbⁿ, or (c) across the middle bⁿ|aⁿ.</span>
+<span class="k">Pump (i=0)</span><span>(a) t = aⁱbʲaⁿbⁿ with i &lt; n or j &lt; n. Its second half is a suffix of aⁿbⁿ of length &lt; 2n, i.e. a<sup>k</sup>bⁿ with k &lt; n. But t's last a-block has n a's, so the halves differ. (b) The mirror argument on the first half. (c) t = aⁿbⁱaʲbⁿ with i &lt; n or j &lt; n. Then the first half starts with aⁿ, but the second half starts with only a<sup>j</sup> or contains fewer b's.</span>
+<span class="k">Contradict</span><span>In every case t is not of the form ss, so t ∉ L and <b>L is not context-free</b>. ∎</span>
+</div></div>
+<div class="trick">💡 Compare: ww<sup>R</sup> (mirror) <b>is</b> context-free (Chapter 2). ww (copy) is <b>not</b>. A stack can reverse but cannot copy.</div></div>
+
+<h2>Proof 3: L = {a<sup>p</sup> | p is prime}</h2>
+<div class="pl-card"><div class="plh"><span class="n">#3</span><span class="lang">$L = \{a^p \mid p \text{ prime}\}$ is not context-free</span></div>
+<div class="plb"><div class="stp">
+<span class="k">Assume</span><span>L is a CFL, with pumping constant n.</span>
+<span class="k">Choose</span><span>a prime p ≥ n and $z = a^p$.</span>
+<span class="k">Split</span><span>z = uvwxy, |vx| = k with 1 ≤ k ≤ n.</span>
+<span class="k">Pump (i=p+1)</span><span>$|uv^{p+1}wx^{p+1}y| = p + p\cdot k = p(1 + k)$.</span>
+<span class="k">Contradict</span><span>Both p ≥ 2 and 1 + k ≥ 2, so the length is not prime and the string ∉ L. <b>Not context-free</b>. ∎</span>
+</div></div></div>
+<p class="small muted">All three proofs were checked by a program: for small n, the chosen pump takes <b>every</b> allowed split uvwxy out of the language.</p>
+
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Mistakes that kill the proof</div>
+<ol>
+<li>Assuming vwx is at the start of the string. It can be <b>anywhere</b>, so cover every position (the cases).</li>
+<li>Pumping only v or only x. Both are pumped <b>together</b> with the same i.</li>
+<li>Using |xy| ≤ n (the regular-language condition). For CFLs it is <b>|vwx| ≤ n</b>.</li>
+<li>Choosing the split yourself. The opponent chooses it; you must handle all of them.</li>
+</ol>
+</div>

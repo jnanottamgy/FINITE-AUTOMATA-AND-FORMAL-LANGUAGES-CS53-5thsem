@@ -1,0 +1,53 @@
+<!--meta
+part: U3
+title: Constructing CFGs
+subtitle: A recipe plus 13 patterns: "obtain a CFG for the language …"
+stars: 3
+time: 45 min
+short: UNIT 3 · CH 2 · CONSTRUCT CFG
+chips: Unit 3 | PYQ 1a | 13 patterns
+toc: the recipe · 13 verified patterns · PYQ 1a solved
+learn: Follow a 6-step recipe to write a CFG for any language ;; Recognise the 13 standard patterns (aⁿbⁿ, ww<sup>R</sup>, palindromes, …) ;; Write the full answer to PYQ 1a ;; Avoid the classic wrong grammars
+-->
+
+<h2>The recipe</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>The one idea behind almost every CFG question</div>
+<p>Whatever must be <b>equal in number</b> gets generated <b>together, in one rule</b>. For aⁿbⁿ, each a is born together with its b: <code>S → a S b</code>. The S in the middle is where the next pair goes. The recursion stops at the <b>base case</b>, the smallest string of the language.</p>
+</div>
+<ol class="steps">
+<li><b>List small strings.</b> Write the 3 shortest strings in L, including ε if it is allowed. The shortest one becomes your base case.</li>
+<li><b>Find what must match.</b> Equal counts, mirror images, or "one c for every a". Matching things go <b>on both sides</b> of the variable: <code>S → x S y</code>.</li>
+<li><b>Nest the levels.</b> For an inner matching part, use a new variable: <code>S → a S d | A</code>, <code>A → b A c | ε</code>.</li>
+<li><b>Independent parts</b> are concatenated: <code>S → A B</code>, with one variable for each part.</li>
+<li><b>"Any number of x"</b> becomes <code>A → x A | ε</code>. <b>"Or"</b> becomes <code>|</code>.</li>
+<li><b>Test.</b> Derive the shortest string and one longer one, and check that no wrong string sneaks in.</li>
+</ol>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>"Match outside, base inside."</b> Pairs wrap around the variable, and the smallest string sits in the very middle.</p>
+</div>
+
+<h2>13 patterns that cover almost every question <span class="tag stars">★★★</span></h2>
+<p>Each grammar below was checked by a program against its language for <b>every</b> string up to length 8, and each "Check" line is a real leftmost derivation.</p>
+{{u3_patterns}}
+
+<h2>PYQ 1a, solved in full <span class="pyq">PYQ 2025 · 5 marks</span></h2>
+<div class="ans split"><div class="ah">✍️ "Obtain a CFG to generate (i) L = {ww<sup>R</sup> | w ∈ {a,b}*} (ii) L = {a<sup>n</sup>b<sup>n</sup> | n ≥ 0}" <span class="r">5 marks</span></div>
+<p><b>(i) L = {ww<sup>R</sup>}.</b> A string ww<sup>R</sup> is an even-length palindrome. Its first and last letters are equal, so generate them together and put the rest in between. The empty string is in L (w = ε).</p>
+{{u3_pyq1a_i}}
+<p>G = ({S}, {a, b}, P, S) with P = {S → aSa, S → bSb, S → ε}. The derivation above gives <code>abba</code> = ab·(ab)<sup>R</sup> ✓.</p>
+<p><b>(ii) L = {a<sup>n</sup>b<sup>n</sup> | n ≥ 0}.</b> Each a is paired with one b, so generate them together. Since n may be 0, the base case is ε.</p>
+{{u3_pyq1a_ii}}
+<p>G = ({S}, {a, b}, P, S) with P = {S → aSb, S → ε}. The derivation gives <code>aaabbb</code> (n = 3) ✓.</p>
+</div>
+
+<h2>Traps and practice</h2>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>The classic wrong answers</div>
+<ul>
+<li><b>S → aS | Sb | ε for aⁿbⁿ is WRONG.</b> It generates aⁱbʲ with <i>any</i> i and j, e.g. <code>aab</code>. The a's and b's must be produced <b>in the same rule</b>.</li>
+<li><b>Forgetting ε when n ≥ 0</b>, or adding ε when n ≥ 1. Always check the shortest string.</li>
+<li><b>S → aSa | bSb | a | b | ε for ww<sup>R</sup> is WRONG.</b> The single letters a and b make odd palindromes like <code>aba</code>, which are not of the form ww<sup>R</sup>.</li>
+</ul>
+</div>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Practice (answers verified by computer)</div>
+{{u3_practice}}
+</div>

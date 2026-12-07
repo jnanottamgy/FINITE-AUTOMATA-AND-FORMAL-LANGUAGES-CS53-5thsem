@@ -244,6 +244,8 @@ COL = dict(
 def state_label_parts(name):
     """Split a state name into [(text, is_sub)] so q0 renders as q₀ (real subscript)."""
     parts = []
+    if name == "qf":
+        return [("q", False), ("f", True)]
     for m in re.finditer(r"([A-Za-z])(\d+)|([^A-Za-z\d]+|[A-Za-z]+|\d+)", name):
         if m.group(1):
             parts.append((m.group(1), False))
@@ -355,11 +357,39 @@ class Diagram:
 
         labels_svg = []
 
-        def put_label(x, y, text, eps=False, hl=False):
+        def put_label(x, y, text, eps=False, hl=False, ux=0.0, uy=0.0, shift=None):
+            if isinstance(text, (list, tuple)):
+                # multi-line label (PDA / TM transitions): no comma splitting, ε highlighted
+                lines = [str(t) for t in text]
+                lh = 15.0
+                maxw = max(len(l) for l in lines) * 7.6
+                h = lh * len(lines)
+                cx = x + ux * max(0.0, maxw / 2 - 8)
+                cy = y + uy * max(0.0, (h - lh) / 2)
+                if shift:
+                    cx += shift[0]
+                    cy += shift[1]
+                grow(cx, cy, maxw / 2 + 4, h / 2 + 3)
+                y0 = cy - (h - lh) / 2
+                for k, line in enumerate(lines):
+                    segs = line.split(EPS)
+                    spans = []
+                    for j, seg in enumerate(segs):
+                        if j:
+                            spans.append(f'<tspan fill="{col["eps"]}" font-weight="700">{EPS}</tspan>')
+                        if seg:
+                            spans.append(f'<tspan fill="{col["hl"] if hl else col["label"]}">{html.escape(seg)}</tspan>')
+                    labels_svg.append(
+                        f'<text x="{cx:.1f}" y="{y0 + k * lh:.1f}" class="el ml" text-anchor="middle" '
+                        f'dominant-baseline="central">' + "".join(spans) + "</text>")
+                return
             txt = str(text)
             parts = [p.strip() for p in txt.split(",")] if txt not in (",",) else [txt]
             # estimate width (mono 13px ≈ 7.8px per char)
             w = sum(len(p) for p in parts) * 7.9 + (len(parts) - 1) * 7.9
+            if shift:
+                x += shift[0]
+                y += shift[1]
             grow(x, y, w / 2 + 3, 11)
             spans = []
             for i, p in enumerate(parts):
@@ -374,7 +404,7 @@ class Diagram:
 
         for e in self.edges:
             s, t = e["s"], e["t"]
-            is_eps = e.get("eps") or str(e["label"]).strip() == EPS
+            is_eps = e.get("eps") or (not isinstance(e["label"], (list, tuple)) and str(e["label"]).strip() == EPS)
             hl = e.get("hl", False)
             color = col["eps"] if is_eps else (col["hl"] if hl else col["edge"])
             width = 2.6 if hl else 1.6
@@ -401,7 +431,7 @@ class Diagram:
                     grow(p[0], p[1], 2, 2)
                 off = e.get("loff", 11)
                 lx, ly = mx + off * math.cos(ang), my + off * math.sin(ang)
-                put_label(lx, ly, e["label"], is_eps, hl)
+                put_label(lx, ly, e["label"], is_eps, hl, math.cos(ang), math.sin(ang), e.get("lshift"))
                 continue
             (x1, y1), (x2, y2) = self.pos[s], self.pos[t]
             dx, dy = x2 - x1, y2 - y1
@@ -419,7 +449,7 @@ class Diagram:
                 off = e.get("loff", 11)
                 # make default side "above" for horizontal-ish edges
                 sx, sy = nx * side, ny * side
-                put_label(mx + sx * off, my + sy * off, e["label"], is_eps, hl)
+                put_label(mx + sx * off, my + sy * off, e["label"], is_eps, hl, sx, sy, e.get("lshift"))
                 grow(a[0], a[1]); grow(b[0], b[1])
             else:
                 mx, my = (x1 + x2) / 2, (y1 + y2) / 2
@@ -433,7 +463,7 @@ class Diagram:
                 qy = (1 - lp) ** 2 * a[1] + 2 * (1 - lp) * lp * cyp + lp ** 2 * b[1]
                 sgn = 1 if bend > 0 else -1
                 off = e.get("loff", 10)
-                put_label(qx + nx * sgn * off, qy + ny * sgn * off, e["label"], is_eps, hl)
+                put_label(qx + nx * sgn * off, qy + ny * sgn * off, e["label"], is_eps, hl, nx * sgn, ny * sgn, e.get("lshift"))
                 grow(a[0], a[1]); grow(b[0], b[1]); grow(qx, qy, 4, 4)
 
         # start arrow

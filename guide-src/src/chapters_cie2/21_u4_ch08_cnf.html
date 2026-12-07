@@ -1,0 +1,68 @@
+<!--meta
+part: U4
+title: Chomsky Normal Form
+subtitle: Every production A → BC or A → a: the 3-step conversion (PYQ 1b)
+stars: 3
+time: 40 min
+short: UNIT 4 · CH 8 · CNF
+chips: Unit 4 | PYQ 1b | 3 solved
+toc: definition · 3-step recipe · PYQ 1b · two more conversions
+learn: Define Chomsky Normal Form ;; Convert any grammar to CNF in 3 steps ;; Solve PYQ 1b completely ;; Do the full pipeline when ε and unit productions are present ;; Check your answer for CNF form
+-->
+
+<h2>What is CNF?</h2>
+<div class="ans"><div class="ah">✍️ Define Chomsky Normal Form <span class="r">2 marks</span></div>
+<p>A CFG is in <b>Chomsky Normal Form (CNF)</b> if every production is of one of the two forms</p>
+$$A \rightarrow BC \qquad \text{or} \qquad A \rightarrow a$$
+<p>where A, B, C are variables and a is a terminal. In words: a body is either <b>exactly two variables</b> or <b>exactly one terminal</b>. Every CFL without ε has a grammar in CNF.</p>
+</div>
+<div class="vs">
+<div class="box key" style="margin:0"><div class="bh"><span class="ico">✅</span>Allowed in CNF</div><p><code>S → AB</code> · <code>A → a</code> · <code>D1 → AA</code></p></div>
+<div class="box trap" style="margin:0"><div class="bh"><span class="ico">❌</span>Not allowed in CNF</div><p><code>S → aB</code> (terminal + variable) · <code>A → ABC</code> (3 variables) · <code>A → B</code> (unit) · <code>A → ε</code></p></div>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>"Two caps or one small."</b> Every body is two CAPITAL letters (variables) or one small letter (terminal). Nothing else.</p>
+</div>
+
+<h2>The 3-step recipe <span class="tag stars">★★★</span></h2>
+<ol class="steps">
+<li><b>Clean up</b> (Chapter 7): remove ε-productions, then unit productions, then useless symbols.</li>
+<li><b>Terminals out of long bodies:</b> in every body of length ≥ 2, replace each terminal a by a new variable C<sub>a</sub> and add C<sub>a</sub> → a.</li>
+<li><b>Break long bodies:</b> replace A → B₁B₂…B<sub>k</sub> (k ≥ 3) by a chain A → B₁D₁, D₁ → B₂D₂, …, D<sub>k−2</sub> → B<sub>k−1</sub>B<sub>k</sub>.</li>
+</ol>
+
+<h2>PYQ 1b, solved in full <span class="pyq">PYQ 2025 · 5 marks</span></h2>
+<p class="qq"><b>Q.</b> Convert the grammar to CNF:</p>
+{{u4_1b_g}}
+<div class="ans split"><div class="ah">✍️ Answer <span class="r">5 marks</span></div>
+<p><b>Step 1 (clean-up):</b> there are no ε-productions and no unit productions. Every variable is generating (A → 1, B → 0, S → 0A) and reachable from S, so there are no useless symbols. The grammar is already clean.</p>
+<p><b>Step 2:</b> introduce C<sub>0</sub> → 0 and C<sub>1</sub> → 1, and replace the terminals inside bodies of length ≥ 2. The single-terminal bodies A → 1 and B → 0 are already fine.</p>
+{{u4_1b_s2}}
+<p><b>Step 3:</b> break the length-3 bodies: A → C<sub>0</sub>AA becomes A → C<sub>0</sub>D<sub>1</sub>, D<sub>1</sub> → AA; and B → C<sub>1</sub>BB becomes B → C<sub>1</sub>D<sub>2</sub>, D<sub>2</sub> → BB.</p>
+{{u4_1b_cnf}}
+<p>Every body is now two variables or one terminal, so the grammar is in CNF.</p>
+</div>
+<p class="small muted">Checked by computer: the CNF grammar generates exactly the same strings as the original (all binary strings up to length 10). Both generate the non-empty strings with equally many 0s and 1s.</p>
+
+<h2>Example 2: long bodies with mixed terminals</h2>
+<div class="row top">
+<div class="auto">{{u4_c2_g}}</div>
+<div class="auto">{{u4_c2_cnf}}</div>
+</div>
+<p>Steps: there's nothing to clean. Replace a, b, c by C<sub>a</sub>, C<sub>b</sub>, C<sub>c</sub>, then break ABC<sub>a</sub> into A D<sub>1</sub>, D<sub>1</sub> → B C<sub>a</sub>, and C<sub>a</sub>C<sub>a</sub>C<sub>b</sub> into C<sub>a</sub> D<sub>2</sub>, D<sub>2</sub> → C<sub>a</sub>C<sub>b</sub>. Verified equal.</p>
+
+<h2>Example 3: the full pipeline (ε and unit productions first)</h2>
+{{u4_c3_g}}
+<div class="gflow">{{u4_c3_e}}{{u4_c3_u}}{{u4_c3_cnf}}</div>
+<p>① A is nullable, so aAb also gives ab. ② S → B is a unit production, so S gets B's bodies bB | b. ③ Replace a, b in long bodies and break aAb into C<sub>a</sub>D<sub>1</sub>, D<sub>1</sub> → AC<sub>b</sub>. Every step was checked to keep the language the same.</p>
+
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div>
+<p>Write the <b>three step headings</b> even when a step does nothing ("Step 1: no ε, unit or useless productions"). Marks are given per step. At the end, scan every line: two variables or one terminal? Name new variables clearly (C<sub>a</sub>, D<sub>1</sub>, …).</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps</div>
+<ol>
+<li>Replacing the terminal in A → a by C<sub>a</sub>. Single-terminal bodies are <b>already</b> CNF, so leave them.</li>
+<li>Breaking long bodies before replacing their terminals. You'll still end up with terminals inside two-symbol bodies.</li>
+<li>Skipping the clean-up when ε or unit productions exist.</li>
+</ol>
+</div>

@@ -1,7 +1,8 @@
-"""Assemble the FAFL guide: chapters/*.html + generated figures -> book.html -> PDF.
+"""Assemble a FAFL guide: chapters + generated figures -> HTML -> PDF.
 
-Usage: python3 build.py            (two passes: second pass fills TOC page numbers)
+Usage: python3 src/build.py [cie1|cie2]     (default cie1; two passes so the TOC gets page numbers)
 """
+import html as _html
 import json
 import re
 import subprocess
@@ -12,22 +13,63 @@ from pypdf import PdfReader, PdfWriter
 
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
-CH_DIR = SRC / "chapters"
-OUT_HTML = ROOT / "book.html"
-OUT_PDF = ROOT / "FAFL_CIE1_Survival_Guide.pdf"
-PAGES_JSON = ROOT / "pages.json"
 
 sys.path.insert(0, str(SRC))
 import figs  # noqa: E402
 
-PARTS = {
-    "I": dict(name="Foundations", acc="#0d9488", acc2="#0e7490", bg="#f0fdfa", bd="#99f6e4"),
-    "II": dict(name="Finite Automata", acc="#4f46e5", acc2="#7c3aed", bg="#eef2ff", bd="#c7d2fe"),
-    "III": dict(name="Conversions & Minimisation", acc="#7c3aed", acc2="#c026d3", bg="#f5f3ff", bd="#ddd6fe"),
-    "IV": dict(name="Regular Expressions", acc="#ea580c", acc2="#db2777", bg="#fff7ed", bd="#fed7aa"),
-    "V": dict(name="Pumping Lemma", acc="#e11d48", acc2="#9333ea", bg="#fff1f2", bd="#fecdd3"),
-    "VI": dict(name="Theorems & Exam Kit", acc="#0369a1", acc2="#0d9488", bg="#f0f9ff", bd="#bae6fd"),
+BOOKS = {
+    "cie1": dict(
+        chapters="chapters",
+        out="FAFL_CIE1_Survival_Guide.pdf",
+        title="FAFL CIE-1 Survival Guide — Units 1 & 2",
+        header="FAFL · CIE-1 Survival Guide",
+        footer="CS53 · Units 1 & 2 · Finite Automata & Regular Expressions",
+        front_strip="#6366f1",
+        subject="Finite Automata & Formal Languages (CS53): DFA, NFA, ε-NFA, conversions, minimisation, "
+                "regular expressions, state elimination, pumping lemma",
+        keywords="FAFL, DFA, NFA, epsilon-NFA, subset construction, minimization, regular expression, "
+                 "state elimination, pumping lemma, Kleene",
+        parts={
+            "I": dict(label="Part I", name="Foundations", acc="#0d9488", acc2="#0e7490", bg="#f0fdfa", bd="#99f6e4"),
+            "II": dict(label="Part II", name="Finite Automata", acc="#4f46e5", acc2="#7c3aed", bg="#eef2ff", bd="#c7d2fe"),
+            "III": dict(label="Part III", name="Conversions & Minimisation", acc="#7c3aed", acc2="#c026d3", bg="#f5f3ff",
+                        bd="#ddd6fe"),
+            "IV": dict(label="Part IV", name="Regular Expressions", acc="#ea580c", acc2="#db2777", bg="#fff7ed", bd="#fed7aa"),
+            "V": dict(label="Part V", name="Pumping Lemma", acc="#e11d48", acc2="#9333ea", bg="#fff1f2", bd="#fecdd3"),
+            "VI": dict(label="Part VI", name="Theorems & Exam Kit", acc="#0369a1", acc2="#0d9488", bg="#f0f9ff",
+                       bd="#bae6fd"),
+        },
+    ),
+    "cie2": dict(
+        chapters="chapters_cie2",
+        out="FAFL_CIE2_Survival_Guide.pdf",
+        title="FAFL CIE-2 Survival Guide — Units 3, 4 & 5",
+        header="FAFL · CIE-2 Survival Guide",
+        footer="CS53 · Units 3, 4 & 5 · Grammars, PDA & Turing Machines",
+        front_strip="#0e7490",
+        subject="Finite Automata & Formal Languages (CS53): context-free grammars, ambiguity, pushdown automata, "
+                "CFG to PDA, simplification, Chomsky normal form, pumping lemma for CFLs, Turing machines",
+        keywords="FAFL, CFG, ambiguity, PDA, CNF, pumping lemma, CFL, Turing machine, multitrack, multitape",
+        parts={
+            "U3": dict(label="Unit 3", name="Context-Free Grammars & PDA", acc="#4f46e5", acc2="#7c3aed",
+                       bg="#eef2ff", bd="#c7d2fe"),
+            "U4": dict(label="Unit 4", name="Normal Forms & CFL Properties", acc="#ea580c", acc2="#db2777",
+                       bg="#fff7ed", bd="#fed7aa"),
+            "U5": dict(label="Unit 5", name="Turing Machines", acc="#0f766e", acc2="#0369a1", bg="#f0fdfa",
+                       bd="#99f6e4"),
+            "KIT": dict(label="Exam Kit", name="Revise & Practise", acc="#be185d", acc2="#7c3aed", bg="#fdf2f8",
+                        bd="#fbcfe8"),
+        },
+    ),
 }
+
+BOOK = BOOKS["cie1"]
+NAME = "cie1"
+
+
+def paths():
+    suffix = "" if NAME == "cie1" else f"_{NAME}"
+    return (ROOT / f"book{suffix}.html", ROOT / BOOK["out"], ROOT / f"pages{suffix}.json")
 
 
 def parse_meta(text):
@@ -66,7 +108,7 @@ def number_h2(text, chno):
 
 
 def opener(meta, chno):
-    part = PARTS[meta["part"]]
+    part = BOOK["parts"][meta["part"]]
     stars = int(meta.get("stars", "1"))
     star_txt = "★" * stars + "☆" * (3 - stars)
     weight = {1: "Short answers", 2: "Likely question", 3: "Sure-shot question"}[stars]
@@ -75,7 +117,7 @@ def opener(meta, chno):
     sub = meta.get("subtitle", "")
     return f"""
 <header class="opener">
-  <div class="part">Part {meta['part']} · {part['name']} · Chapter {chno:02d}</div>
+  <div class="part">{part['label']} · {part['name']} · Chapter {chno:02d}</div>
   <div class="num">{chno:02d}</div>
   <h1>{meta['title']}<small>{sub}</small></h1>
   <div class="meta">
@@ -89,8 +131,8 @@ def opener(meta, chno):
 
 
 def page_css(pid, meta):
-    part = PARTS[meta["part"]]
-    short = meta.get("short", meta["title"]).replace('"', '\\"')
+    part = BOOK["parts"][meta["part"]]
+    short = _html.unescape(meta.get("short", meta["title"])).replace('"', '\\"')
     return f"""
 @page {pid} {{
   @top-right {{ content: "{short}"; font: 800 7.6pt 'Plus Jakarta Sans', sans-serif; color: {part['acc']}; letter-spacing: .04em; vertical-align: bottom; padding-bottom: 4mm; }}
@@ -100,26 +142,28 @@ def page_css(pid, meta):
 """
 
 
-BASE_PAGE_CSS = """
-@page {
+def base_page_css():
+    return f"""
+@page {{
   size: A4;
   margin: 19mm 17mm 17mm 16mm;
-  @top-left { content: "FAFL · CIE-1 Survival Guide"; font: 700 7.4pt 'Plus Jakarta Sans', sans-serif; color: #94a3b8; letter-spacing: .06em; vertical-align: bottom; padding-bottom: 4mm; }
-  @bottom-left { content: "CS53 · Units 1 & 2 · Finite Automata & Regular Expressions"; font: 600 7pt 'Plus Jakarta Sans', sans-serif; color: #cbd5e1; vertical-align: top; padding-top: 4mm; }
-  @bottom-right { content: counter(page); font: 800 9pt 'Plus Jakarta Sans', sans-serif; color: #475569; vertical-align: top; padding-top: 4mm; }
-}
-@page cover { margin: 0; @top-left { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
-@page front {
-  @right-middle { content: ""; border-right: 3.2mm solid #6366f1; }
-}
+  @top-left {{ content: "{BOOK['header']}"; font: 700 7.4pt 'Plus Jakarta Sans', sans-serif; color: #94a3b8; letter-spacing: .06em; vertical-align: bottom; padding-bottom: 4mm; }}
+  @bottom-left {{ content: "{BOOK['footer']}"; font: 600 7pt 'Plus Jakarta Sans', sans-serif; color: #cbd5e1; vertical-align: top; padding-top: 4mm; }}
+  @bottom-right {{ content: counter(page); font: 800 9pt 'Plus Jakarta Sans', sans-serif; color: #475569; vertical-align: top; padding-top: 4mm; }}
+}}
+@page cover {{ margin: 0; @top-left {{ content: none; }} @bottom-left {{ content: none; }} @bottom-right {{ content: none; }} }}
+@page front {{
+  @right-middle {{ content: ""; border-right: 3.2mm solid {BOOK['front_strip']}; }}
+}}
 """
 
 
 def build(pages=None):
+    out_html, _, _ = paths()
     pages = pages or {}
-    files = sorted(CH_DIR.glob("*.html"))
+    files = sorted((SRC / BOOK["chapters"]).glob("*.html"))
     body = []
-    css_extra = [BASE_PAGE_CSS]
+    css_extra = [base_page_css()]
     toc_entries = []
     chno = 0
     for f in files:
@@ -128,7 +172,7 @@ def build(pages=None):
         if kind == "chapter":
             chno += 1
             pid = f"ch{chno:02d}"
-            part = PARTS[meta["part"]]
+            part = BOOK["parts"][meta["part"]]
             css_extra.append(page_css(pid, meta))
             text = number_h2(expand(text), chno)
             style = (f"page:{pid}; --acc:{part['acc']}; --acc2:{part['acc2']}; "
@@ -143,7 +187,7 @@ def build(pages=None):
     html = html.replace("☆", '<span class="soff">★</span>')
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<title>FAFL CIE-1 Survival Guide — Units 1 & 2</title>
+<title>{BOOK['title']}</title>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="node_modules/katex/dist/katex.min.css">
 <link rel="stylesheet" href="src/style.css">
@@ -161,7 +205,7 @@ renderMathInElement(document.body, {{
 document.body.setAttribute('data-ready', '1');
 </script>
 </body></html>"""
-    OUT_HTML.write_text(doc)
+    out_html.write_text(doc)
     return toc_entries
 
 
@@ -169,11 +213,10 @@ def toc_html(entries, pages):
     out = ['<div class="toc">']
     last_part = None
     for e in entries:
+        p = BOOK["parts"][e["part"]]
         if e["part"] != last_part:
-            p = PARTS[e["part"]]
-            out.append(f'<div class="part-h" style="background:{p["acc"]}">Part {e["part"]} · {p["name"]}</div>')
+            out.append(f'<div class="part-h" style="background:{p["acc"]}">{p["label"]} · {p["name"]}</div>')
             last_part = e["part"]
-        p = PARTS[e["part"]]
         pg = pages.get(e["pid"], "··")
         stars = "★" * e["stars"] + "☆" * (3 - e["stars"])
         out.append(
@@ -185,50 +228,62 @@ def toc_html(entries, pages):
 
 
 def print_pdf():
-    subprocess.run(["node", str(ROOT / "print.js"), str(OUT_HTML), str(OUT_PDF)], check=True, cwd=ROOT)
+    out_html, out_pdf, _ = paths()
+    subprocess.run(["node", str(ROOT / "print.js"), str(out_html), str(out_pdf)], check=True, cwd=ROOT)
 
 
 def find_pages():
-    r = PdfReader(str(OUT_PDF))
+    _, out_pdf, _ = paths()
+    r = PdfReader(str(out_pdf))
     res = {}
+    pats = [re.compile(rf"{re.escape(p['label'])}\s*·\s*{re.escape(_html.unescape(p['name']))}\s*·\s*CHAPTER\s*(\d\d)", re.I)
+            for p in BOOK["parts"].values()]
     for i, page in enumerate(r.pages):
-        t = page.extract_text() or ""
-        for m in re.finditer(r"CHAPTER\s*(\d\d)", t, re.I):
-            pid = f"ch{m.group(1)}"
-            if pid not in res and re.search(r"PART\s+[IVX]+", t, re.I):
-                res[pid] = i + 1
+        t = " ".join((page.extract_text() or "").split())
+        for pat in pats:
+            for m in pat.finditer(t):
+                pid = f"ch{m.group(1)}"
+                if pid not in res:
+                    res[pid] = i + 1
     return res
 
 
 def set_metadata():
-    r = PdfReader(str(OUT_PDF))
+    _, out_pdf, _ = paths()
+    r = PdfReader(str(out_pdf))
     w = PdfWriter(clone_from=r)
     w.add_metadata({
-        "/Title": "FAFL CIE-1 Survival Guide — Units 1 & 2",
+        "/Title": BOOK["title"],
         "/Author": "jnanottamgy",
-        "/Subject": "Finite Automata & Formal Languages (CS53): DFA, NFA, ε-NFA, conversions, minimisation, "
-                    "regular expressions, state elimination, pumping lemma",
-        "/Keywords": "FAFL, DFA, NFA, epsilon-NFA, subset construction, minimization, regular expression, "
-                     "state elimination, pumping lemma, Kleene",
+        "/Subject": BOOK["subject"],
+        "/Keywords": BOOK["keywords"],
         "/Creator": "jnanottamgy",
         "/Producer": "jnanottamgy",
     })
     for page in w.pages:
         page.compress_content_streams(level=9)
     w.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
-    with open(OUT_PDF, "wb") as fh:
+    with open(out_pdf, "wb") as fh:
         w.write(fh)
 
 
-if __name__ == "__main__":
-    build(json.loads(PAGES_JSON.read_text()) if PAGES_JSON.exists() else None)
+def main(name="cie1"):
+    global BOOK, NAME
+    NAME = name
+    BOOK = BOOKS[name]
+    _, out_pdf, pages_json = paths()
+    build(json.loads(pages_json.read_text()) if pages_json.exists() else None)
     print_pdf()
     pages = find_pages()
-    old = json.loads(PAGES_JSON.read_text()) if PAGES_JSON.exists() else None
-    PAGES_JSON.write_text(json.dumps(pages, indent=1))
+    old = json.loads(pages_json.read_text()) if pages_json.exists() else None
+    pages_json.write_text(json.dumps(pages, indent=1))
     if pages != old:
         print("TOC page numbers changed -> second pass")
         build(pages)
         print_pdf()
     set_metadata()
-    print("pages:", len(PdfReader(str(OUT_PDF)).pages), pages)
+    print("pages:", len(PdfReader(str(out_pdf)).pages), pages)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1] if len(sys.argv) > 1 else "cie1")

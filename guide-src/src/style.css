@@ -651,3 +651,98 @@ table.tt td .ren { font-size: 8pt; }
 .cmp3 .l3 { color: #fff; font: 800 11pt 'Plus Jakarta Sans', sans-serif; border-radius: 10px; padding: 8px 0; text-align: center; }
 .cmp3 figure { margin: 2px 0; text-align: left; }
 .cmp3 figcaption { text-align: left; }
+
+/* ===================== CIE-2 additions: grammars, derivations, PDA/TM traces ===================== */
+.v { color: #4338ca; font-weight: 700; }
+.v sub { font-size: .72em; }
+.t { color: #047857; font-weight: 700; }
+.ep { color: #c026d3; font-weight: 800; }
+.gbox { display: inline-block; min-width: 46%; background: #fff; border: 1.5px solid var(--acc-bd); border-left: 5px solid var(--acc); border-radius: 12px; padding: 7px 16px 6px; margin: 6px 0 8px; break-inside: avoid; }
+.gbox .gtitle { font: 800 8pt 'Plus Jakarta Sans', sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); margin-bottom: 2px; }
+.gram .pr { font-family: 'JetBrains Mono', monospace; font-size: 10.4pt; line-height: 1.75; white-space: nowrap; }
+.gram .pr.hl { background: #fef9c3; border-radius: 6px; padding: 0 6px; margin: 0 -6px; }
+.gram .ar { color: #94a3b8; margin: 0 8px; font-family: 'Inter', sans-serif; }
+.gram .bar { color: #94a3b8; margin: 0 3px; }
+.gram.inl { display: inline-block; }
+.gram.inl .pr { display: inline; font-size: 9.6pt; margin-right: 14px; }
+.deriv { font-family: 'JetBrains Mono', monospace; font-size: 9.8pt; line-height: 2.0; margin: 3px 0 6px; }
+.deriv .dar { color: #ea580c; margin: 0 5px; font-family: 'Inter', sans-serif; font-weight: 800; }
+.deriv .dar sub { font-size: 6.6pt; color: #94a3b8; font-weight: 700; }
+table.idt { font-size: 9.2pt; border: 1.5px solid var(--acc-bd); border-radius: 10px; overflow: hidden; margin: 6px auto 8px; }
+table.idt th { background: var(--acc-bg); color: var(--acc); font: 800 8.6pt 'Plus Jakarta Sans', sans-serif; padding: 4px 10px; text-align: center; }
+table.idt th.l { text-align: left; }
+table.idt td { padding: 2px 10px; border-top: 1px solid #eef2f7; }
+table.idt td.n { color: #94a3b8; font-weight: 700; text-align: right; font-size: 8.4pt; }
+table.idt td.id { font-family: 'JetBrains Mono', monospace; font-weight: 600; white-space: nowrap; }
+table.idt td.rl { font-family: 'JetBrains Mono', monospace; font-size: 8.4pt; color: #64748b; white-space: nowrap; }
+ol.dl { font-family: 'JetBrains Mono', monospace; font-size: 9.2pt; columns: 2; column-gap: 24px; margin: 4px 0 8px; padding-left: 26px; }
+ol.dl li { break-inside: avoid; margin: 1px 0; }
+ol.dl.one { columns: 1; }
+.pats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+.pat { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; break-inside: avoid; background: #fff; }
+.pat .ph { background: var(--acc-bg); padding: 5px 10px; display: flex; gap: 8px; align-items: center; }
+.pat .pn { font: 800 8.4pt 'Plus Jakarta Sans', sans-serif; color: #fff; background: var(--acc); border-radius: 6px; padding: 1px 7px; }
+.pat .pl { font-weight: 700; font-size: 9.8pt; color: #0f172a; }
+.pat .pbody { padding: 5px 10px 6px; }
+.pat .pbody .gram .pr { font-size: 9.8pt; line-height: 1.6; }
+.pat .pw { font-size: 8.8pt; color: #475569; margin: 3px 0 2px; }
+.pat .pd .deriv { font-size: 8.6pt; line-height: 1.7; margin: 0; display: inline; }
+.pat .pd .lbl { margin-right: 4px; }
+.tl, .tr { font-family: 'JetBrains Mono', monospace; font-weight: 600; letter-spacing: .02em; }
+.tq { display: inline-block; font-family: 'Inter', sans-serif; font-weight: 800; font-size: .9em; color: #fff; background: #ea580c; border-radius: 4px; padding: 0 4px; margin: 0 2px; line-height: 1.35; }
+.tq sub { font-size: .7em; color: #fff; }
+table.tmid td.id { font-size: 9.6pt; }
+.side-note { font-size: 8.8pt; color: var(--muted); }
+.unit-chip { display: inline-block; font: 800 7.4pt 'Plus Jakarta Sans', sans-serif; letter-spacing: .06em; color: #fff; border-radius: 5px; padding: 1px 6px; margin-right: 4px; position: relative; top: -1px; }
+.unit-chip.u3 { background: #4f46e5; } .unit-chip.u4 { background: #ea580c; } .unit-chip.u5 { background: #0f766e; }
+.pyq { display: inline-block; font: 800 7.4pt 'Plus Jakarta Sans', sans-serif; letter-spacing: .06em; color: #9f1239; background: #ffe4e6; border: 1px solid #fecdd3; border-radius: 5px; padding: 0 6px; margin-left: 4px; position: relative; top: -1px; }
+.cover.c2 {
+  background:
+    radial-gradient(1100px 600px at 110% -10%, rgba(56,189,248,.45), transparent 60%),
+    radial-gradient(900px 700px at -20% 110%, rgba(244,114,182,.35), transparent 60%),
+    linear-gradient(150deg, #022c22 0%, #064e3b 28%, #0e7490 58%, #4338ca 100%);
+}
+.cover.c2 h1 span { color: #a5f3fc; }
+figure.fa-fig { display: table; margin: 8px auto 10px; }
+figure.fa-fig figcaption { display: table-caption; caption-side: bottom; }
+.row > div > figure.fa-fig, .row > figure.fa-fig { margin-top: 2px; }
+ol.idl { list-style: none; padding: 0; margin: 6px 0 6px; font-size: 9.6pt; line-height: 1.75; }
+ol.idl.c2 { columns: 2; column-gap: 26px; }
+ol.idl li { break-inside: avoid; white-space: nowrap; }
+ol.idl .idn { display: inline-block; width: 22px; text-align: right; margin-right: 8px; font: 700 7.8pt 'Plus Jakarta Sans', sans-serif; color: #94a3b8; }
+table.tmt td { font-size: 8.8pt; }
+table.tmt td.mt0 { color: #cbd5e1; }
+.pats { display: block; }
+.pat { margin: 0 0 8px; }
+.pat .pbody { display: flex; gap: 16px; align-items: flex-start; }
+.pat .pbody > .gram { flex: 0 0 auto; min-width: 190px; }
+.pat .pinfo { flex: 1 1 auto; min-width: 0; }
+.pat .pd .deriv { display: inline; white-space: normal; }
+.gflow .gbox { min-width: 0; margin-right: 10px; vertical-align: top; }
+/* ---- CIE-2 front matter & exam kit */
+.units3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 6px 0 2px; }
+.units3 .uc { border: 1px solid var(--line); border-top: 4px solid var(--uc); background: var(--ucb); border-radius: 12px; padding: 8px 11px 7px; font-size: 9pt; line-height: 1.4; }
+.units3 .uc b { display: block; font: 800 10.4pt 'Plus Jakarta Sans', sans-serif; color: var(--uc); margin: 5px 0 2px; }
+.units3 .uc p { margin: 0 0 4px; color: var(--ink2); }
+.units3 .uc .chs { font: 800 8pt 'Plus Jakarta Sans', sans-serif; color: var(--uc); letter-spacing: .04em; }
+.lg2grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin: 6px 0; }
+.lg2 { border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px 7px; background: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; break-inside: avoid; }
+.lg2 .lgv { min-height: 70px; display: flex; align-items: center; justify-content: center; }
+.lg2 .lgv .gbox { margin: 0; min-width: 0; }
+.lg2 .lgv .deriv { margin: 0; }
+.lg2 .lgv figure.fa-fig { margin: 0; }
+.lg2 .lgc { font-size: 8.8pt; color: var(--ink2); line-height: 1.35; margin-top: 5px; }
+.lgid { font: 600 13pt 'JetBrains Mono', monospace; }
+table.keys td { font-size: 8.6pt; vertical-align: top; line-height: 1.5; }
+table.keys td.q, table.keys td.c { white-space: nowrap; text-align: center; }
+table.keys td.w { width: 24%; }
+table.keys .ig { font-family: 'JetBrains Mono', monospace; font-size: 8.4pt; }
+table.keys .ig .nw { white-space: nowrap; }
+table.keys .ig .sep { color: #94a3b8; margin: 0 2px; }
+table.keys .tl, table.keys .tr { font-size: 8.4pt; }
+.cheat .cs h5 .unit-chip { float: right; top: 1px; margin: 0; }
+.box .bh .unit-chip { margin-left: 8px; letter-spacing: .06em; }
+.cols2 .unit-chip { font-size: 6.4pt; padding: 0 4px; }
+ol.traps { padding-left: 22px; margin: 4px 0 8px; }
+ol.traps > li { margin: 0 0 3px; }
+.nw { white-space: nowrap; }

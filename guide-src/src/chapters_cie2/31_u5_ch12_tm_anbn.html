@@ -1,0 +1,55 @@
+<!--meta
+part: U5
+title: TM for a<sup>n</sup>b<sup>n</sup>
+subtitle: The most-asked Unit 5 problem: idea, table, diagram and the full ID simulation for aaabbb
+stars: 3
+time: 40 min
+short: UNIT 5 · CH 12 · TM aⁿbⁿ
+chips: Unit 5 | PYQ 1c
+toc: the cross-off idea · transition table · diagram · ID simulation of aaabbb (PYQ 1c)
+learn: Explain the "cross off one a and one b per round" idea ;; Write the transition table and diagram from memory ;; Simulate the TM on aaabbb with IDs (PYQ 1c) ;; Show how a wrong string gets rejected
+-->
+
+<h2>The idea: cross off pairs</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In plain words</div>
+<p>Repeat: <b>replace the leftmost a by X</b>, run right to the <b>first b</b> and <b>replace it by Y</b>, then run back left to the X and step onto the next a. When no a's are left, check that only Y's remain, followed by the blank. If so, <b>accept</b>. Each round removes one a and one b, so every a has found a b.</p>
+</div>
+{{u5_ab_rounds}}
+<table class="grid full">
+<thead><tr><th class="l">State</th><th class="l">Its job</th></tr></thead>
+<tbody>
+<tr><td><b>q₀</b></td><td>at the leftmost unmarked a: mark it X. If it sees Y instead, all a's are done, so go to q₃.</td></tr>
+<tr><td><b>q₁</b></td><td>move right over a's and Y's to find the first b, and mark it Y.</td></tr>
+<tr><td><b>q₂</b></td><td>move left over Y's and a's back to the X, then step right (back to q₀).</td></tr>
+<tr><td><b>q₃</b></td><td>check: only Y's to the right, then the blank B.</td></tr>
+<tr><td><b>q₄</b></td><td>final (accept).</td></tr>
+</tbody></table>
+
+<h2>The machine <span class="pyq">PYQ 1c · 5 marks</span></h2>
+<div class="ans split"><div class="ah">✍️ "Obtain a Turing machine to accept L = {a<sup>n</sup>b<sup>n</sup> | n ≥ 1}" <span class="r">5 marks</span></div>
+<p>$M = (\{q_0, q_1, q_2, q_3, q_4\},\ \{a, b\},\ \{a, b, X, Y, B\},\ \delta,\ q_0,\ B,\ \{q_4\})$, with δ:</p>
+{{u5_ab_table}}
+<p>(– means no move: the TM halts there, and since that state is not final, the input is rejected.)</p>
+{{u5_ab_diag}}
+</div>
+
+<h2>Simulation for aaabbb (the "ID" part of PYQ 1c)</h2>
+<p>Every ID below was produced by running the machine. Copy as many as time allows, and always show the last few and the verdict.</p>
+{{u5_ab_ids}}
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam shortcut for long simulations</div>
+<p>Round 1 is IDs 0–7, and the next rounds repeat the same pattern. If you are short of time, write round 1 fully, then the IDs where q₀ starts each new round (7, 14, 21) and the final check (21–25). Say "similarly" in between, but never skip the final accepting ID.</p>
+</div>
+
+<h2>A rejected input: aab</h2>
+{{u5_ab_reject}}
+<p>In round 2 the machine is in q₁ looking for a b, but it only finds Y and then the blank B. δ(q₁, B) is undefined, so the TM halts in q₁. That's not final, so <b>aab is rejected</b>. There was no b left to pair with the second a.</p>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps</div>
+<ol>
+<li>Forgetting the q₂ moves over <b>Y</b>: on the way back the head passes Y's that were marked in earlier rounds.</li>
+<li>Accepting too early in q₃: you must check every remaining symbol is Y <b>until the blank</b>.</li>
+<li>Writing IDs with the state after the scanned symbol. The state goes <b>before</b> the scanned symbol.</li>
+</ol>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "X marks the a, Y marks the b"</div>
+<p><b>Mark, Run, Mark, Return, Repeat. Then Check the Y's.</b> Five states: <b>q₀</b> mark a · <b>q₁</b> run right · <b>q₂</b> run left · <b>q₃</b> check · <b>q₄</b> accept.</p>
+</div>

@@ -1,0 +1,99 @@
+<!--meta
+part: U5
+title: Types of Turing Machines
+subtitle: The 7 extensions from your notes, the multitrack TM's working, and the programming techniques
+stars: 3
+time: 45 min
+short: UNIT 5 · CH 14 · TYPES OF TM
+chips: Unit 5 | 7 types | Multitrack ★
+toc: programming techniques · two-way · multitape · NTM · offline · 2-D · multihead · multitrack (working)
+learn: Name and explain all 7 types of TM with a diagram ;; Explain why every type is equivalent to the basic TM ;; Explain the working of a multitrack TM with an example ;; Use the programming techniques: storage in state, tracks, checking off, subroutines
+-->
+
+<h2>The one fact that holds for every type <span class="tag stars">★★★</span></h2>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Same power, different convenience</div>
+<p>Every extension below (more tapes, more heads, more tracks, a 2-D tape, nondeterminism…) accepts <mark>exactly the same languages as the basic one-tape TM</mark>: the recursively enumerable languages. Each one can be <b>simulated</b> by a basic TM. The extensions only make TMs <b>easier to design</b>, or faster. This robustness supports the <b>Church–Turing thesis</b>.</p>
+</div>
+<table class="cmp">
+<thead><tr><th class="h0">Type</th><th class="h2">What is different</th><th class="h3">How a basic TM simulates it</th></tr></thead>
+<tbody>
+<tr><th>1. Two-way infinite</th><td>tape infinite to the left too</td><td>fold the tape into 2 tracks: right half on top, left half (reversed) below</td></tr>
+<tr><th>2. Multitape</th><td>k tapes, k independent heads</td><td>one tape with 2k tracks: contents plus a head-marker for each tape</td></tr>
+<tr><th>3. Nondeterministic</th><td>several possible moves</td><td>breadth-first search through all IDs</td></tr>
+<tr><th>4. Offline</th><td>separate read-only input tape</td><td>copy the input onto a work track first</td></tr>
+<tr><th>5. Multidimensional</th><td>2-D (or k-D) grid, moves U/D/L/R</td><td>store the grid row by row, separated by *</td></tr>
+<tr><th>6. Multihead</th><td>one tape, several heads</td><td>mark head positions on extra tracks, and sweep the tape</td></tr>
+<tr><th>7. Multitrack ★</th><td>each cell holds k symbols</td><td>a k-tuple is just one bigger symbol, so it already is a basic TM</td></tr>
+</tbody></table>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick for the 7 types</div>
+<p><b>"Two Monkeys Never Offer Many Mangoes Mostly"</b>: <b>T</b>wo-way · <b>M</b>ultitape · <b>N</b>ondeterministic · <b>O</b>ffline · <b>M</b>ultidimensional · <b>M</b>ultihead · <b>M</b>ultitrack.</p>
+</div>
+
+<h2>1. Two-way infinite tape TM</h2>
+{{u5_v_twoway}}
+<div class="ans"><div class="ah">✍️ Two-way infinite tape TM <span class="r">3 marks</span></div>
+<p>The tape is infinite in <b>both</b> directions: there is no leftmost cell, and blanks extend forever to the left and to the right of the input. Otherwise it is identical to the basic TM, $M = (Q, \Sigma, \Gamma, \delta, q_0, B, F)$.</p>
+<p><b>Equivalence:</b> a basic TM simulates it by "folding" the tape at the starting cell into <b>two tracks</b>. The upper track holds cells 0, 1, 2, …, and the lower track holds cells −1, −2, … in reverse, with a marker in the first cell. The state remembers which track the head is on, and a left move on the lower track becomes a right move.</p>
+</div>
+
+<h2>2. Multitape TM</h2>
+{{u5_v_multitape}}
+<div class="ans"><div class="ah">✍️ Multitape TM <span class="r">4 marks</span></div>
+<p>A multitape TM has a finite control and <b>k tapes, each with its own head</b>. Initially the input is on tape 1, the other tapes are blank, and all heads are at the left. In one move, depending on the state and the <b>k symbols under the k heads</b>, it changes state, writes a symbol on each tape, and moves each head <b>independently</b> (L, R or stay S):</p>
+<p class="center">$\delta(q, X_1, \dots, X_k) = (p, (Y_1, D_1), \dots, (Y_k, D_k))$</p>
+<p><b>Equivalence:</b> a one-tape TM uses 2k tracks, a contents track and a head-marker track for each tape. To simulate one move it sweeps the tape to read the k marked symbols, then sweeps back to update them. If the k-tape TM takes n steps, the one-tape TM takes <b>O(n²)</b> steps: slower, but just as powerful.</p>
+</div>
+
+<h2>3. Nondeterministic TM (NTM)</h2>
+{{u5_v_ntm}}
+<div class="ans"><div class="ah">✍️ Nondeterministic TM <span class="r">4 marks</span></div>
+<p>In an NTM, δ(q, X) is a <b>set</b> of choices: $\delta(q, X) = \{(q_1, Y_1, D_1), (q_2, Y_2, D_2), \dots\}$. The NTM <b>accepts</b> w if <b>at least one</b> sequence of choices leads to an accepting state (like an NFA, but with a tape).</p>
+<p><b>Equivalence:</b> a deterministic TM simulates an NTM by a <b>breadth-first search</b> of the tree of IDs. It keeps a queue of IDs on its tape and, for each one, writes all of its successor IDs, until it reaches an accepting ID. This can take <b>exponentially</b> longer, but it accepts exactly the same language.</p>
+</div>
+
+<h2>4. Offline TM</h2>
+{{u5_v_offline}}
+<div class="ans"><div class="ah">✍️ Offline TM <span class="r">3 marks</span></div>
+<p>An offline TM has a <b>read-only input tape</b>, with the input between end markers ¢ and $, plus one or more <b>read/write work tapes</b>. The input head can move L and R but <b>can never write</b>. All computing happens on the work tape(s).</p>
+<p><b>Equivalence:</b> it is a special case of a multitape TM, so it accepts the same languages. (Equally, a basic TM can first copy the input to a separate track.) Offline TMs are used to measure <b>space</b>, counting only the cells used on the work tape.</p>
+</div>
+
+<h2>5. Multidimensional TM</h2>
+{{u5_v_2d}}
+<div class="ans"><div class="ah">✍️ Multidimensional TM <span class="r">3 marks</span></div>
+<p>The tape is a <b>k-dimensional grid</b> of cells (for k = 2, an infinite plane), and the head can move <b>Up, Down, Left, Right</b> (and so on in higher dimensions). δ(q, X) = (p, Y, D) with D ∈ {L, R, U, D}.</p>
+<p><b>Equivalence:</b> a basic TM stores the used rectangle of the grid <b>row by row</b> on its one-dimensional tape, with rows separated by a marker such as *. Moving left or right is the same as before. Moving up or down means travelling to the same column of the previous or next row. Same power, more steps.</p>
+</div>
+
+<h2>6. Multihead TM</h2>
+{{u5_v_multihead}}
+<div class="ans"><div class="ah">✍️ Multihead TM <span class="r">3 marks</span></div>
+<p>A multihead TM has <b>one tape with k heads</b>. In one move it reads the k symbols under the heads and, depending on the state, writes a symbol under each head and moves each head independently. (If two heads are on the same cell, a fixed priority decides which write wins.)</p>
+<p><b>Equivalence:</b> a basic TM marks the position of each head on extra tracks (one track per head). It simulates one move by sweeping the tape to collect the k symbols, then sweeping back to write and move the markers.</p>
+</div>
+
+<h2>7. Multitrack TM: definition and working ★ <span class="tag stars">★★★</span></h2>
+{{u5_v_multitrack}}
+<div class="ans split"><div class="ah">✍️ "Explain the multitrack Turing machine with its working" <span class="r">6 marks</span></div>
+<p><b>Definition.</b> A multitrack TM has <b>one tape divided into k tracks</b> and <b>one head</b>. Each cell holds a <b>k-tuple</b> of symbols, one per track, and the head reads and writes <b>all k tracks of a cell at once</b>.</p>
+<p><b>Working.</b> A tape symbol is a column $[X_1, X_2, \dots, X_k]$, so the tape alphabet is $\Gamma_1 \times \Gamma_2 \times \cdots \times \Gamma_k$. A move $\delta(q, [X_1,\dots,X_k]) = (p, [Y_1,\dots,Y_k], D)$ reads the whole column under the head, writes a new column, moves the head L or R, and changes state. Initially the input is on track 1 and the other tracks are blank. The blank symbol is $[B, B, \dots, B]$.</p>
+<p><b>Equivalence.</b> A k-tuple is simply <b>one symbol of a bigger alphabet</b>, so a multitrack TM <b>is</b> a basic TM with composite tape symbols. No extra power, just convenience: one track keeps the input untouched while others hold marks, counters or results.</p>
+<p><b>Example: adding two binary numbers.</b> Track 1 holds x, track 2 holds y, and track 3 receives x + y. The head goes to the right end, then moves left, adding bit by bit. The carry is kept in the <b>state</b> (c₀ = no carry, c₁ = carry 1):</p>
+{{u5_add_table}}
+</div>
+{{u5_add_steps}}
+<p class="small muted">The machine was simulated on all 64 pairs of 3-bit numbers, and it always wrote the correct sum on track 3.</p>
+
+<h2>Programming techniques for TMs</h2>
+<p>The syllabus also lists the tricks used to write TMs easily. All four appear in the machines of this unit:</p>
+<table class="grid full">
+<thead><tr><th class="l">Technique</th><th class="l">Idea</th><th class="l">Where you've seen it</th></tr></thead>
+<tbody>
+<tr><td><b>Storage in the state</b></td><td>The finite control remembers a small piece of data as part of the state, e.g. state [q, a] = "q, and I remember the symbol a".</td><td>The adder keeps the carry in c₀ / c₁.</td></tr>
+<tr><td><b>Multiple tracks</b></td><td>Divide the tape into tracks: one for the data, others for marks or results.</td><td>The multitrack adder.</td></tr>
+<tr><td><b>Checking off symbols</b></td><td>Mark a symbol as "used" (on a second track, or by overwriting it with X/Y).</td><td>X, Y, Z in the aⁿbⁿ and aⁿbⁿcⁿ machines.</td></tr>
+<tr><td><b>Subroutines</b></td><td>A group of states that does one job (copy, shift, compare) and then returns to a calling state, like a function call.</td><td>"Run back to X" (q₂ / q₃) acts as a return-to-start routine.</td></tr>
+</tbody></table>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>How to answer "Explain any two / the types of TM"</div>
+<p>For each type: (1) a one-line definition, (2) a small diagram (tapes and heads), (3) how it works, (4) <b>"equivalent to the basic TM because…"</b>. Point (4) is where most students lose marks.</p>
+</div>

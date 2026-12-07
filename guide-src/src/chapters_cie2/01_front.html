@@ -1,0 +1,121 @@
+<!--meta
+kind: raw
+-->
+<section class="front" style="page: front; --acc:#0e7490; --acc-bg:#ecfeff; --acc-bd:#a5f3fc;">
+  <h1 class="ft">Read me first <span class="hand" style="font-size:22pt">(2 minutes, promise)</span></h1>
+  <p class="lede">This is part 2 of your FAFL guide, for <b>CIE-2: Units 3, 4 and 5</b>. Like part 1, it assumes you know <b>nothing</b>. Every chapter starts from zero and ends with the exam answer. Read it <b>once, in order</b>, then revise from the ★ marks, the <b>✍️ answer boxes</b> and the <b>Exam Kit</b> (Chapter 15). Short on time? <b>Unit 5 doesn't need Units 3–4</b>, so you can start straight at Chapter 11.</p>
+
+  <div class="units3">
+    <div class="uc" style="--uc:#4f46e5; --ucb:#eef2ff"><span class="unit-chip u3">UNIT 3</span><b>Context-free grammars &amp; PDA</b><p>Grammars, derivations, parse trees, ambiguity, pushdown automata, CFG ⇄ PDA.</p><span class="chs">Chapters 1–6</span></div>
+    <div class="uc" style="--uc:#ea580c; --ucb:#fff7ed"><span class="unit-chip u4">UNIT 4</span><b>Normal forms &amp; CFL properties</b><p>Removing ε, unit and useless productions, Chomsky Normal Form, pumping lemma for CFLs, closure, DPDA.</p><span class="chs">Chapters 7–10</span></div>
+    <div class="uc" style="--uc:#0f766e; --ucb:#f0fdfa"><span class="unit-chip u5">UNIT 5</span><b>Turing machines</b><p>Definition, working principle, IDs, TMs for aⁿbⁿ and aⁿbⁿcⁿ, the 7 types of TM, programming techniques.</p><span class="chs">Chapters 11–14</span></div>
+  </div>
+  <p class="small muted" style="margin-top:4px">The coloured strip on the right edge of every page, and the header, tell you which unit you are in.</p>
+
+  <h3 style="margin-top:8px">The colour code (same as in part 1)</h3>
+  <div class="legend-grid">
+    <div class="box def"><div class="bh"><span class="ico">📘</span>Definition</div><p>The formal meaning. Learn the <b>wording</b>: this is what examiners look for.</p></div>
+    <div class="box intu"><div class="bh"><span class="ico">💡</span>Intuition</div><p>The idea in plain words or an everyday analogy. Read this <b>first</b> if a definition feels scary.</p></div>
+    <div class="box key"><div class="bh"><span class="ico">✅</span>Key point</div><p>Must remember. If you forget everything else, keep these.</p></div>
+    <div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div><p>How marks are given, what to draw, what to write, and how to save time.</p></div>
+    <div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div><p>Mnemonics and one-liners that make the steps stick.</p></div>
+    <div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div><p>The mistakes students lose marks on most often. Avoid them.</p></div>
+    <div class="box ex"><div class="bh"><span class="ico">✏️</span>Worked example</div><p>Fully solved, step by step. Every one was computed and checked by a program.</p></div>
+    <div class="box q"><div class="bh"><span class="ico">❓</span>Try it</div><p>A quick self-test with the answer right below it.</p></div>
+    <div class="ans"><div class="ah">✍️ Write this</div>
+      <p>Looks like your <b>answer booklet</b>. A ready-made exam answer: copy the structure and keywords.</p>
+    </div>
+  </div>
+
+  <div class="row top" style="margin-top:8px">
+    <div class="box key" style="margin:0"><div class="bh"><span class="ico">🖍️</span>Highlighter meaning</div>
+      <p><mark>Yellow</mark> = memorise these words &nbsp; <mark class="g">Green</mark> = the result or answer &nbsp; <mark class="p">Pink</mark> = the trick or catch &nbsp; <mark class="b">Blue</mark> = notation to recognise</p></div>
+    <div class="box tip" style="margin:0"><div class="bh"><span class="ico">⭐</span>Star ratings</div>
+      <p><span class="stars">★★★</span> sure-shot question &nbsp;·&nbsp; <span class="stars">★★☆</span> likely &nbsp;·&nbsp; <span class="stars">★☆☆</span> short answer / definition. <span class="pyq">PYQ</span> = asked in the 2025 CIE-2 paper.</p></div>
+  </div>
+</section>
+
+<section class="front pb" style="page: front; --acc:#0e7490; --acc-bg:#ecfeff; --acc-bd:#a5f3fc;">
+  <h1 class="ft">How to read the symbols</h1>
+  <p class="lede">Units 3–5 have three new kinds of picture: <b>grammars</b>, <b>pushdown automata</b> and <b>Turing machines</b>. They are drawn the same way everywhere in this guide. Learn these six once.</p>
+  {{c2_legend}}
+  <h3 style="margin-top:10px">Colours inside state diagrams (same as part 1)</h3>
+  {{legend_diagram}}
+  <div class="box intu" style="margin-top:10px"><div class="bh"><span class="ico">💡</span>The big picture of CIE-2 in one line each</div>
+    <p><b>Unit 3:</b> a <b>grammar</b> is a set of rewrite rules that <i>generates</i> strings, and a <b>PDA</b> (a finite automaton plus a stack) <i>recognises</i> exactly the same languages. These are the <b>context-free languages</b>.<br>
+    <b>Unit 4:</b> grammars can be <b>cleaned up</b> and put into a standard shape (<b>CNF</b>). The <b>pumping lemma</b> proves some languages, like aⁿbⁿcⁿ, are <i>not</i> context-free.<br>
+    <b>Unit 5:</b> a <b>Turing machine</b> (a finite control plus a tape it can read, write and move along both ways) <i>can</i> handle aⁿbⁿcⁿ. It is the model of every computer.</p>
+  </div>
+</section>
+
+<section class="front pb" style="page: front; --acc:#0e7490; --acc-bg:#ecfeff; --acc-bd:#a5f3fc;">
+  <h1 class="ft">Contents</h1>
+  <p class="lede">15 chapters in 4 colour-coded parts: one per unit, plus the Exam Kit.</p>
+  <!--TOC-->
+</section>
+
+<section class="front pb" style="page: front; --acc:#0e7490; --acc-bg:#ecfeff; --acc-bd:#a5f3fc;">
+  <h1 class="ft">Your CIE-2 hit-list</h1>
+  <p class="lede">Your friend's important-questions list and your notes, mapped to the unit and chapter that answers each one. Tick each one off once you can write it <b>without looking</b>.</p>
+
+  <div class="row top">
+    <div>
+      <h4 style="margin-top:0">🔥 The important-questions list</h4>
+      <ul class="check">
+        <li><span class="unit-chip u5">U5</span><b>Turing machine: definition</b> <span class="stars">★★★</span> · <span class="kw">Ch 11</span></li>
+        <li><span class="unit-chip u5">U5</span><b>Working principle of a TM</b> <span class="stars">★★★</span> · <span class="kw">Ch 11</span></li>
+        <li><span class="unit-chip u5">U5</span><b>TM for aⁿbⁿ</b> (+ IDs) <span class="stars">★★★</span> · <span class="kw">Ch 12</span></li>
+        <li><span class="unit-chip u5">U5</span><b>TM for aⁿbⁿcⁿ</b> <span class="stars">★★★</span> · <span class="kw">Ch 13</span></li>
+        <li><span class="unit-chip u5">U5</span><b>Types of TM</b> (all 7, multitrack working ★) <span class="stars">★★★</span> · <span class="kw">Ch 14</span></li>
+        <li><span class="unit-chip u4">U4</span><b>CNF</b> <span class="stars">★★★</span> · <span class="kw">Ch 8</span></li>
+        <li><span class="unit-chip u3">U3</span><b>Construction of PDA</b> <span class="stars">★★★</span> · <span class="kw">Ch 5</span></li>
+        <li><span class="unit-chip u3">U3</span><b>Construction of CFG</b> <span class="stars">★★★</span> · <span class="kw">Ch 2</span></li>
+        <li><span class="unit-chip u3">U3</span><b>Is the grammar ambiguous?</b> <span class="stars">★★★</span> · <span class="kw">Ch 3</span></li>
+        <li><span class="unit-chip u4">U4</span><b>Pumping lemma</b> (for CFLs) <span class="stars">★★☆</span> · <span class="kw">Ch 9</span></li>
+      </ul>
+    </div>
+    <div>
+      <h4 style="margin-top:0">📘 Also in the syllabus and the PYQ</h4>
+      <ul class="check">
+        <li><span class="unit-chip u3">U3</span>CFG definition, derivations, parse trees · <span class="kw">Ch 1</span></li>
+        <li><span class="unit-chip u3">U3</span>PDA definition, IDs, acceptance · <span class="kw">Ch 4</span></li>
+        <li><span class="unit-chip u3">U3</span>PDA for a given CFG (and back) · <span class="kw">Ch 6</span></li>
+        <li><span class="unit-chip u4">U4</span>Eliminate ε, unit and useless productions · <span class="kw">Ch 7</span></li>
+        <li><span class="unit-chip u4">U4</span>Closure properties of CFLs, DPDA · <span class="kw">Ch 10</span></li>
+        <li><span class="unit-chip u5">U5</span>IDs, language of a TM, halting · <span class="kw">Ch 11</span></li>
+        <li><span class="unit-chip u5">U5</span>Programming techniques for TMs · <span class="kw">Ch 14</span></li>
+        <li><span class="unit-chip u5">U5</span>Extensions (= types) of the basic TM · <span class="kw">Ch 14</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>The 2025 CIE-2 paper, decoded</h3>
+  <table class="grid full">
+    <thead><tr><th>Q</th><th class="l">What it asked</th><th>Unit</th><th>CO</th><th>Solved in</th></tr></thead>
+    <tbody>
+      <tr><td><b>1a</b></td><td class="l">CFG for {ww<sup>R</sup> | w ∈ {a,b}*} and {a<sup>n</sup>b<sup>n</sup> | n ≥ 0}</td><td><span class="unit-chip u3">U3</span></td><td>CO3</td><td>Ch 2</td></tr>
+      <tr><td><b>1b</b></td><td class="l">Convert S → 0A | 1B, A → 0AA | 1S | 1, B → 1BB | 0S | 0 to CNF</td><td><span class="unit-chip u4">U4</span></td><td>CO4</td><td>Ch 8</td></tr>
+      <tr><td><b>1c</b></td><td class="l">TM for {a<sup>n</sup>b<sup>n</sup> | n ≥ 1}, simulate the IDs for aaabbb</td><td><span class="unit-chip u5">U5</span></td><td>CO5</td><td>Ch 12</td></tr>
+      <tr><td><b>2a</b></td><td class="l">PDA for {ww<sup>R</sup> : |w| ≥ 1} (and the equivalent CFG)</td><td><span class="unit-chip u3">U3</span></td><td>CO3</td><td>Ch 5</td></tr>
+      <tr><td><b>2b</b></td><td class="l">Show S → aSbS | bSaS | ε is ambiguous</td><td><span class="unit-chip u3">U3</span></td><td>CO3</td><td>Ch 3</td></tr>
+      <tr><td><b>2c</b></td><td class="l">PDA for the CFG S → ABC | bD, A → BC | a, B → bA | b, C → d</td><td><span class="unit-chip u3">U3</span></td><td>CO4</td><td>Ch 6</td></tr>
+      <tr><td><b>3a</b></td><td class="l">PDA for {a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup> | n, m ≥ 0}, simulate abcc</td><td><span class="unit-chip u3">U3</span></td><td>CO3</td><td>Ch 5</td></tr>
+      <tr><td><b>3b</b></td><td class="l">Define grammar. Eliminate ε-productions</td><td><span class="unit-chip u4">U4</span></td><td>CO4</td><td>Ch 7</td></tr>
+      <tr><td><b>3c</b></td><td class="l">Define unit production. Eliminate unit productions</td><td><span class="unit-chip u4">U4</span></td><td>CO4</td><td>Ch 7</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box tip" style="margin-top:10px"><div class="bh"><span class="ico">🎯</span>How the CIE-2 paper works (from the 2025 paper)</div>
+    <p><b>30 marks, 1 hour.</b> <mark>Question 1 is compulsory</mark>, and its three 5-mark parts come from <b>all three units</b> (a CFG, a CNF conversion, a Turing machine), so you cannot skip a unit. Then answer <b>either Q2 or Q3</b>, three more 5-mark parts each (PDAs, ambiguity, grammar clean-up). That's roughly 10 minutes per part. Course outcomes tested: <b>CO3</b> CFGs and PDAs and their equivalence, <b>CO4</b> properties of CFLs (normal forms, closure), <b>CO5</b> Turing machines and their variants.</p>
+  </div>
+
+  <h3>Pick your study plan</h3>
+  <div class="plan">
+    <div class="pc" style="border-top:4px solid #16a34a"><h5 style="color:#16a34a">🐢 3 days (best)</h5>
+      <ol><li><b>Day 1:</b> Unit 5, Ch 11–14. Write the aⁿbⁿ TM and its IDs on paper.</li><li><b>Day 2:</b> Unit 3, Ch 1–6. Do PYQ 1a, 2a, 2b, 2c, 3a yourself.</li><li><b>Day 3:</b> Unit 4, Ch 7–10, then the Exam Kit.</li></ol></div>
+    <div class="pc" style="border-top:4px solid #d97706"><h5 style="color:#d97706">🐇 1 day</h5>
+      <ol><li>Morning: Ch 11–14 (Turing machines: definition, working, aⁿbⁿ, aⁿbⁿcⁿ, types).</li><li>Afternoon: Ch 2, 3, 5, 6 (CFG, ambiguity, PDA, CFG → PDA).</li><li>Evening: Ch 7, 8, 9, then the Exam Kit.</li></ol></div>
+    <div class="pc" style="border-top:4px solid #dc2626"><h5 style="color:#dc2626">🚨 Last 2 hours</h5>
+      <ol><li>Exam Kit cheat sheet (15 min).</li><li>Write the aⁿbⁿ TM table and IDs once (25 min).</li><li>Redo PYQ 1b, the CNF conversion (15 min).</li><li>The 7 types of TM ✍️ boxes (20 min).</li><li>PDAs for ww<sup>R</sup> and a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup> (20 min), then the traps (15 min).</li></ol></div>
+  </div>
+</section>

@@ -1,0 +1,211 @@
+<!--meta
+part: KIT
+title: The Exam Kit
+subtitle: PYQ answer keys, a two-page cheat sheet, the 20 deadliest traps, practice with verified answers, last-night checklist
+stars: 3
+time: 40 min (revision)
+short: CH 15 · EXAM KIT
+chips: Units 3, 4 &amp; 5 | PYQ keys | Practice set | Checklist
+toc: PYQ 2025 answer keys · cheat sheet · 20 traps · practice set + answers · theory list · checklist
+learn: See the final answer to every 2025 PYQ at a glance ;; Revise Units 3, 4 and 5 from two pages ;; Avoid the 20 most common mistakes ;; Test yourself on fresh exam-style questions with verified answers ;; Walk into the exam calm
+-->
+
+<h2>The 2025 paper: every answer at a glance</h2>
+<p>Use this table to check yourself <b>after</b> you have written the full answer from the chapter. The final answer alone gets you only part of the marks: the steps are where most of the marks are.</p>
+{{kt_pyq_keys}}
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Q1 is compulsory</div>
+<p>Q1 takes one part from each unit (CFG, CNF, TM), so a good CIE-2 needs all three. For the choice between Q2 and Q3: Q2 is all PDA and ambiguity (Unit 3), while Q3 mixes a PDA with grammar clean-up (Units 3–4). Read both, then pick the one whose <b>first</b> part you can do fully.</p>
+</div>
+
+<h2>The cheat sheet</h2>
+<div class="cheat">
+<div class="cs" style="--c:#4f46e5"><h5>① CFG <span class="unit-chip u3">U3</span></h5>
+<p>$G = (V, T, P, S)$: variables, terminals, productions $A \rightarrow \alpha$, start symbol.</p>
+<p>$L(G) = \{w \in T^* \mid S \Rightarrow^* w\}$. "Very Tired People Sleep."</p></div>
+
+<div class="cs" style="--c:#4f46e5"><h5>② Derivations &amp; parse trees <span class="unit-chip u3">U3</span></h5>
+<p><b>LMD</b>: always replace the leftmost variable. <b>RMD</b>: the rightmost.</p>
+<p>Parse tree: root S, inner nodes = variables, leaves = terminals or ε, yield = leaves read left → right.</p>
+<p>One parse tree ⟺ one LMD ⟺ one RMD.</p></div>
+
+<div class="cs" style="--c:#4f46e5"><h5>③ CFG patterns <span class="unit-chip u3">U3</span></h5>
+<p>a<sup>n</sup>b<sup>n</sup>: S → aSb | ε &nbsp;(n ≥ 1: S → aSb | ab)</p>
+<p>ww<sup>R</sup>: S → aSa | bSb | ε &nbsp;(|w| ≥ 1: … | aa | bb)</p>
+<p>palindromes: S → aSa | bSb | a | b | ε</p>
+<p>a<sup>n</sup>b<sup>2n</sup>: S → aSbb | ε &nbsp;·&nbsp; equal a, b: S → aSbS | bSaS | ε</p>
+<p>a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup>: S → aSc | A, A → bAc | ε</p>
+<p>Blocks: S → AB. Union: S → S₁ | S₂. Nesting: one variable per level.</p></div>
+
+<div class="cs" style="--c:#4f46e5"><h5>④ Ambiguity <span class="unit-chip u3">U3</span></h5>
+<p>G is ambiguous if <b>some</b> string has <b>two parse trees</b> (equivalently, two LMDs).</p>
+<p>Proof = 1 string + 2 LMDs + 2 trees. Classics: id + id * id in E → E+E | E*E | id, and abab in S → aSbS | bSaS | ε.</p>
+<p>Fix: layers E → E+T | T, T → T*F | F, F → id. Inherently ambiguous: {a<sup>i</sup>b<sup>j</sup>c<sup>k</sup> | i = j or j = k}.</p></div>
+
+<div class="cs" style="--c:#4f46e5"><h5>⑤ PDA <span class="unit-chip u3">U3</span></h5>
+<p>$P = (Q, \Sigma, \Gamma, \delta, q_0, Z_0, F)$</p>
+<p>δ(q, a, X) ∋ (p, γ): read a (or ε), pop X, push γ. The leftmost symbol of γ is the new top.</p>
+<p>ID (q, w, γ): state, unread input, stack (top on the left). ⊢ = one move.</p>
+<p>Accept by <b>final state</b> (end in F) or <b>empty stack</b>: both give exactly the CFLs.</p></div>
+
+<div class="cs" style="--c:#4f46e5"><h5>⑥ PDA recipe <span class="unit-chip u3">U3</span></h5>
+<ol><li>Push while reading the first part.</li><li>Pop one per matching symbol of the second part.</li><li>On Z₀: ε, Z₀ / Z₀ → final (or pop Z₀ for empty stack).</li></ol>
+<p>ww<sup>R</sup>: <b>guess</b> the middle (nondeterministic). wcw<sup>R</sup>: c marks it (a DPDA).</p>
+<p>a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup>: push a's and b's, pop one per c.</p></div>
+
+<div class="cs" style="--c:#4f46e5"><h5>⑦ CFG → PDA <span class="unit-chip u3">U3</span></h5>
+<p>One state q, start stack symbol S, accept by empty stack:</p>
+<p>δ(q, ε, A) = {(q, α) | A → α} &nbsp;· expand variables</p>
+<p>δ(q, a, a) = {(q, ε)} &nbsp;· match terminals</p>
+<p>PDA → CFG: variables [pXq] (just know the idea).</p></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑧ Clean-up <span class="unit-chip u4">U4</span></h5>
+<p>Order: <b>ε → unit → useless</b>, and in useless: <b>generating before reachable</b>.</p>
+<p>Nullable: A ⇒* ε. Add every version of a body with nullable symbols left out, then delete A → ε (result: L − {ε}).</p>
+<p>Unit A → B: give A every non-unit body of everything reachable from A by unit steps.</p></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑨ CNF <span class="unit-chip u4">U4</span></h5>
+<p>Every production A → BC or A → a. "<b>Two caps or one small.</b>"</p>
+<ol><li>Clean up (ε, unit, useless).</li><li>Terminals out of long bodies: C<sub>a</sub> → a.</li><li>Break long bodies: A → B D₁, D₁ → C D₂ …</li></ol></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑩ Pumping lemma for CFLs <span class="unit-chip u4">U4</span></h5>
+<p>L a CFL ⟹ ∃n: every z ∈ L with |z| ≥ n splits as z = uvwxy with |vwx| ≤ n, |vx| ≥ 1, and uv<sup>i</sup>wx<sup>i</sup>y ∈ L for all i ≥ 0.</p>
+<p>a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>: vwx touches at most 2 blocks, so pumping breaks the 3-way balance. Also ww, primes, squares.</p></div>
+
+<div class="cs" style="--c:#ea580c"><h5>⑪ Closure &amp; DPDA <span class="unit-chip u4">U4</span></h5>
+<p>Closed: ∪, ·, *, reversal, homomorphism, ∩ with a regular language.</p>
+<p>NOT closed: ∩ (a<sup>n</sup>b<sup>n</sup>c<sup>m</sup> ∩ a<sup>m</sup>b<sup>n</sup>c<sup>n</sup> = a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>) and complement (De Morgan).</p>
+<p>DPDA: at most one move in every situation. Regular ⊊ DCFL ⊊ CFL.</p></div>
+
+<div class="cs" style="--c:#0f766e"><h5>⑫ Turing machine <span class="unit-chip u5">U5</span></h5>
+<p>$M = (Q, \Sigma, \Gamma, \delta, q_0, B, F)$, with δ(q, X) = (p, Y, D) and D ∈ {L, R}.</p>
+<p>ID: X₁…X<sub>i−1</sub> <b>q</b> X<sub>i</sub>…X<sub>n</sub>, so the state sits just before the scanned symbol.</p>
+<p>Accept = enter a final state. Halt = no move defined. Recursively enumerable = accepted by a TM. Recursive = decided by a TM that always halts.</p></div>
+
+<div class="cs" style="--c:#0f766e"><h5>⑬ Working principle <span class="unit-chip u5">U5</span></h5>
+<ol><li>Input on the tape, blanks elsewhere, head on the first symbol, state q₀.</li><li>Read X in state q.</li><li>Write Y, move L/R, go to p.</li><li>Repeat until no move is defined.</li><li>Accept if the state is final.</li></ol></div>
+
+<div class="cs" style="--c:#0f766e"><h5>⑭ TMs for a<sup>n</sup>b<sup>n</sup> and a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> <span class="unit-chip u5">U5</span></h5>
+<p><b>Mark, Run, Mark, Return, Repeat, then Check.</b> a → X, b → Y (c → Z), run back to X, step right. When q₀ sees Y, only Y's (and Z's) may remain before B.</p>
+<p>a<sup>n</sup>b<sup>n</sup>: q₀–q₄ (5 states), aaabbb accepted in {{kt_moves ab aaabbb}} moves. a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>: q₀–q₅ (6 states), aabbcc in {{kt_moves abc aabbcc}} moves.</p></div>
+
+<div class="cs" style="--c:#0f766e"><h5>⑮ Types of TM <span class="unit-chip u5">U5</span></h5>
+<p>"<b>Two Monkeys Never Offer Many Mangoes Mostly</b>": Two-way infinite · Multitape · Nondeterministic · Offline · Multidimensional · Multihead · Multitrack.</p>
+<p>All have <b>the same power</b> as the basic TM, because a basic TM can simulate each one.</p>
+<p><b>Multitrack:</b> each cell holds a k-tuple, and one head reads all tracks at once. Example: the binary adder, with the carry kept in the state.</p></div>
+
+<div class="cs" style="--c:#0f766e"><h5>⑯ Programming techniques <span class="unit-chip u5">U5</span></h5>
+<p>Storage in the state · multiple tracks · checking off symbols · subroutines.</p>
+<p>Church–Turing thesis: anything computable by an algorithm is computable by a TM.</p></div>
+</div>
+
+<h2>The 20 deadliest traps</h2>
+<ol class="cols2 small traps">
+<li><span class="unit-chip u3">U3</span>Test your CFG on the <b>smallest</b> strings: should it make ε (n ≥ 0) or not (n ≥ 1)?</li>
+<li><span class="unit-chip u3">U3</span>In an LMD, expand the <b>leftmost</b> variable at every step, even when another one looks easier.</li>
+<li><span class="unit-chip u3">U3</span>Ambiguity needs <b>one string with two different trees</b>. An LMD and an RMD of the <b>same</b> tree don't count.</li>
+<li><span class="unit-chip u3">U3</span>PDA label order is "input, top / push". The <b>leftmost</b> pushed symbol becomes the new top. To keep the top X, push it back (a, X / aX).</li>
+<li><span class="unit-chip u3">U3</span>Don't forget Z₀: check it at the end (ε, Z₀ / Z₀ → final) or pop it (empty stack).</li>
+<li><span class="unit-chip u3">U3</span>ww<sup>R</sup>: the middle is a <b>guess</b>, so on (a, a) the PDA must be able both to keep pushing and to start popping.</li>
+<li><span class="unit-chip u3">U3</span>CFG → PDA: one state, start stack symbol <b>S</b>, ε-moves for variables, matching moves for terminals.</li>
+<li><span class="unit-chip u4">U4</span>Clean-up order is ε, then unit, then useless. Inside "useless", remove non-generating symbols <b>before</b> unreachable ones.</li>
+<li><span class="unit-chip u4">U4</span>ε-elimination: add <b>every</b> combination of leaving out nullable symbols, but never add a new A → ε.</li>
+<li><span class="unit-chip u4">U4</span>If S was nullable, write "the new grammar generates L(G) − {ε}".</li>
+<li><span class="unit-chip u4">U4</span>Unit elimination: follow <b>chains</b> (A → B → C) and cycles, and copy only non-unit bodies.</li>
+<li><span class="unit-chip u4">U4</span>CNF: A → a is already fine. Don't replace a lone terminal.</li>
+<li><span class="unit-chip u4">U4</span>CNF: take terminals out of long bodies <b>before</b> breaking them up.</li>
+<li><span class="unit-chip u4">U4</span>CFL pumping uses <b>|vwx| ≤ n</b> and two pumped pieces v and x. Not |xy| ≤ n, which belongs to the regular-language lemma.</li>
+<li><span class="unit-chip u4">U4</span>Cover <b>every</b> case of where vwx can sit, and pick i = 0 or i = 2 per case.</li>
+<li><span class="unit-chip u5">U5</span>TM ID: the state goes <b>before</b> the scanned symbol.</li>
+<li><span class="unit-chip u5">U5</span>Every TM move <b>writes and moves</b>. δ(q, X) has no separate input-symbol argument.</li>
+<li><span class="unit-chip u5">U5</span>The run-back state must pass <b>every</b> symbol in its way: Y, a (and Z, b for a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>).</li>
+<li><span class="unit-chip u5">U5</span>Don't accept early: after the last round check only Y's (and Z's) remain, <b>up to the blank</b>.</li>
+<li><span class="unit-chip u5">U5</span>For any type of TM, finish with "<b>equivalent to the basic TM because…</b>".</li>
+</ol>
+
+<h2>Practice set (CIE-2 style) with verified answers</h2>
+<p>Cover the answer, try the question on paper, then check. Every answer below was checked by a program.</p>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q1 · Show that S → SS | a is ambiguous <span class="unit-chip u3">U3</span><span class="r">5 marks</span></div>
+<p><b>Answer:</b> take w = aaa. It has <b>two different leftmost derivations</b>, so two parse trees, and the grammar is ambiguous.</p>
+{{kt_amb_d}}
+{{kt_amb_trees}}
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q2 · Convert S → aSb | ab to CNF <span class="unit-chip u4">U4</span><span class="r">5 marks</span></div>
+<p><b>Answer:</b> Step 1: there are no ε, unit or useless productions. Step 2: add C<sub>a</sub> → a and C<sub>b</sub> → b. Step 3: break C<sub>a</sub>SC<sub>b</sub> into C<sub>a</sub>D<sub>1</sub>, D<sub>1</sub> → SC<sub>b</sub>.</p>
+{{kt_cnf}}
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q3 · Write CFGs <span class="unit-chip u3">U3</span><span class="r">5 marks</span></div>
+<div class="row top">
+<div><p><b>(a)</b> L = {a<sup>n</sup>b<sup>m</sup> | n ≥ m ≥ 0}. Match m pairs inside, then allow extra a's in front:</p>{{kt_cfg_a}}</div>
+<div><p><b>(b)</b> L = {a<sup>i</sup>b<sup>j</sup>c<sup>k</sup> | j = i + k}. Split b<sup>j</sup> = b<sup>i</sup>b<sup>k</sup>: it is a<sup>i</sup>b<sup>i</sup> followed by b<sup>k</sup>c<sup>k</sup>.</p>{{kt_cfg_b}}</div>
+</div>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q4 · PDA for {a<sup>n</sup>b<sup>n</sup> | n ≥ 1} accepting by empty stack <span class="unit-chip u3">U3</span><span class="r">5 marks</span></div>
+<p><b>Answer:</b> the same as the Chapter 4 PDA, except that the last move <b>pops Z₀</b> instead of going to a final state. P = ({q₀, q₁}, {a, b}, {a, Z₀}, δ, q₀, Z₀, ∅), with:</p>
+<div class="row top"><div class="auto">{{kt_pda_empty_delta}}</div><div>{{kt_pda_empty_trace}}</div></div>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q5 · Construct a PDA for the CFG S → aSa | bSb | c, and simulate abcba <span class="unit-chip u3">U3</span><span class="r">5 marks</span></div>
+<p><b>Answer:</b> one state q, stack starts with S, accept by empty stack. One ε-move per production, one matching move per terminal:</p>
+{{kt_cfgpda_delta}}
+{{kt_cfgpda_trace}}
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q6 · Clean-up <span class="unit-chip u4">U4</span><span class="r">5 marks each</span></div>
+<p><b>(a)</b> Eliminate unit productions. The unit productions form a <b>cycle</b> S → A → B → S, so every variable reaches all three by unit steps, and each gets all the non-unit bodies bb, b, a. Then A and B are unreachable from S:</p>
+{{kt_unit}}
+<p><b>(b)</b> Eliminate ε-productions. Nullable = {A, B}. A → ε was A's only production, so after deleting it <b>A has no productions</b>. Every body that still mentions A can never finish, so it is useless:</p>
+{{kt_eps}}
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q7 · Pumping lemma: show these are not context-free <span class="unit-chip u4">U4</span><span class="r">5 marks each</span></div>
+<p><b>(a)</b> L = {a<sup>n</sup>b<sup>n</sup>c<sup>i</sup> | i ≤ n}. <b>Answer:</b> take z = a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>. Since |vwx| ≤ n, vwx touches at most two neighbouring blocks.</p>
+<ul>
+<li><b>Case 1: v and x contain no c.</b> Pump <b>down</b> (i = 0). If v, x hold different numbers of a's and b's, then #a ≠ #b. If they hold t a's and t b's, we get a<sup>n−t</sup>b<sup>n−t</sup>c<sup>n</sup>, which has more c's (n) than a's (n − t). Either way the result is ∉ L.</li>
+<li><b>Case 2: v or x contains a c.</b> Then vwx has no a's. Pump <b>up</b> (i = 2). If v, x contain b's, #b grows but #a doesn't. If not, #c becomes more than n = #a. Either way the result is ∉ L.</li>
+</ul>
+<p>Every split fails, so L is not context-free. (Pumping up alone fails in Case 1, which is why you must pick i per case.)</p>
+<p><b>(b)</b> L = {a<sup>k²</sup> | k ≥ 0}. <b>Answer:</b> take z = a<sup>n²</sup>, so 1 ≤ |vx| ≤ n. Pump up (i = 2): the length becomes n² + |vx|, and n² &lt; n² + |vx| ≤ n² + n &lt; (n + 1)². That length lies strictly between two neighbouring squares, so it is not a square, and the result is ∉ L.</p>
+<p class="small muted">Both proofs were checked by computer: every split allowed by the lemma was tried for n = 1 to 6 (part a) and n = 1 to 8 (part b).</p>
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q8 · Turing machines <span class="unit-chip u5">U5</span><span class="r">5 marks each</span></div>
+<p><b>(a)</b> Change the Chapter 12 TM so that it accepts {a<sup>n</sup>b<sup>n</sup> | n <b>≥ 0</b>}. <b>Answer:</b> add one move, <b>δ(q₀, B) = (q₄, B, R)</b>. On the empty input the head starts on a blank, so the TM accepts at once. Nothing else changes (checked on every string up to length 10).</p>
+<p><b>(b)</b> Simulate the Chapter 12 TM on <b>aabb</b>. <b>Answer:</b> accepted after {{kt_tm_aabb_moves}} moves:</p>
+{{kt_tm_aabb_ids}}
+<p><b>(c)</b> Design a TM for {a<sup>n</sup>b<sup>2n</sup> | n ≥ 1}. <b>Answer:</b> the same plan, but each round marks <b>one a and two b's</b>. q₁ marks the first b, q₂ the second, q₃ runs back to the X:</p>
+{{kt_tm_a2b_table}}
+<p>IDs for abb ({{kt_tm_a2b_moves}} moves):</p>
+{{kt_tm_a2b_ids}}
+</div>
+
+<div class="box q"><div class="bh"><span class="ico">❓</span>Q9 · Theory (2–5 marks each). The answers are in the ✍️ boxes</div>
+<p><span class="unit-chip u3">U3</span>Define CFG, derivation, LMD/RMD, parse tree (Ch 1) · Define an ambiguous grammar and an inherently ambiguous language (Ch 3) · Define a PDA, its IDs and its two kinds of acceptance (Ch 4) · Explain CFG → PDA (Ch 6)</p>
+<p><span class="unit-chip u4">U4</span>Define nullable, unit and useless symbols (Ch 7) · Define CNF (Ch 8) · State the pumping lemma for CFLs (Ch 9) · Closure properties, define a DPDA (Ch 10)</p>
+<p><span class="unit-chip u5">U5</span>Define a TM, its IDs and its language (Ch 11) · Working principle (Ch 11) · Explain the types of TM, especially multitrack (Ch 14) · Programming techniques (Ch 14)</p>
+</div>
+
+<h2>Last-night checklist</h2>
+<div class="row top">
+<ul class="check">
+<li>I can write the 4-tuple of a CFG and both 7-tuples (PDA and TM) without mixing them up.</li>
+<li>I can write CFGs for all the patterns in Chapter 2 and test them on short strings.</li>
+<li>I can prove a grammar ambiguous with two LMDs and two trees.</li>
+<li>I can build PDAs for a<sup>n</sup>b<sup>n</sup>, ww<sup>R</sup> and a<sup>n</sup>b<sup>m</sup>c<sup>n+m</sup>, and trace their IDs.</li>
+<li>I can turn any CFG into a one-state PDA.</li>
+</ul>
+<ul class="check">
+<li>I can remove ε, unit and useless productions in the right order.</li>
+<li>I can convert a grammar to CNF in 3 labelled steps.</li>
+<li>I can write the CFL pumping proof for a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>.</li>
+<li>I can write the a<sup>n</sup>b<sup>n</sup> and a<sup>n</sup>b<sup>n</sup>c<sup>n</sup> TMs (table and diagram) and simulate IDs.</li>
+<li>I can explain all 7 types of TM, each with a diagram and its equivalence ✏️📏</li>
+</ul>
+</div>
+
+<div class="box key" style="margin-top:14px"><div class="bh"><span class="ico">🏁</span>Final words</div>
+<p>CIE-2 is again mostly <b>procedures</b>: write the grammar and test it, push and pop, clean up in order, follow the three CNF steps, Mark-Run-Mark-Return. A Turing machine question is the same five states every time. Do each ✍️ answer once <b>on paper</b> without looking, and you'll be faster in the exam than you expect. All the best! 🍀</p>
+</div>

@@ -1,0 +1,96 @@
+<!--meta
+part: U3
+title: Pushdown Automata
+subtitle: Definition, working, instantaneous descriptions and the two ways a PDA accepts
+stars: 2
+time: 45 min
+short: UNIT 3 · CH 4 · PDA
+chips: Unit 3 | Definition
+toc: PDA = NFA + stack · 7-tuple · moves · ID · final state vs empty stack
+learn: Explain why a PDA needs a stack ;; Define a PDA as a 7-tuple ;; Read and write transitions like δ(q, a, X) = (p, γ) ;; Simulate a PDA with instantaneous descriptions ;; Define acceptance by final state and by empty stack
+-->
+
+<h2>The idea: an automaton with a stack</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>A DFA has no memory except its state, so it can't count. Give it a <b>stack of plates</b>: it can put a plate on top (<b>push</b>), take the top plate off (<b>pop</b>), and look at the top plate, but nothing below it. To check aⁿbⁿ: push one plate for every a, remove one plate for every b. If the plates run out exactly when the b's do, the counts matched!</p>
+</div>
+{{u3_pda_model}}
+<div class="box key"><div class="bh"><span class="ico">✅</span>Pushdown automaton = ε-NFA + stack</div>
+<p>A PDA is <b>nondeterministic</b> by default (it may have choices and ε-moves). At each step it looks at three things: <mark>the current state, the next input symbol (or ε), and the top of the stack</mark>. PDAs accept exactly the <b>context-free languages</b>.</p>
+</div>
+
+<h2>Formal definition: the 7-tuple <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ Define a pushdown automaton <span class="r">5 marks</span></div>
+<p>A <b>PDA</b> is a 7-tuple $P = (Q, \Sigma, \Gamma, \delta, q_0, Z_0, F)$ where</p>
+<ol>
+<li>$Q$: a finite set of <b>states</b>;</li>
+<li>$\Sigma$: a finite set of <b>input symbols</b>;</li>
+<li>$\Gamma$: a finite <b>stack alphabet</b> (the symbols that may be pushed);</li>
+<li>$\delta$: the <b>transition function</b>, $\delta: Q \times (\Sigma \cup \{\varepsilon\}) \times \Gamma \rightarrow$ finite subsets of $Q \times \Gamma^*$;</li>
+<li>$q_0 \in Q$: the <b>start state</b>;</li>
+<li>$Z_0 \in \Gamma$: the <b>start stack symbol</b> (initially the only symbol on the stack);</li>
+<li>$F \subseteq Q$: the set of <b>accepting (final) states</b>.</li>
+</ol>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: (Q, Σ, Γ, δ, q₀, Z₀, F)</div>
+<p>It is the DFA's 5-tuple <b>plus two stack things</b>: Γ (the stack alphabet) and Z₀ (the bottom plate). "<b>Q</b>ueen <b>S</b>ita <b>G</b>oes <b>D</b>ancing <b>Q</b>uietly with <b>Z</b>ero <b>F</b>ear."</p>
+</div>
+
+<h2>How a move works</h2>
+<div class="formula"><div class="fh">One move</div>
+$$\delta(q,\ a,\ X) \ni (p,\ \gamma)$$
+<div class="note">in state q, reading a (or ε: read nothing), with X on top of the stack → go to state p, and replace X by the string γ</div></div>
+<table class="grid full">
+<thead><tr><th class="l">γ (what replaces the top X)</th><th class="l">Effect on the stack</th><th class="l">Example</th></tr></thead>
+<tbody>
+<tr><td><b>γ = ε</b></td><td><b>POP</b>: remove X</td><td>δ(q₁, b, a) = (q₁, ε) pops an a</td></tr>
+<tr><td><b>γ = YX</b></td><td><b>PUSH</b> Y on top of X (the leftmost symbol of γ becomes the new top)</td><td>δ(q₀, a, Z₀) = (q₀, aZ₀) pushes a</td></tr>
+<tr><td><b>γ = X</b></td><td><b>no change</b></td><td>δ(q₁, ε, Z₀) = (q₂, Z₀)</td></tr>
+<tr><td><b>γ = Y</b></td><td><b>REPLACE</b> X by Y</td><td>δ(q, c, a) = (q, b)</td></tr>
+</tbody></table>
+<p><b>In a diagram</b> an arrow from q to p is labelled <code>a, X / γ</code>: "read a, top is X, replace it by γ".</p>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Trap</div>
+<p>The PDA <b>always pops</b> the top symbol X first. To <b>keep</b> it you must write it back (γ = X), and to push on top of it you write γ = YX. Writing γ = Y when you meant "push Y" accidentally deletes X!</p>
+</div>
+
+<h2>Your first PDA: a<sup>n</sup>b<sup>n</sup> (n ≥ 1) <span class="tag stars">★★★</span></h2>
+{{u3_pda_anbn_diag}}
+<div class="row top">
+<div>
+<p><b>The plan:</b></p>
+<ol>
+<li><b>q₀ (push phase):</b> for every a, push an a. It doesn't matter whether Z₀ or a is on top.</li>
+<li><b>First b:</b> pop an a and move to <b>q₁</b>. No more a's are allowed after this.</li>
+<li><b>q₁ (pop phase):</b> every b pops one a.</li>
+<li><b>Z₀ exposed</b> means equal numbers. Take an ε-move to the final state <b>q₂</b>.</li>
+</ol>
+</div>
+<div>{{u3_pda_anbn_delta}}
+<p class="small">P = ({q₀, q₁, q₂}, {a, b}, {a, Z₀}, δ, q₀, Z₀, {q₂})</p></div>
+</div>
+
+<h2>Instantaneous descriptions (IDs): "simulate the PDA"</h2>
+<div class="ans"><div class="ah">✍️ Instantaneous description and the move relation ⊢ <span class="r">3 marks</span></div>
+<p>An <b>ID</b> of a PDA is a triple $(q, w, \gamma)$: the current <b>state</b> q, the <b>remaining input</b> w, and the <b>stack contents</b> γ (top at the left).</p>
+<p>If $\delta(q, a, X)$ contains $(p, \alpha)$, then $(q, aw, X\beta) \vdash (p, w, \alpha\beta)$. $\vdash^*$ means zero or more moves.</p>
+</div>
+<p><b>Simulating aaabbb</b> (the exam's "simulate for ID" questions look exactly like this):</p>
+{{u3_pda_anbn_trace}}
+<p><b>A rejected string, aab:</b> the PDA gets <b>stuck</b> with input finished but an a still on the stack, not in q₂.</p>
+{{u3_pda_anbn_reject}}
+
+<h2>Two ways to accept <span class="tag stars">★★☆</span></h2>
+<div class="ans"><div class="ah">✍️ Languages of a PDA <span class="r">4 marks</span></div>
+<p><b>Acceptance by final state:</b> $L(P) = \{\, w \mid (q_0, w, Z_0) \vdash^* (q, \varepsilon, \alpha),\ q \in F \,\}$. The whole input is read and P is in an accepting state. The stack may hold anything.</p>
+<p><b>Acceptance by empty stack:</b> $N(P) = \{\, w \mid (q_0, w, Z_0) \vdash^* (q, \varepsilon, \varepsilon) \,\}$. The whole input is read and the stack is empty. Any state is fine, and F is not used.</p>
+<p><b>Equivalence:</b> a language is $L(P_1)$ for some PDA $P_1$ if and only if it is $N(P_2)$ for some PDA $P_2$. Both kinds of PDA accept exactly the CFLs.</p>
+</div>
+<div class="vs">
+<div class="box ex" style="margin:0"><div class="bh"><span class="ico">↪️</span>Empty stack ⟹ final state</div>
+<p>Put a new bottom marker X₀ under Z₀. Whenever X₀ becomes visible, the old PDA has emptied its stack, so take an ε-move to a new final state.</p></div>
+<div class="box ex" style="margin:0"><div class="bh"><span class="ico">↩️</span>Final state ⟹ empty stack</div>
+<p>From every final state, add ε-moves to a new state that pops everything (including a new bottom marker X₀ that stops the stack emptying early by accident).</p></div>
+</div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Exam tip</div>
+<p>Say which acceptance you use: "<i>accepted by final state, F = {q₂}</i>". If the question doesn't specify, final state is the safer default. To get empty-stack acceptance from our aⁿbⁿ PDA, just change the last move to δ(q₁, ε, Z₀) = (q₁, ε).</p>
+</div>

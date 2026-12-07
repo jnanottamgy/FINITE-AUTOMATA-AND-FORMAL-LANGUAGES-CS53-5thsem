@@ -1,0 +1,62 @@
+<!--meta
+part: U4
+title: Closure Properties of CFLs &amp; DPDA
+subtitle: What you can combine and stay context-free, and what a deterministic PDA can do
+stars: 1
+time: 25 min
+short: UNIT 4 · CH 10 · CLOSURE &amp; DPDA
+chips: Unit 4 | Theory
+toc: closed: ∪ · concatenation · * · reversal · not closed: ∩ · complement · DPDA
+learn: List the operations CFLs are closed under, with grammar constructions ;; Prove CFLs are not closed under intersection and complement ;; Define a DPDA and give an example ;; Compare DPDA, NPDA and the language classes
+-->
+
+<h2>Closed operations, with one-line proofs <span class="tag stars">★★☆</span></h2>
+<p>Let L₁ = L(G₁) and L₂ = L(G₂) with start symbols S₁, S₂, and rename variables so the two grammars share none. Let S be a new start symbol.</p>
+<table class="grid full">
+<thead><tr><th class="l">Operation</th><th class="l">New grammar (proof)</th></tr></thead>
+<tbody>
+<tr><td><b>Union</b> L₁ ∪ L₂</td><td>S → S₁ | S₂</td></tr>
+<tr><td><b>Concatenation</b> L₁L₂</td><td>S → S₁S₂</td></tr>
+<tr><td><b>Kleene star</b> L₁*</td><td>S → S S₁ | ε</td></tr>
+<tr><td><b>Reversal</b> L₁<sup>R</sup></td><td>reverse the body of every production (A → XYZ becomes A → ZYX)</td></tr>
+<tr><td><b>Homomorphism</b> h(L₁)</td><td>replace each terminal a in every body by the string h(a)</td></tr>
+<tr><td><b>Intersection with a regular language</b> L₁ ∩ R</td><td>run a PDA for L₁ and a DFA for R in parallel (product construction), accepting when both accept</td></tr>
+</tbody></table>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p>CFLs are closed under the <b>"RE operations" (∪, ·, *)</b> plus reversal and homomorphism, but <b>NOT ∩ and NOT complement</b>. "<b>Stacks can't share, stacks can't flip.</b>"</p>
+</div>
+
+<h2>NOT closed: intersection and complement</h2>
+<div class="ans split"><div class="ah">✍️ "Show that CFLs are not closed under intersection and complement" <span class="r">5 marks</span></div>
+<p><b>Intersection.</b> L₁ = {a<sup>n</sup>b<sup>n</sup>c<sup>m</sup> | n, m ≥ 0} is a CFL (S → AC, A → aAb | ε, C → cC | ε), and L₂ = {a<sup>m</sup>b<sup>n</sup>c<sup>n</sup> | n, m ≥ 0} is a CFL by the same idea. But L₁ ∩ L₂ = {a<sup>n</sup>b<sup>n</sup>c<sup>n</sup>}, which is <b>not</b> context-free (Chapter 9). So CFLs are not closed under intersection.</p>
+<p><b>Complement.</b> Suppose CFLs were closed under complement. Since they are closed under union, De Morgan's law $L_1 \cap L_2 = \overline{\overline{L_1} \cup \overline{L_2}}$ would make them closed under intersection, which we just showed is false. So CFLs are not closed under complement. ∎</p>
+</div>
+
+<h2>Deterministic PDA (DPDA) <span class="tag stars">★★☆</span></h2>
+<div class="ans"><div class="ah">✍️ Define a DPDA <span class="r">3 marks</span></div>
+<p>A PDA $P = (Q, \Sigma, \Gamma, \delta, q_0, Z_0, F)$ is <b>deterministic</b> if, for every $q \in Q$, $a \in \Sigma$ and $X \in \Gamma$:</p>
+<ol>
+<li>$\delta(q, a, X)$ has <b>at most one</b> move, and</li>
+<li>if $\delta(q, a, X)$ is non-empty for some $a \in \Sigma$, then $\delta(q, \varepsilon, X)$ must be <b>empty</b> (no choice between reading and an ε-move).</li>
+</ol>
+<p>In short: in every situation there is at most one possible move.</p>
+</div>
+<table class="cmp">
+<thead><tr><th class="h0">Feature</th><th class="h1">DPDA</th><th class="h3">NPDA (ordinary PDA)</th></tr></thead>
+<tbody>
+<tr><th>Moves per situation</th><td>at most one</td><td>any number (choices allowed)</td></tr>
+<tr><th>Example</th><td>wcw<sup>R</sup> (the c marks the middle)</td><td>ww<sup>R</sup> (must <b>guess</b> the middle)</td></tr>
+<tr><th>Languages</th><td>deterministic CFLs. Includes every regular language. Always have an <b>unambiguous</b> grammar.</td><td>all CFLs</td></tr>
+<tr><th>Power</th><td colspan="2" class="center"><mark>Regular ⊊ DPDA languages ⊊ CFLs</mark>: DPDAs are strictly weaker than NPDAs</td></tr>
+<tr><th>Uses</th><td colspan="2">Parsers in compilers are DPDAs (LR / LL parsers), which is why programming-language grammars are designed to be deterministic.</td></tr>
+</tbody></table>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Key difference from finite automata</div>
+<p>For finite automata, DFA = NFA in power. For pushdown automata, <b>DPDA &lt; NPDA</b>: ww<sup>R</sup> has a PDA but no DPDA.</p>
+</div>
+<div class="box q"><div class="bh"><span class="ico">❓</span>Quick check</div>
+<ol>
+<li>Is the union of two CFLs a CFL? → <b>Yes</b> (S → S₁ | S₂).</li>
+<li>Is the intersection of a CFL and a regular language a CFL? → <b>Yes</b> (product of a PDA and a DFA).</li>
+<li>Is the PDA for wcw<sup>R</sup> in Chapter 5 a DPDA? → <b>Yes</b>: at most one move everywhere, and no ε-move competes with a read.</li>
+</ol>
+</div>

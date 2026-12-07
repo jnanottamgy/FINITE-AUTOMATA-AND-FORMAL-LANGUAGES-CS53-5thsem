@@ -1,0 +1,90 @@
+<!--meta
+part: U3
+title: Ambiguous Grammars
+subtitle: One string, two parse trees: how to prove a grammar is ambiguous, and how to fix it
+stars: 3
+time: 35 min
+short: UNIT 3 · CH 3 · AMBIGUITY
+chips: Unit 3 | PYQ 2b
+toc: definition · id+id*id · PYQ 2b solved · removing ambiguity · inherent ambiguity
+learn: Define an ambiguous grammar ;; Prove ambiguity with two leftmost derivations and two parse trees ;; Solve PYQ 2b (S → aSbS | bSaS | ε) ;; Remove ambiguity from the expression grammar ;; Explain inherent ambiguity
+-->
+
+<h2>What does "ambiguous" mean?</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Everyday example</div>
+<p>"I saw the man with the telescope." Who has the telescope, you or the man? One sentence, <b>two structures, two meanings</b>. A grammar is ambiguous when it can build <b>two different parse trees</b> for the same string.</p>
+</div>
+<div class="ans"><div class="ah">✍️ Define an ambiguous grammar <span class="r">2–3 marks</span></div>
+<p>A CFG $G = (V, T, P, S)$ is <b>ambiguous</b> if there is at least one string $w \in T^*$ that has</p>
+<ul>
+<li><b>two or more different parse trees</b>, or equivalently</li>
+<li><b>two or more different leftmost derivations</b>, or equivalently</li>
+<li><b>two or more different rightmost derivations</b>.</li>
+</ul>
+<p>If every string has exactly one parse tree, G is <b>unambiguous</b>.</p>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>To prove ambiguity, ONE string is enough</div>
+<p>You do not need to check every string. Find <b>one</b> string, show <b>two different leftmost derivations</b> (or two parse trees), and conclude. That's the whole proof.</p>
+</div>
+
+<h2>The classic example: id + id * id</h2>
+{{u3_amb_expr_g}}
+<div class="row top">
+<div><p><b>Leftmost derivation 1</b> (use E → E + E first):</p>{{u3_amb_expr_d1}}</div>
+<div><p><b>Leftmost derivation 2</b> (use E → E * E first):</p>{{u3_amb_expr_d2}}</div>
+</div>
+{{u3_amb_expr_trees}}
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>Why it matters</div>
+<p>Put numbers in: 2 + 3 * 4. Tree 1 computes 2 + 12 = <b>14</b>. Tree 2 computes 5 * 4 = <b>20</b>. A compiler using an ambiguous grammar would not know which answer you meant. A program confirmed this string has <b>exactly 2</b> parse trees.</p>
+</div>
+
+<h2>PYQ 2b, solved in full <span class="pyq">PYQ 2025 · 5 marks</span></h2>
+<p class="qq"><b>Q.</b> Show that the given grammar is ambiguous:</p>
+{{u3_pyq2b_g}}
+<div class="ans split"><div class="ah">✍️ Answer <span class="r">5 marks</span></div>
+<p>Consider the string <b>w = abab</b>. We give two different leftmost derivations of w.</p>
+<p><b>LMD 1:</b></p>
+{{u3_pyq2b_d1}}
+<p><b>LMD 2:</b></p>
+{{u3_pyq2b_d2}}
+<p>The two derivations differ at the second step: LMD 1 replaces the first S by ε, while LMD 2 replaces it by bSaS. So they are different leftmost derivations, and they give the two different parse trees below.</p>
+{{u3_pyq2b_trees}}
+<p>Since the string abab has two different leftmost derivations (two different parse trees), <b>the grammar is ambiguous</b>. ∎</p>
+</div>
+<p class="small muted">Verified by a program: abab has exactly 2 parse trees in this grammar.</p>
+
+<h2>How to find the string: the recipe</h2>
+<ol class="steps">
+<li><b>Look for danger signs:</b> a body with the <b>same variable twice</b> (E → E + E, S → SS, S → aSbS), or two rules that can produce the same thing from different sides (S → aS | Sa).</li>
+<li><b>Try the shortest string</b> that uses such a rule twice: id + id * id, aaa, abab, aa, …</li>
+<li><b>Write two different LMDs.</b> They must differ in the <b>choice of production</b> at some step, not just in the order of steps.</li>
+<li><b>Draw both parse trees</b> and show they are different.</li>
+<li><b>Conclude:</b> "∴ the grammar is ambiguous."</li>
+</ol>
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>The smallest example</div>
+{{u3_amb_small}}
+<p>The string <code>aa</code> already has two trees: add the a on the left, or on the right.</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Not a proof of ambiguity</div>
+<p>One leftmost and one rightmost derivation of the same string. They can describe the <b>same tree</b> (Chapter 1). Compare LMD with LMD, or tree with tree.</p>
+</div>
+
+<h2>Removing ambiguity: precedence levels</h2>
+<p>We fix the expression grammar by giving each operator its own level: + at the top, * below it, and the operands at the bottom. Lower levels bind tighter.</p>
+<div class="row top">
+<div>{{u3_unamb_g}}
+<p><b>The only LMD</b> of id + id * id:</p>{{u3_unamb_d}}</div>
+<div class="auto">{{u3_unamb_tree}}</div>
+</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Why it works</div>
+<p>E produces sums of T's, T produces products of F's, and F is a single id. A * can only appear <b>inside a T</b>, so it is always evaluated before the +. Left recursion (E → E + T) also makes + left-associative: a + b + c means (a + b) + c. A program confirmed the string now has exactly 1 parse tree.</p>
+</div>
+
+<h2>Inherent ambiguity</h2>
+<div class="ans"><div class="ah">✍️ Inherently ambiguous language <span class="r">2 marks</span></div>
+<p>A context-free language is <b>inherently ambiguous</b> if <b>every</b> grammar for it is ambiguous, so the ambiguity cannot be removed by rewriting the grammar.</p>
+<p><b>Example:</b> $L = \{a^ib^jc^k \mid i = j \text{ or } j = k\}$. Strings like $a^nb^nc^n$ satisfy both conditions, and every grammar ends up with two parse trees for them, one through each "branch".</p>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div>
+<p><b>Ambiguous grammar</b> = bad grammar, fixable (rewrite it). <b>Inherently ambiguous language</b> = bad language, not fixable (every grammar is bad).</p>
+</div>

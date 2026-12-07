@@ -1,0 +1,79 @@
+<!--meta
+part: U3
+title: CFG ⇄ PDA
+subtitle: Turning any grammar into a PDA (PYQ 2c), and the way back
+stars: 2
+time: 35 min
+short: UNIT 3 · CH 6 · CFG ⇄ PDA
+chips: Unit 3 | PYQ 2c
+toc: the 2-rule construction · PYQ 2c solved · ww<sup>R</sup> via its CFG · PDA → CFG
+learn: Convert any CFG into a PDA with two rules ;; Solve PYQ 2c and simulate the PDA on a string ;; Explain why the PDA's stack holds a leftmost derivation ;; Outline the PDA → CFG construction ;; State the equivalence theorem
+-->
+
+<h2>The idea: the stack holds the derivation</h2>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Think of it like…</div>
+<p>Put the start symbol S on the stack. Whenever a <b>variable</b> is on top, replace it by the body of one of its productions (a guess). Whenever a <b>terminal</b> is on top, it must match the next input letter, so pop it and read that letter. If the stack empties exactly when the input ends, the PDA has carried out a <b>leftmost derivation</b> of the input.</p>
+</div>
+
+<h2>The construction <span class="tag stars">★★★</span></h2>
+<div class="ans"><div class="ah">✍️ "Obtain a PDA for the given CFG": the construction <span class="r">3 marks</span></div>
+<p>Given a CFG $G = (V, T, P, S)$, construct the PDA $P = (\{q\},\ T,\ V \cup T,\ \delta,\ q,\ S)$, which accepts by <b>empty stack</b>, where:</p>
+<ol>
+<li><b>For every variable A:</b> $\delta(q, \varepsilon, A) = \{\, (q, \beta) \mid A \rightarrow \beta \text{ is a production of } G \,\}$ (expand A);</li>
+<li><b>For every terminal a:</b> $\delta(q, a, a) = \{(q, \varepsilon)\}$ (match a and pop it).</li>
+</ol>
+<p>Then $N(P) = L(G)$.</p>
+</div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick: "Expand variables, match terminals"</div>
+<p>One state, start stack symbol S, and just two kinds of rules. <b>ε-moves for variables, read-moves for terminals.</b></p>
+</div>
+
+<h2>PYQ 2c, solved in full <span class="pyq">PYQ 2025 · 5 marks</span></h2>
+<p class="qq"><b>Q.</b> Obtain a PDA for the given CFG:</p>
+{{u3_2c_g}}
+<div class="ans split"><div class="ah">✍️ Answer <span class="r">5 marks</span></div>
+<p>The PDA is $P = (\{q\}, \{a, b, d\}, \{S, A, B, C, D, a, b, d\}, \delta, q, S)$, accepting by empty stack, with</p>
+{{u3_2c_delta}}
+<p>(Rules 1–4 expand the variables, one alternative per production. Rules 5–7 match the terminals.)</p>
+<p><b>Simulation for w = abd</b> (S ⇒ ABC ⇒ aBC ⇒ abC ⇒ abd):</p>
+{{u3_2c_trace}}
+</div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>About D</div>
+<p>D appears in S → bD but has <b>no productions</b>, so δ(q, ε, D) is empty. A run that pushes D can never empty its stack. That's fine, because L(G) has no strings that use D either. (D is a <i>useless symbol</i>, see Chapter 7.) Mention this in one line; examiners like it.</p>
+</div>
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>Final-state version (some textbooks prefer it)</div>
+<p>Add a start state p₀ and a final state p<sub>f</sub>: δ(p₀, ε, Z₀) = (q, SZ₀) puts S on top of Z₀, the rules above run in q, and δ(q, ε, Z₀) = (p<sub>f</sub>, Z₀) accepts when only Z₀ is left. F = {p<sub>f</sub>}.</p>
+</div>
+
+<h2>Same trick on ww<sup>R</sup> (PYQ 2a's "equivalent CFG" route)</h2>
+<p>The CFG for ww<sup>R</sup> with |w| ≥ 1 is S → aSa | bSb | aa | bb. Converting it with the two rules gives this PDA (empty stack):</p>
+{{u3_wwr_cfg_delta}}
+{{u3_wwr_cfg_trace}}
+<p class="small muted">Both the direct PDA of Chapter 5 and this one accept exactly ww<sup>R</sup> (checked by computer). Either answer earns full marks.</p>
+
+<h2>PDA → CFG (the other direction)</h2>
+<p>For a PDA accepting by empty stack, we create a variable <b>[pXq]</b> for every pair of states p, q and stack symbol X. It stands for "all inputs that take the PDA from p to q while popping X off the stack (net effect)".</p>
+<div class="ans"><div class="ah">✍️ The construction (Hopcroft Theorem 6.14) <span class="r">4–5 marks</span></div>
+<ol>
+<li>Start: $S \rightarrow [q_0 Z_0 p]$ for every state p.</li>
+<li>For each move $\delta(q, a, X) \ni (r, Y_1Y_2\cdots Y_k)$ (where a may be ε) and every choice of states $r_1, \dots, r_k$: $[qXr_k] \rightarrow a\,[rY_1r_1][r_1Y_2r_2]\cdots[r_{k-1}Y_kr_k]$.</li>
+<li>If k = 0 (a pop move $\delta(q, a, X) \ni (r, \varepsilon)$): $[qXr] \rightarrow a$.</li>
+</ol>
+</div>
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>Small example (Hopcroft's if-else PDA)</div>
+<p>One state q, stack symbol Z, empty-stack acceptance:</p>
+{{u3_ie_delta}}
+<p>Variables: [qZq], which we call A. Rule 1 gives S → A. The push move δ(q, i, Z) = (q, ZZ) gives A → i A A. The pop move δ(q, e, Z) = (q, ε) gives A → e. So the CFG is <b>S → A, A → iAA | e</b>, and it generates exactly the same strings as the PDA (checked by computer).</p>
+</div>
+
+<h2>The equivalence theorem</h2>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Theorem</div>
+<p>A language is context-free <b>if and only if</b> it is accepted by some PDA (by final state, or equivalently by empty stack). CFG → PDA is this chapter's 2-rule construction, and PDA → CFG is the [pXq] construction.</p>
+</div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Traps</div>
+<ol>
+<li>Writing the CFG → PDA rules with a read symbol for variables. Expanding a variable is always an <b>ε-move</b>.</li>
+<li>Forgetting a production. Every alternative after | becomes its own pair in the set.</li>
+<li>Saying "final state" for this construction. It accepts by <b>empty stack</b>, unless you add the final-state wrapper.</li>
+</ol>
+</div>
