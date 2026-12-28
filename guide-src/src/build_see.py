@@ -46,6 +46,8 @@ table.tt th, table.tt td { padding: 4px 9px; } .mv + .cellres { margin-left: -2p
 ol.steps > li > b:first-child { color: #0f766e; }
 table.list { width: 100%; font-size: 11pt; margin: 2px 0 0; } table.list td { padding: 2.6px 5px; border-bottom: 1px solid #e2e8f0; } table.list tr { break-inside: avoid; }
 table.list td:first-child { font-weight: 800; color: #0f766e; white-space: nowrap; } table.list td.a { color: #475569; font-size: 9.8pt; } table.list td.p { text-align: right; font-weight: 800; }
+.gram .pr { font-size: 12.6pt; line-height: 1.6; } .gram .bd { display: inline; font: inherit; letter-spacing: 0; padding: 0; border-radius: 0; } .deriv { font-size: 11.8pt; line-height: 1.75; } .deriv .dar sub { font-size: 7.4pt; } .gbox { break-inside: avoid; }
+table.idt { font-size: 11pt; } table.idt th, table.idt td { padding: 2px 9px; } ol.dl { font-size: 11.4pt; } .row ol.dl { columns: 1; } table.idt td.rl { font-size: 10pt; } table.idt th { font-size: 10pt; } table.idt td.n { font-size: 10pt; } .row > * > .gbox { margin-left: 0; }
 .rounds { list-style: none; padding-left: 0; } .rounds li { margin: 4px 0; } table.mt { font-size: 11.6pt; } table.mt td, table.mt th { width: 38px; height: 31px; } .rex { font-size: 1.06em; }
 """
 items = []

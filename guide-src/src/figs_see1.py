@@ -15,8 +15,8 @@ _edge = Diagram.edge
 
 def _edge_side_loops(self, s, t, label, **kw):
     """Push the label of a sideways loop clear of the loop line."""
-    if s == t and kw.get("loop") in (0, 180) and "lshift" not in kw:
-        kw["lshift"] = ((1 if kw["loop"] == 0 else -1) * max(0, len(str(label)) * 3.9 - 3), 0)
+    if s == t and kw.get("loop") in (0, 180) and "lshift" not in kw and isinstance(label, str):
+        kw["lshift"] = ((1 if kw["loop"] == 0 else -1) * max(0, len(label) * 3.9 - 3), 0)
     return _edge(self, s, t, label, **kw)
 
 

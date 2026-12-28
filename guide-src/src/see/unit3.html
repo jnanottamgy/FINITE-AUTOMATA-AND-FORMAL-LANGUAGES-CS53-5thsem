@@ -1,0 +1,275 @@
+<section class="u">
+<div class="hero"><div class="ey">CS53 · FAFL · SEMESTER END EXAM</div><h1>Unit 3: CFG and PDA</h1><p>Every question answered from zero, with diagrams and where each mark comes from.</p></div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Read this first</div>
+<ul>
+<li>The paper gives <b>Q5 or Q6</b> from this unit. You answer <b>one</b>, for <b>20 marks</b>, split into 2 or 3 parts.</li>
+<li>Do all <span class="bd g">🟢 LEARN FIRST</span> and <span class="bd s">⭐ TOP PYQ</span> questions, in order. Skip <span class="bd n">IF TIME</span> on the first round.</li>
+<li><b>"Asked"</b> counts come from your PYQ hit list (18 end-sem papers, 2017–2025).</li>
+<li><span class="mk">2M</span> shows where the marks come from. These are <b>likely splits</b>, not the college's official scheme.</li></ul></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>A likely 20-mark question</div>
+<p>Two or three of these: <b>ambiguity</b> (5–7 M), <b>derivations with parse tree</b> (6–8 M), <b>design a PDA</b> (6–10 M), <b>CFG → PDA</b> (5–8 M), <b>write a CFG</b> (6–9 M). If you can do Q39b, Q39c, Q40b, Q43b, Q46, Q49b and Q50, you can score well here.</p></div>
+<h3>The whole unit in 5 lines</h3>
+<ol class="steps">
+<li><b>A grammar</b> is a set of rules that <b>makes</b> strings.</li>
+<li><b>A derivation</b> uses the rules one at a time, and a <b>parse tree</b> is its picture.</li>
+<li><b>Ambiguous</b> means one string has two different parse trees.</li>
+<li><b>A PDA</b> is an ε-NFA with a <b>stack</b>, so it can count and match.</li>
+<li><b>CFGs and PDAs</b> handle exactly the same languages: the context-free languages.</li></ol>
+<table class="grid"><tbody><tr><td><b>Capital letters</b> (S, A, B)</td><td>Variables. They still have to be replaced.</td></tr><tr><td><b>Small letters, digits</b> (a, b, 0)</td><td>Terminals. They stay in the final string.</td></tr><tr><td><b>→</b></td><td>"can be replaced by" (a rule)</td></tr><tr><td><b>⇒</b></td><td>"one step of a derivation"</td></tr></tbody></table>
+
+<h2 class="pb">What's inside</h2>
+<!--LIST-->
+</section>
+
+<section class="u"><div class="part">PART A · DERIVATIONS AND PARSE TREES</div>
+
+[[Q 39|g|Leftmost and rightmost derivation: easy one first|LMD, RMD, tree: 17 of 18 papers|6–8 M|Learn the method here, then do Q39b and Q39c]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Start with S. Keep replacing capital letters using the rules, until only small letters are left. <b>Leftmost (LMD)</b>: always replace the first capital letter from the left. <b>Rightmost (RMD)</b>: always replace the last one.</p></div>
+<div class="q0"><b>Question.</b> Give the LMD, RMD and parse tree for aabb.</div>
+<div class="row"><div>{{u3_g_lr}}</div><div>{{u3_tree_aabb}}</div></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Leftmost derivation:</b> [[2M]]</p>{{u3_lmd_aabb}}<p><b>Rightmost derivation:</b> [[2M]]</p>{{u3_rmd_aabb}}<p><b>Parse tree:</b> as above. Both derivations give the same tree. [[2M]]</p></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>The safest way</div><p>Draw the <b>tree first</b>. Then read the LMD by opening the left branches first, and the RMD by opening the right branches first.</p></div>
+
+[[Q !39b|s|LMD, RMD and tree for aabbaa|17 of 18 papers|6–8 M|This exact grammar and string: 6 times, 2018 to 2023]]
+<div class="q0"><b>Question.</b> For this grammar, give the LMD, RMD and parse tree for aabbaa.</div>
+<div class="row"><div>{{gr aAS}}</div><div>{{tr aabbaa}}</div></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>LMD:</b> [[3M]]</p>{{dl aabbaa}}<p><b>RMD:</b> [[3M]]</p>{{dr aabbaa}}<p><b>Parse tree:</b> as above. [[2M]]</p></div>
+<h3>Sometimes they also ask for aaaa</h3>
+<div class="row"><div><p><b>LMD:</b></p>{{dl aaaa}}<p><b>RMD:</b></p>{{dr aaaa}}</div><div>{{tr aaaa}}</div></div>
+
+[[Q !39c|s|LMD, RMD and tree for aaabbabbba|17 of 18 papers|7–8 M|5 times: 2017 · 2021 · 2022 · 2023 · Aug 2025 (latest)]]
+<div class="q0"><b>Question.</b> For this grammar, give the LMD, RMD and parse tree for aaabbabbba.</div>
+{{gr aB}}
+<div class="box intu"><div class="bh"><span class="ico">💡</span>What the grammar means</div><p>S makes strings with <b>equal</b> a's and b's. A makes strings with <b>one extra a</b>. B makes strings with <b>one extra b</b>.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>LMD:</b> [[3M]]</p>{{dl long}}<p><b>RMD:</b> [[3M]]</p>{{dr long}}
+<div class="keep"><p><b>Parse tree:</b> [[2M]]</p>{{tr long 38 46}}</div></div>
+<p class="small">This string has more than one parse tree, so your LMD can differ from this one and still be right. Your RMD and tree must match your own LMD.</p>
+
+[[Q 41|n|Trick question: a string that can't be derived|3 papers: 2021 · 2024 · Mar 2025|6–8 M|The paper prints aabbba, which is a mistake in the question]]
+<div class="q0"><b>Question.</b> For this grammar, give the LMD, RMD and parse tree for "aabbba".</div>
+{{gr abc}}
+<div class="ans split"><div class="ah">✍️ Write this</div>
+<p>A makes only a's, B makes only b's, and C makes only c's, always in that order. So the language is <b>a*b*c*</b>. The string aabbba has an a after the b's, so it <b>cannot be derived</b>. For the string aabbbc:</p>
+<p><b>LMD:</b></p>{{dl aabbbc}}<p><b>RMD:</b></p>{{dr aabbbc}}
+<div class="keep"><p><b>Parse tree:</b></p>{{tr aabbbc 40 44}}</div></div>
+
+[[Q !42|g|Parse trees, with x + y * x − y|2 papers: 2022 · 2023|6–8 M|Tree rules are also asked as a definition]]
+<div class="ans"><div class="ah">✍️ Definition <span class="r">3 marks</span></div>
+<p>A <b>parse tree</b> for a grammar G = (V, T, P, S) is a tree where:</p><ol><li>The root is the start symbol S.</li><li>Every inner node is a variable in V.</li><li>Every leaf is a terminal, a variable or ε. If a leaf is ε, it is the only child of its parent.</li><li>If a node A has children X₁, X₂, …, Xₖ from left to right, then A → X₁X₂…Xₖ is a production. [[2M]]</li></ol>
+<p>The <b>yield</b> is the string you get by reading the leaves from left to right. [[1M]]</p></div>
+<div class="q0"><b>Question.</b> Give the LMD, RMD and parse tree for x + y * x − y.</div>
+{{gr xy}}
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">7 marks</span></div>
+<p><b>LMD:</b> [[3M]]</p>{{dl xy}}<p><b>RMD:</b> [[2M]]</p>{{dr xy}}
+<div class="keep"><p><b>Parse tree:</b> [[2M]]</p>{{tr xy 40 46}}</div></div>
+</section>
+
+<section class="u"><div class="part">PART B · CONTEXT-FREE GRAMMARS</div>
+
+[[Q 40|g|What is a CFG? How do I write one?|Write a CFG: 15 of 18 papers|5–6 M|CIE-2 2025 asked both of these languages]]
+<div class="ans"><div class="ah">✍️ Definition <span class="r">3 marks</span></div>
+<p>A <b>context-free grammar</b> is a 4-tuple <b>G = (V, T, P, S)</b>, where [[1M]]</p>
+<ul><li><b>V</b> is a finite set of variables.</li><li><b>T</b> is a finite set of terminals, with no symbol in common with V.</li><li><b>P</b> is a finite set of productions of the form A → α, where A ∈ V and α ∈ (V ∪ T)*.</li><li><b>S ∈ V</b> is the start symbol. [[2M]]</li></ul></div>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Three building tricks</div>
+<ul><li><b>Matching pairs</b> (aⁿbⁿ): put one on each side, S → aSb.</li><li><b>Free part</b> (any number of a's): A → aA | ε.</li><li><b>One part after another:</b> S → AB.</li></ul></div>
+<div class="row top"><div class="ans" style="margin-right:4px"><div class="ah">✍️ aⁿbⁿ, n ≥ 0</div>{{gr anbn}}{{dl anbn}}<p>Each step adds one a and one b.</p></div>
+<div class="ans"><div class="ah">✍️ wwᴿ over {a, b}</div>{{gr wwr}}{{dl wwr}}<p>Each step puts the same letter on both ends.</p></div></div>
+
+[[Q 40b|s|Write a CFG: the repeated ones|15 of 18 papers|6–9 M|First two: 5 times, 2018 to 2023 &nbsp;·&nbsp; Last two: 2022 · 2023]]
+<div class="ans"><div class="ah">✍️ 1. L = {aᵐbⁿ : m ≠ n} <span class="r">4 marks</span></div>
+<div class="row top"><div>{{gr neq}}</div><div><p>C makes equal a's and b's. A adds one or more extra a's (m &gt; n). B adds one or more extra b's (m &lt; n).</p><p>Grammar [[3M]] Reason or example [[1M]]</p></div></div>{{dl neq}}</div>
+<div class="ans"><div class="ah">✍️ 2. L = {aⁿwwᴿbⁿ : n ≥ 1} <span class="r">4 marks</span></div>
+<div class="row top"><div>{{gr awwrb}}</div><div><p>S makes the outer aⁿ…bⁿ. The rule S → aAb gives the last pair, so n ≥ 1. A makes wwᴿ in the middle.</p></div></div>{{dl awwrb}}</div>
+<div class="ans"><div class="ah">✍️ 3. Strings over {0, 1} that start and end with the same symbol <span class="r">3 marks</span></div>
+<div class="row top"><div>{{gr same}}</div><div><p>S fixes both ends. A is anything. The rules 0 and 1 are for strings of length 1.</p></div></div>{{dl same}}</div>
+<div class="ans"><div class="ah">✍️ 4. Odd length with middle symbol 0 <span class="r">3 marks</span></div>
+<div class="row top"><div>{{gr mid0}}</div><div><p>Each step adds one symbol on each side, so 0 stays exactly in the middle.</p></div></div>{{dl mid0}}</div>
+
+[[Q !40c|n|Write a CFG: other PYQs|Asked 2 times each|6–9 M|Learn the first one if you have time]]
+<div class="ans"><div class="ah">✍️ 1. Number of a's = number of b's + 1</div><div class="row top"><div>{{gr one}}</div><div><p>E makes equal a's and b's. S adds one extra a.</p></div></div>{{dl one}}</div>
+<div class="ans"><div class="ah">✍️ 2. Number of a's ≠ number of b's</div><div class="row top"><div>{{gr nanb}}</div><div><p>P has one or more extra a's. Q has one or more extra b's. E is balanced.</p></div></div>{{dl nanb}}</div>
+<div class="ans"><div class="ah">✍️ 3. 0ⁱ1ʲ0ᵏ with j &gt; i + k</div><div class="row top"><div>{{gr jik}}</div><div><p>A matches i 0's with i 1's. C matches k 0's with k 1's. B adds at least one extra 1.</p></div></div>{{dl jik}}</div>
+<div class="ans"><div class="ah">✍️ 4. aⁱbʲcᵏ with i ≠ j or j ≠ k</div><div class="row top"><div>{{gr ijk}}</div><div><p>XC covers i ≠ j with any c's. AY covers j ≠ k with any a's. X and Y use the "not equal" trick from Q40b.</p></div></div>{{dl ijk}}</div>
+
+[[Q !40d|n|Definitions: derivation, sentential form, yield, language|6 of 18 papers|4–6 M|One mark or two for each]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<ul><li><b>Derivation:</b> replacing variables by the bodies of their productions, step by step, starting from S. Example: S ⇒ aSb ⇒ aabb with S → aSb | ab. [[1M]]</li>
+<li><b>Recursive inference:</b> the opposite direction. Start from the terminals and use the rules from body to head, until you reach S. [[1M]]</li>
+<li><b>Sentential form:</b> any string α in (V ∪ T)* with S ⇒* α. Example: aSb. If every step is leftmost, it is a left-sentential form. [[1M]]</li>
+<li><b>Yield:</b> the leaves of a parse tree, read from left to right. [[1M]]</li>
+<li><b>Language of a CFG:</b> L(G) = {w ∈ T* | S ⇒* w}, all terminal strings derived from S. [[1M]]</li>
+<li><b>Context-free language:</b> a language L with L = L(G) for some CFG G. [[1M]]</li></ul></div>
+
+[[Q 52b|n|Applications of CFGs|Asked 6 times|4–5 M|This is the "Extra" in your prompt list]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<ol><li><b>Parsers in compilers:</b> the grammar checks if a program is written correctly and builds its parse tree. [[1M]]</li><li><b>Defining programming languages:</b> rules for expressions, if-else, loops and matched brackets. [[1M]]</li><li><b>Parser generators such as YACC:</b> they turn a CFG into a working parser. [[1M]]</li><li><b>Markup languages:</b> HTML tags must open and close in matching pairs. [[1M]]</li><li><b>XML and DTDs:</b> a DTD is a CFG that says how a document must be arranged. [[1M]]</li></ol></div>
+</section>
+
+<section class="u"><div class="part">PART C · AMBIGUITY</div>
+
+[[Q 43|g|What is an ambiguous grammar? Easy one first|18 of 18 papers|5–7 M|This grammar: your CIE-2, Dec 2026]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A grammar is ambiguous if <b>one string has two different parse trees</b>. It's like "old men and women": two meanings for the same words. To prove it, find one string and draw two trees.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Definition.</b> A CFG G is <b>ambiguous</b> if there is at least one string w in L(G) with two or more different parse trees. This is the same as having two different leftmost derivations, or two different rightmost derivations. [[2M]]</p>
+<p><b>Example:</b> the string id + id * id.</p>{{u3_amb_expr_g}}
+<p><b>LMD 1:</b> [[1M]]</p>{{u3_amb_expr_d1}}<p><b>LMD 2:</b> [[1M]]</p>{{u3_amb_expr_d2}}
+<div class="keep">{{u3_amb_expr_trees}}</div>
+<p>There are two different parse trees for the same string, so the grammar is ambiguous. ∎ [[2M]]</p></div>
+
+[[Q !43b|s|Is it ambiguous? The most repeated grammar|18 of 18 papers|6–7 M|This grammar: 8 times, 2017 to Mar 2025]]
+<div class="q0"><b>Question.</b> Show that this grammar is ambiguous.</div>
+{{gr aB}}
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">7 marks</span></div>
+<p><b>Definition:</b> a grammar is ambiguous if some string has two different parse trees (or two different LMDs). [[1M]]</p>
+<p>Take the string <b>aababb</b>.</p>
+<p><b>LMD 1:</b> [[2M]]</p>{{dl am1}}<p><b>LMD 2:</b> [[2M]]</p>{{dl am2}}
+<p>They are the same up to aaBB. At the third step, LMD 1 uses <b>B → bS</b>, and LMD 2 uses <b>B → b</b>.</p>
+<div class="keep"><p>Two parse trees: [[1M]]</p>{{two am1 am2}}</div>
+<p>The string aababb has two different leftmost derivations, so the grammar is ambiguous. ∎ [[1M]]</p></div>
+
+[[Q !43c|n|Ambiguity: other repeated grammars|18 of 18 papers|5–7 M each|Marks as in Q43b]]
+<h3>1. String abab <span class="small muted">(Aug 2025 + CIE-2 2025)</span></h3>
+{{u3_pyq2b_g}}<p><b>LMD 1:</b></p>{{u3_pyq2b_d1}}<p><b>LMD 2:</b></p>{{u3_pyq2b_d2}}{{u3_pyq2b_trees}}
+<div class="keep"><h3>2. String aaab <span class="small muted">(2021 · 2022 · 2023)</span></h3>
+{{gr Sa}}<p><b>LMD 1:</b></p>{{dl sa1}}<p><b>LMD 2:</b></p>{{dl sa2}}{{two sa1 sa2}}</div>
+<div class="keep"><h3>3. String a + (a * a) − a <span class="small muted">(2021 · 2022 · 2023)</span></h3>
+{{gr op}}<p><b>LMD 1</b> (+ at the top):</p>{{dl op1}}<p><b>LMD 2</b> (− at the top):</p>{{dl op2}}{{two op1 op2 30 44}}</div>
+<p class="small">Your hit list prints this string as a+(a*a)/a−a, but the grammar has no "/" rule. If your paper's grammar includes S/S, use the printed string with the same idea.</p>
+<div class="keep"><h3>4. String a, and an unambiguous version <span class="small muted">(2018 · 2023)</span></h3>
+<div class="row top"><div>{{gr ABA}}</div><div><p>The a can come from the first A or from the last A.</p></div></div>
+<p><b>LMD 1:</b></p>{{dl ab1}}<p><b>LMD 2:</b></p>{{dl ab2}}{{two ab1 ab2 40 44}}</div>
+<div class="keep"><p><b>Unambiguous version</b> of the same language a*b*a*:</p>
+<div class="row top"><div>{{gr ABAu}}</div><div><p>S makes the first a's. T makes the b's (at least one). U makes the last a's. If there are no b's, all the a's come from S, so there is only one way.</p></div></div></div>
+</section>
+
+<section class="u"><div class="part">PART D · PUSHDOWN AUTOMATA</div>
+
+[[Q 44|g|What is a PDA? Why do we need a stack?|Definitions: 6 of 18 papers|3–4 M|Read this before any PDA question]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A finite automaton can't count. Give it a <b>stack</b> (like a pile of plates: you can touch only the top one) and it can. For aⁿbⁿ, put one plate on for each a, and take one off for each b. If the pile is empty at the end, the counts match.</p></div>
+{{u3_pda_model}}
+<div class="ans"><div class="ah">✍️ Write this <span class="r">4 marks</span></div>
+<p>A <b>pushdown automaton</b> is an ε-NFA with a stack. It has an <b>input tape</b>, a <b>finite control</b> and a <b>stack</b>. [[1M]] In one move it: [[2M]]</p><ol><li>reads one input symbol, or ε</li><li>looks at the top stack symbol</li><li>changes state, and replaces the top symbol by a string: <b>push</b>, <b>pop</b> (replace by ε) or <b>no change</b></li></ol><p>PDAs accept exactly the context-free languages. [[1M]]</p></div>
+
+[[Q !45|g|PDA: formal definition, ID and acceptance|Definitions: 6 of 18 papers|5–6 M|You need the notation for Q46 to Q50]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p>A PDA is a 7-tuple <b>P = (Q, Σ, Γ, δ, q₀, Z₀, F)</b>, where [[1M]]</p>
+<ul><li><b>Q:</b> finite set of states</li><li><b>Σ:</b> input alphabet</li><li><b>Γ:</b> stack alphabet</li><li><b>δ:</b> transition function. δ(q, a, X) is a finite set of pairs (p, γ), where a ∈ Σ or a = ε, and X ∈ Γ. The PDA goes to state p and replaces X by γ.</li><li><b>q₀:</b> start state</li><li><b>Z₀:</b> start symbol of the stack</li><li><b>F ⊆ Q:</b> final states [[2M]]</li></ul>
+<p><b>Instantaneous description (ID):</b> (q, w, γ), where q is the state, w is the input still to be read, and γ is the stack with its <b>top on the left</b>. If δ(q, a, X) contains (p, α), then (q, aw, Xβ) ⊢ (p, w, αβ). [[1M]]</p>
+<p><b>Acceptance by final state:</b> L(P) = {w | (q₀, w, Z₀) ⊢* (q, ε, α) for some q ∈ F}. The stack can hold anything. [[1M]]</p>
+<p><b>Acceptance by empty stack:</b> N(P) = {w | (q₀, w, Z₀) ⊢* (q, ε, ε)}. The state can be anything. [[1M]]</p></div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>How to read a move</div>
+<table class="grid"><thead><tr><th>Move</th><th>Meaning</th></tr></thead><tbody><tr><td>δ(q₀, a, Z₀) = (q₀, aZ₀)</td><td>read a, <b>push</b> a on top of Z₀</td></tr><tr><td>δ(q₀, b, a) = (q₁, ε)</td><td>read b, <b>pop</b> a</td></tr><tr><td>δ(q₁, ε, Z₀) = (q₂, Z₀)</td><td>read nothing, leave the stack as it is</td></tr></tbody></table>
+<p>On a diagram, "a, X / γ" means: read a, X is on top, replace X by γ.</p></div>
+
+[[Q !46|s|PDA for aⁿbⁿ, with moves for aabbb|Design a PDA: 17 of 18 papers|6–10 M|aⁿbⁿ: 2019 · 2020 · 2022]]
+<div class="q0"><b>Question.</b> Design a PDA to accept aⁿbⁿ, n ≥ 1, by final state. Show the moves for aabbb (or aaabbb).</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p><b>Idea:</b> push every a. For every b, pop one a. If only Z₀ is left when the input ends, accept. [[1M]]</p>
+<p>P = ({q₀, q₁, q₂}, {a, b}, {a, Z₀}, δ, q₀, Z₀, {q₂}), with these moves: [[4M]]</p>{{u3_pda_anbn_delta}}
+<p><b>Diagram:</b> [[2M]]</p>{{u3_pda_anbn_diag}}
+<div class="keep"><p><b>Moves for aaabbb (accepted):</b> [[3M]]</p>{{u3_pda_anbn_trace}}</div>
+<div class="keep"><p><b>Moves for aabbb (rejected):</b></p>{{anbn_reject}}<p>The PDA stops with one b still unread. There is no move for b in q₂, so aabbb is <b>rejected</b>.</p></div></div>
+
+[[Q !47|s|PDA for wwᴿ (even palindromes)|17 of 18 papers|8–10 M|2024 · Mar 2025, trace 110011]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Push the first half. At the middle, switch to popping. The stack gives the letters back in <b>reverse order</b>, which is exactly wᴿ. The PDA can't see where the middle is, so it <b>guesses</b> with an ε-move. One right guess is enough.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p><b>Idea:</b> q₀ pushes, q₁ pops and matches, q₂ accepts. [[1M]] P = ({q₀, q₁, q₂}, {0, 1}, {0, 1, Z₀}, δ, q₀, Z₀, {q₂}): [[4M]]</p>{{pdl wwr}}
+<p>Moves 1–6 push. Moves 7–9 guess the middle. Moves 10–11 match and pop. Move 12 accepts.</p>
+<p><b>Diagram:</b> [[2M]]</p>{{pdg wwr}}
+<div class="keep"><p><b>Moves for 110011:</b> [[3M]]</p>{{ptr wwr 110011}}</div></div>
+
+[[Q 49|n|Why does the wwᴿ PDA reject 1101?|Goes with Q47|2–3 M|Q48 of your prompt list (the 110011 trace) is inside Q47]]
+<p>Check every place where the PDA could guess the middle. All of them fail, so 1101 is rejected.</p>
+<table class="grid c"><thead><tr><th>Guess after reading</th><th>Stack (top first)</th><th>Input left</th><th>What happens</th></tr></thead><tbody>
+<tr><td>nothing</td><td>Z₀</td><td>1101</td><td>Goes to q₂ with input left ✗</td></tr><tr><td>1</td><td>1 Z₀</td><td>101</td><td>Pops 1, then 01 is left ✗</td></tr><tr><td>11</td><td>1 1 Z₀</td><td>01</td><td>Top is 1, input is 0: no match ✗</td></tr><tr><td>110</td><td>0 1 1 Z₀</td><td>1</td><td>Top is 0, input is 1: no match ✗</td></tr><tr><td>1101</td><td>1 0 1 1 Z₀</td><td>ε</td><td>Stack is not down to Z₀ ✗</td></tr></tbody></table>
+
+[[Q !49b|s|PDA for equal number of a's and b's|17 of 18 papers|8–10 M|2017 · 2018 · 2021 · Aug 2025 (latest)]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>The stack stores whichever letter is <b>ahead</b>. The same letter pushes one more. The other letter cancels one. When only Z₀ is left, the counts are equal.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">9 marks</span></div>
+<p>P = ({q₀, q₁}, {a, b}, {A, B, Z₀}, δ, q₀, Z₀, {q₀}). A means one extra a, and B means one extra b. State q₀ means "equal so far". [[2M]]</p>{{pdl eq}}
+<p>Moves [[3M]] Diagram [[2M]]</p>{{pdg eq}}
+<div class="keep"><p><b>Moves for abba:</b> [[2M]]</p>{{ptr eq abba}}</div></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Bonus</div><p>This PDA is also <b>deterministic</b>, so you can reuse it in Unit 4 for the DPDA question.</p></div>
+
+[[Q !49c|n|Design a PDA: other PYQs|2 times each|6–10 M|Marks: idea 1, moves 4, diagram 2, IDs 3]]
+<h3>1. aⁿb²ⁿ, n ≥ 1</h3><p>Push <b>two</b> a's for each a, and pop one for each b.</p>{{u3_a2b_diag}}
+<div class="keep"><h3>2. aⁿb²ⁿ⁺¹, n ≥ 0</h3><p>The same, but one extra b must be read when only Z₀ is left.</p>{{pdg a2b1}}</div>
+<div class="keep"><h3>3. aⁿbᵐcᵏ with m = 2n and k ≥ 2, trace abbcc</h3><p>Match the b's as in part 1. Then count two c's using states, and allow more c's in q₃.</p>{{pdg mck}}{{ptr mck abbcc}}</div>
+<div class="keep"><h3>4. aⁿbᵐcⁿ⁺ᵐ, trace abcc <span class="small muted">(CIE-2 2025)</span></h3><p>Push every a and every b. Pop one symbol for each c.</p>{{u3_abc_diag}}{{u3_abc_trace}}</div>
+<div class="keep"><h3>5. More a's than b's, trace abbabaa</h3><p>q₁ (final) means a's are ahead. In q₁, Z₀ alone on the stack means exactly one extra a, and each A adds one more. In q₀, each B means b's are ahead by one.</p>{{pdg more}}{{ptr more abbabaa}}</div>
+
+[[Q !49d|n|PDA for number of a's = 2 × number of b's|Asked 2 times|8–10 M|Trace ababaa is from the paper]]
+<p><b>Idea:</b> each b is worth two a's. A on the stack means one extra a. B means one more a is still needed. When b comes and an A is on top, pop it, then use q₁ to handle the second half of that b.</p>
+{{pdl a2}}{{pdg a2}}{{ptr a2 ababaa}}
+
+[[Q !49e|n|Trick question: PDA for aⁿbⁿcⁿ|2 papers: 2023 · Aug 2025|6–10 M|No such PDA exists. Say so, and prove it]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>No PDA accepts L = {aⁿbⁿcⁿ | n ≥ 1}</b>, because PDAs accept only context-free languages, and L is not context-free. [[2M]]</p>
+<p><b>Reason in words:</b> the stack can match the a's with the b's, but then it is empty and nothing is left to match the c's. [[1M]]</p>
+<p><b>Proof.</b> Assume L is context-free, and let n be the constant of the pumping lemma for CFLs. [[1M]] Choose z = aⁿbⁿcⁿ. Then z = uvwxy with |vwx| ≤ n and vx ≠ ε. [[1M]]</p>
+<p>Since |vwx| ≤ n, vwx cannot contain both a's and c's. So v and x together miss at least one of the letters a and c. [[1M]]</p>
+<p>Take i = 0. The string uwy loses at least one letter, but still has n of the missing letter. So the three counts are not equal, and uwy ∉ L. This is a contradiction, so L is not context-free. ∎ [[1M]]</p>
+<p>A <b>Turing machine</b> can accept this language (Unit 5). [[1M]]</p></div>
+
+[[Q !45b|s|Theorem: empty stack to final state (Pɴ to Pғ)|8 of 18 papers|8 M|Same wording all 8 times: learn it by heart]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>We have a PDA that accepts by emptying its stack, and we want one that accepts by reaching a final state. Trick: put a secret marker <b>X₀</b> at the very bottom. When the old PDA empties its stack, X₀ shows up. Then move to a new final state.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Theorem.</b> If L = N(P<sub>N</sub>) for some PDA P<sub>N</sub> = (Q, Σ, Γ, δ<sub>N</sub>, q₀, Z₀), then there is a PDA P<sub>F</sub> such that L = L(P<sub>F</sub>). [[1M]]</p>
+<p><b>Construction.</b> Use a new bottom symbol X₀, a new start state p₀ and a new final state p<sub>f</sub>: [[1M]]</p>
+<p class="center"><b>P<sub>F</sub> = (Q ∪ {p₀, p<sub>f</sub>}, Σ, Γ ∪ {X₀}, δ<sub>F</sub>, p₀, X₀, {p<sub>f</sub>})</b></p>
+{{pf_pic}}
+<p>δ<sub>F</sub> is defined by: [[2M]]</p>
+<ol><li>δ<sub>F</sub>(p₀, ε, X₀) = {(q₀, Z₀X₀)}. Start P<sub>N</sub> with X₀ below its stack.</li><li>For all q in Q, a in Σ or a = ε, and Y in Γ: δ<sub>F</sub>(q, a, Y) contains all the pairs in δ<sub>N</sub>(q, a, Y). So P<sub>F</sub> does what P<sub>N</sub> does.</li><li>For every q in Q: δ<sub>F</sub>(q, ε, X₀) contains (p<sub>f</sub>, ε). When X₀ is on top, accept.</li></ol>
+<p><b class="c-def">(If)</b> Let w be in N(P<sub>N</sub>). Then (q₀, w, Z₀) ⊢* (q, ε, ε) in P<sub>N</sub>, for some state q. Adding X₀ at the bottom changes nothing, so (q₀, w, Z₀X₀) ⊢* (q, ε, X₀). With rules 1 and 3: [[2M]]</p>
+<p class="center">(p₀, w, X₀) ⊢ (q₀, w, Z₀X₀) ⊢* (q, ε, X₀) ⊢ (p<sub>f</sub>, ε, ε)</p>
+<p>So P<sub>F</sub> accepts w by final state.</p>
+<p><b class="c-def">(Only if)</b> Let P<sub>F</sub> accept w. The only way to enter p<sub>f</sub> is rule 3, which needs X₀ on top of the stack. X₀ is only at the bottom, so P<sub>N</sub>'s own stack must be empty at that time, with all of w read. So (q₀, w, Z₀) ⊢* (q, ε, ε) in P<sub>N</sub>, and w is in N(P<sub>N</sub>). [[1M]]</p>
+<p>Therefore L(P<sub>F</sub>) = N(P<sub>N</sub>) = L. ∎ [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART E · CFG ⇄ PDA</div>
+
+[[Q 50|s|Convert a CFG to a PDA|13 of 18 papers + CIE|5–8 M|First: 2017 · 2022 · 2023 &nbsp;·&nbsp; Second: 2018 · 2019 · 2020 · 2022]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Keep the derivation on the stack. <b>Capital letter on top?</b> Replace it by one of its rules (read nothing). <b>Small letter on top?</b> It must match the next input letter, so read it and pop. Only two kinds of moves, and only one state.</p></div>
+<div class="ans"><div class="ah">✍️ Construction <span class="r">3 marks</span></div>
+<p>For G = (V, T, P, S), build P = ({q}, T, V ∪ T, δ, q, S), which accepts by <b>empty stack</b>: [[1M]]</p>
+<ol><li><b>For each variable A:</b> δ(q, ε, A) = {(q, α) | A → α is a production} [[1M]]</li><li><b>For each terminal a:</b> δ(q, a, a) = {(q, ε)} [[1M]]</li></ol></div>
+<div class="keep"><div class="q0"><b>PYQ 1.</b> Convert this grammar to a PDA.</div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<div class="row top"><div class="auto">{{gr p1}}</div><div>{{pdl p1}}</div></div><p>P = ({q}, {a, b}, {S, A, a, b}, δ, q, S), accepting by empty stack. Moves for variables [[3M]] and for terminals [[2M]]</p></div></div>
+<div class="keep"><div class="q0"><b>PYQ 2.</b> Convert this grammar to a PDA.</div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<div class="row top"><div class="auto">{{gr p2}}</div><div>{{pdl p2}}</div></div><p>P = ({q}, {a, b}, {S, A, B, C, a, b}, δ, q, S), accepting by empty stack. [[5M]]</p>
+<p><b>Moves for aaba:</b> [[3M]]</p>{{ptr p2 aaba}}</div></div>
+
+[[Q !50b|n|CFG to PDA: other PYQs|13 of 18 papers + CIE|5–8 M each|Same two rules every time]]
+<div class="ans"><div class="ah">✍️ 1. Asked in 2018 · 2023</div><div class="row top"><div class="auto">{{gr p3}}</div><div>{{pdl p3}}</div></div></div>
+<div class="ans"><div class="ah">✍️ 2. Asked in 2021 · Mar 2025</div><div class="row top"><div class="auto">{{gr p4}}</div><div>{{pdl p4}}</div></div></div>
+<div class="ans"><div class="ah">✍️ 3. Asked in Aug 2025 + CIE-2 2025</div><div class="row top"><div class="auto">{{u3_2c_g}}</div><div>{{u3_2c_delta}}</div></div>
+<p>D has no production, so δ(q, ε, D) is empty, and the rule S → bD can never finish. Write this in your answer.</p><p><b>Moves for abd:</b></p>{{u3_2c_trace}}</div>
+
+[[Q !51|n|PDA to CFG: the method|2 papers: 2024 · Mar 2025|4–6 M|It's also tutorial session 9]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Make variables called <b>[pXq]</b>. Read it as: "all input that takes the PDA from state p to state q, and removes X from the stack."</p></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>Let P = (Q, Σ, Γ, δ, q₀, Z₀) accept by empty stack. Build G = (V, Σ, R, S), where V has S and all symbols [pXq] with p, q ∈ Q and X ∈ Γ. [[1M]] The productions are:</p>
+<ol><li><b>Start:</b> S → [q₀Z₀p] for every state p. [[1M]]</li>
+<li><b>Pop moves:</b> if δ(q, a, X) contains (r, ε), add [qXr] → a. [[1M]]</li>
+<li><b>Push moves:</b> if δ(q, a, X) contains (r, Y₁Y₂…Yₖ), then for all states r₁, r₂, …, rₖ add<br><b>[qXrₖ] → a [rY₁r₁] [r₁Y₂r₂] … [rₖ₋₁Yₖrₖ]</b> [[2M]]</li></ol>
+<p>Here a can be ε. Then L(G) = N(P).</p></div>
+
+[[Q 52|n|PDA to CFG: worked example|2 papers: 2024 · Mar 2025|6 M|This PDA accepts aⁿbⁿ, n ≥ 1]]
+<div class="q0"><b>Question.</b> Convert this empty-stack PDA to a CFG:<br>δ(q₀, a, Z) = (q₀, XZ) &nbsp; δ(q₀, a, X) = (q₀, XX) &nbsp; δ(q₀, b, X) = (q₁, ε)<br>δ(q₁, b, X) = (q₁, ε) &nbsp; δ(q₁, ε, Z) = (q₁, ε)</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Start:</b> S → [q₀Zq₀] | [q₀Zq₁] [[1M]]</p>
+<p><b>Pop moves:</b> [q₀Xq₁] → b &nbsp;·&nbsp; [q₁Xq₁] → b &nbsp;·&nbsp; [q₁Zq₁] → ε [[1M]]</p>
+<p><b>From δ(q₀, a, Z) = (q₀, XZ):</b> [[1M]]<br>[q₀Zq₀] → a [q₀Xq₀] [q₀Zq₀] | a [q₀Xq₁] [q₁Zq₀]<br>[q₀Zq₁] → a [q₀Xq₀] [q₀Zq₁] | a [q₀Xq₁] [q₁Zq₁]</p>
+<p><b>From δ(q₀, a, X) = (q₀, XX):</b> [[1M]]<br>[q₀Xq₀] → a [q₀Xq₀] [q₀Xq₀] | a [q₀Xq₁] [q₁Xq₀]<br>[q₀Xq₁] → a [q₀Xq₀] [q₀Xq₁] | a [q₀Xq₁] [q₁Xq₁]</p>
+<p><b>Remove useless variables:</b> q₁ never goes back to q₀, so [q₁Xq₀], [q₁Zq₀], [q₀Xq₀] and [q₀Zq₀] can never finish. [[1M]] Write P = [q₀Zq₁], Q = [q₀Xq₁], R = [q₁Xq₁], T = [q₁Zq₁]: [[1M]]</p>
+{{gr back}}<p>So S gives aQ, and Q gives aQb or b. The language is aⁿbⁿ, n ≥ 1, the same as the PDA's.</p></div>
+
+<h2>Last check</h2>
+<ul class="check"><li>I can write the LMD, RMD and tree for aabbaa.</li><li>I can show that S → aB | bA is ambiguous using aababb.</li><li>I can write CFGs for aᵐbⁿ (m ≠ n) and aⁿwwᴿbⁿ.</li><li>I can write the moves and IDs for aⁿbⁿ, wwᴿ, and equal a's and b's.</li><li>I know that no PDA exists for aⁿbⁿcⁿ.</li><li>I can convert any CFG to a PDA with the two rules.</li><li>I can write the proof of Q45b using p₀, X₀ and p<sub>f</sub>.</li></ul>
+</section>
