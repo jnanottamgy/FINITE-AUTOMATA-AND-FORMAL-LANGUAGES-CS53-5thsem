@@ -30,4 +30,8 @@ Notation follows Hopcroft, Motwani & Ullman, *Introduction to Automata Theory, L
 
 All 9 questions of the 2025 CIE-2 paper are solved in full. Every grammar, PDA, CNF conversion, pumping-lemma proof and Turing-machine simulation was computed and checked by a program.
 
-The sources for rebuilding both PDFs are in [`guide-src/`](guide-src/).
+## 📙 SEE answer book (Unit 1)
+
+**[SEE/FAFL_SEE_Unit1_Answers.pdf](SEE/FAFL_SEE_Unit1_Answers.pdf)**: 36 pages in larger type. Every Unit 1 question answered from zero, with diagrams, how often it was asked, and a likely mark split. 🟢 = learn first, ⭐ = top PYQ.
+
+The sources for rebuilding the PDFs are in [`guide-src/`](guide-src/).

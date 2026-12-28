@@ -1,0 +1,354 @@
+<section class="u">
+<div class="hero"><div class="ey">CS53 · FAFL · SEMESTER END EXAM</div><h1>Unit 1: Finite Automata</h1><p>Every question answered from zero, with diagrams and where each mark comes from.</p></div>
+
+<div class="box key"><div class="bh"><span class="ico">✅</span>Read this first</div>
+<ul>
+<li>The paper gives <b>Q1 or Q2</b> from this unit. You answer <b>one</b>, for <b>20 marks</b>, split into 2 or 3 parts.</li>
+<li>Do all <span class="bd g">🟢 LEARN FIRST</span> and <span class="bd s">⭐ TOP PYQ</span> questions, in order. Skip <span class="bd n">IF TIME</span> on the first round.</li>
+<li><b>"Asked"</b> counts come from your PYQ hit list (18 end-sem papers, 2017–2025).</li>
+<li><span class="mk">2M</span> in an answer shows where those marks come from. The college's official marking scheme isn't public, so these are <b>likely splits</b>, based on the marks each question carried in past papers.</li>
+</ul></div>
+
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>A likely 20-mark question</div>
+<p><b>Conversion</b> (ε-NFA → DFA or NFA → DFA, 7–10 M) + <b>theorem</b> (Q17d or Q20d, 5–8 M) + <b>DFA design</b> (5–8 M). If you can do Q10, Q17b, Q17d, Q20b and Q20d, you can score well here.</p></div>
+<h3>How to read every diagram and table</h3>
+<div class="row"><div>{{see_dfa end1 }}</div><div class="auto">{{see_table end1}}</div></div>
+<table class="grid"><tbody>
+<tr><td><b>Circle</b></td><td>A state: what the machine remembers right now.</td></tr>
+<tr><td><b class="c-start">Arrow marked "start"</b></td><td>The start state. In a table it has <span class="mk-s">→</span> before it.</td></tr>
+<tr><td><b class="c-final">Green double circle</b></td><td>A final (accepting) state. In a table it has <span class="mk-f">*</span> before it.</td></tr>
+<tr><td><b class="c-dead">Red circle D or ∅</b></td><td>The dead state: once you enter, you can never be accepted.</td></tr>
+<tr><td><b>Arrow with 0 on it</b></td><td>"If you read 0, move along this arrow."</td></tr>
+</tbody></table>
+
+<h2 class="pb">What's inside</h2>
+<!--LIST-->
+</section>
+
+<section class="u"><div class="part">PART A · THE WORDS YOU NEED</div>
+
+[[Q 1|g|Alphabet, string, ε, length, language|Definitions: 16 of 18 papers|3–8 M|Definitions change a little each year]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Letters make words, and words make a language. Here, letters are called <b>symbols</b>, words are called <b>strings</b>, and any set of strings is a <b>language</b>.</p></div>
+<div class="ans"><div class="ah">✍️ Write this</div>
+<ul>
+<li><b>Symbol:</b> a single letter or digit, such as a, b, 0 or 1.</li>
+<li><b>Alphabet (Σ):</b> a finite, non-empty set of symbols. Example: Σ = {0, 1}. [[1M]]</li>
+<li><b>String:</b> a finite sequence of symbols from Σ. Example: 0110 over {0, 1}. [[1M]]</li>
+<li><b>Empty string (ε):</b> the string with no symbols. Its length is 0. [[1M]]</li>
+<li><b>Length |w|:</b> the number of symbols in w. Example: |0110| = 4 and |ε| = 0. [[1M]]</li>
+<li><b>Language (L):</b> a set of strings over Σ, so L ⊆ Σ*. Example: L = {01, 001, 101, …}, all binary strings ending in 01. [[1M]]</li>
+</ul></div>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Don't mix these up</div><p><b>ε</b> is a string. <b>∅</b> is a language with nothing in it. <b>{ε}</b> is a language with one string in it.</p></div>
+
+[[Q 2|n|What is an automaton?|Not in the PYQ list|–|Read once for understanding]]
+<div class="ans"><div class="ah">✍️ Write this</div><p>An <b>automaton</b> is an abstract machine that reads an input string one symbol at a time, changes state after each symbol, and finally <b>accepts</b> or <b>rejects</b> the string.</p></div>
+{{fa_model}}
+<table class="grid"><thead><tr><th>Machine</th><th>Memory</th><th>Language it accepts</th></tr></thead><tbody>
+<tr><td>Finite Automaton (FA)</td><td>Only its states</td><td>Regular</td></tr>
+<tr><td>Pushdown Automaton (PDA)</td><td>A stack</td><td>Context-free</td></tr>
+<tr><td>Linear Bounded Automaton (LBA)</td><td>Tape as long as the input</td><td>Context-sensitive</td></tr>
+<tr><td>Turing Machine (TM)</td><td>Endless tape</td><td>Recursively enumerable</td></tr></tbody></table>
+
+[[Q 3|g|Powers of an alphabet: Σᵏ, Σ* and Σ⁺|Definitions: 16 of 18 papers|2–3 M|Usually one part of a definitions question]]
+<div class="ans"><div class="ah">✍️ Write this</div>
+<p>Let Σ = {0, 1}.</p><ul>
+<li><b>Σᵏ</b> is the set of all strings of length exactly k. Σ⁰ = {ε}, Σ¹ = {0, 1}, Σ² = {00, 01, 10, 11}. [[1M]]</li>
+<li><b>Σ*</b> (Kleene closure) is the set of all strings, including ε: Σ* = Σ⁰ ∪ Σ¹ ∪ Σ² ∪ … [[1M]]</li>
+<li><b>Σ⁺</b> (positive closure) is the set of all non-empty strings: Σ⁺ = Σ* − {ε}. [[1M]]</li></ul></div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>Memory trick</div><p>Star has everything. Plus needs at least one. If Σ has n symbols, Σᵏ has nᵏ strings (2² = 4).</p></div>
+
+[[Q 4|n|What is a grammar?|Asked in Unit 3, not Unit 1|–|Read once; you need it for Unit 3]]
+<div class="ans"><div class="ah">✍️ Write this</div><p>A <b>grammar</b> is G = (V, T, P, S), where V = variables, T = terminals (the actual symbols), P = productions (the rules) and S = start symbol.</p>
+<p>Example: S → aSb | ab. To get aabb: S ⇒ aSb ⇒ aabb.</p></div>
+</section>
+
+<section class="u"><div class="part">PART B · DFA</div>
+
+[[Q 5|g|What is a DFA? (with $\dhat$ and its language)|Definitions: 16 of 18 papers|4–5 M|You also use this in every design question]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A DFA is a board game with one token. Each symbol you read moves the token along <b>exactly one</b> arrow. When the string ends, check where the token is. On a final state: accept. Anywhere else: reject.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>A <b>deterministic finite automaton</b> is a 5-tuple <b>A = (Q, Σ, δ, q<sub>0</sub>, F)</b>, where [[1M]]</p>
+<ul><li><b>Q</b> is a finite set of states.</li><li><b>Σ</b> is a finite set of input symbols.</li><li><b>δ: Q × Σ → Q</b> is the transition function. It gives exactly one next state.</li><li><b>q<sub>0</sub> ∈ Q</b> is the start state.</li><li><b>F ⊆ Q</b> is the set of final states. [[2M]]</li></ul>
+<p><b>Example:</b> a DFA for binary strings ending in 1. Q = {q<sub>0</sub>, q<sub>1</sub>}, Σ = {0, 1}, start state q<sub>0</sub>, F = {q<sub>1</sub>}. [[2M]]</p>
+<div class="row"><div>{{see_dfa end1}}</div><div class="auto">{{see_table end1}}</div></div></div>
+<h3>Extended transition function $\dhat$ and language of a DFA</h3>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">3 marks</span></div>
+<p>$\dhat(q, w)$ is the state reached from q after reading the <b>whole string</b> w.</p>
+<ul><li><b>Basis:</b> $\dhat(q, \varepsilon) = q$</li><li><b>Induction:</b> if $w = xa$, then $\dhat(q, w) = \delta(\dhat(q, x), a)$ [[2M]]</li></ul>
+<p><b>Language of a DFA:</b> $L(A) = \{\, w \mid \dhat(q_0, w) \in F \,\}$, all strings that end in a final state. [[1M]]</p></div>
+<div class="keep"><p>Trace of 101 and 110 on this DFA:</p>{{see_trace end1 101 110}}</div>
+
+[[Q 6|g|How to construct a DFA: strings containing 01|DFA design: 18 of 18 papers|5–8 M|This exact language: 2022 · 2024 · Mar 2025]]
+<div class="q0"><b>Question.</b> Design a DFA that accepts all binary strings containing the substring 01. Trace 1101.</div>
+<div class="box intu"><div class="bh"><span class="ico">💡</span>The method for every DFA question</div>
+<ol class="steps"><li><b>Ask what you must remember.</b> Here: how much of "01" have I seen so far?</li><li><b>Make one state for each answer.</b> Nothing, just "0", or the full "01".</li><li><b>From each state, draw one arrow for 0 and one for 1.</b></li><li><b>Mark the final states,</b> then test one good string and one bad string.</li></ol></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p><b>Meaning of states:</b> q<sub>0</sub> = no part of 01 seen; q<sub>1</sub> = last symbol is 0; q<sub>2</sub> = 01 found, so stay here. [[1M]]</p>
+<p><b>Diagram</b> [[2M]]</p>{{see_dfa sub01}}
+<p><b>A = ({q<sub>0</sub>, q<sub>1</sub>, q<sub>2</sub>}, {0, 1}, δ, q<sub>0</sub>, {q<sub>2</sub>})</b> with δ: [[1M]]</p>{{see_table sub01}}
+<p><b>Trace</b> [[1M]]</p>{{see_trace sub01 1101 110}}</div>
+
+[[Q 7|n|DFA for "ends with"|Asked 2 times|4–5 M|The "ends with 001" version]]
+<h3>Easy one: strings over {a, b} ending with a</h3>
+<div class="row"><div>{{see_dfa enda}}</div><div class="auto">{{see_table enda}}</div></div>
+<h3>PYQ: binary strings ending with 001</h3>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p><b>Meaning of states:</b> each state is how much of 001 the string currently ends with: q<sub>0</sub> = nothing, q<sub>1</sub> = 0, q<sub>2</sub> = 00, q<sub>3</sub> = 001. [[1M]]</p>{{see_dfa end001}}
+<div class="row"><div class="auto">{{see_table end001}}</div><div><p>Diagram [[2M]] Table [[1M]] Trace [[1M]]</p><p class="small">In q<sub>2</sub>, reading 0 stays in q<sub>2</sub>, because the string still ends with 00.</p></div></div>{{see_trace end001 10001 0010}}</div>
+
+[[Q 8|n|DFA for "starts with … and ends with …"|Asked 2 times|4–5 M|The "begins ab, ends ba" version]]
+<h3>Easy one: starts with a and ends with b</h3>
+<div class="row"><div>{{see_dfa ab}}</div><div class="auto">{{see_table ab}}</div></div>
+<p>If the first letter is wrong, go to the <b class="c-dead">dead state D</b> and stay there.</p>
+<h3>PYQ: begins with ab and ends with ba</h3>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p><b>Meaning of states:</b> q<sub>0</sub> = start, q<sub>1</sub> = read a, q<sub>2</sub> = began with ab and last letter is b, q<sub>3</sub> = ends with ba, q<sub>4</sub> = ends with aa, D = dead. [[1M]]</p>{{see_dfa abba}}
+<div class="row"><div class="auto">{{see_table abba}}</div><div><p>Diagram [[2M]] Table [[1M]] Trace [[1M]]</p><p class="small">Here aba is accepted: it begins with ab and ends with ba, sharing the b.</p></div></div>{{see_trace abba abbba abaa}}</div>
+
+[[Q !9|n|DFA for "NOT …" (complement trick)|Not in the PYQ list|4–5 M|Useful trick for any "does not" question]]
+<div class="q0"><b>Question.</b> Strings over {a, b} not starting with a OR not ending with b.</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>The trick</div><p>This is the exact opposite of "starts with a <b>and</b> ends with b". So take that DFA (Q8) and <b>swap final and non-final states</b>. The arrows stay the same.</p></div>
+<div class="keep">{{see_dfa notab}}
+<p class="small">D is now a final state, so it isn't "dead" any more. This only works on a DFA that has every arrow drawn.</p></div>
+
+[[Q 10|s|DFA for binary numbers divisible by k|Divisible / mod family: 7 times|5–8 M|Latest: Aug 2025 · div by 3, by 5, by 4, "3 or 5"]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Remember only the <b>remainder</b>. Reading one more bit doubles the number and adds the bit:</p><p class="center big"><b>new remainder = (2 × old remainder + bit) mod k</b></p><p>So a DFA for "divisible by k" needs k states: r<sub>0</sub>, r<sub>1</sub>, …, r<sub>k−1</sub>. The start and final state is r<sub>0</sub>.</p></div>
+<h3>PYQ 1: divisible by 3</h3>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>State r<sub>i</sub> means "the number read so far leaves remainder i when divided by 3". δ(r<sub>i</sub>, bit) = <span style="white-space:nowrap">r<sub>(2i + bit) mod 3</sub></span>. [[1M]]</p>
+<table class="grid c"><thead><tr><th>Old remainder i</th><th>Read 0: (2i) mod 3</th><th>Read 1: (2i + 1) mod 3</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>2</td><td>3 mod 3 = 0</td></tr><tr><td>2</td><td>4 mod 3 = 1</td><td>5 mod 3 = 2</td></tr></tbody></table>
+<div class="row"><div>{{see_dfa div3}}</div><div class="auto">{{see_table div3}}</div></div>
+<p>Diagram [[2M]] Table [[1M]] Trace: 110 = 6 (accept), 101 = 5 (reject) [[1M]]</p>{{see_trace div3 110 101}}</div>
+<h3>PYQ 2: divisible by 5</h3>
+<p>Same rule with mod 5: δ(r<sub>i</sub>, bit) = <span style="white-space:nowrap">r<sub>(2i + bit) mod 5</sub></span>.</p>
+<div class="row"><div>{{see_dfa div5}}</div><div class="auto">{{see_table div5}}</div></div>{{see_trace div5 1010 111}}
+<h3>PYQ 3: starts with 1 and divisible by 4</h3>
+<p>A binary number is divisible by 4 when it ends in 00. So: S = start, A = last bit is 1, B = ends in 10, C = ends in 00, D = dead (started with 0).</p>
+<div class="row"><div>{{see_dfa div4}}</div><div class="auto">{{see_table div4}}</div></div>{{see_trace div4 1100 110}}
+<h3>PYQ 4: divisible by 3 or 5</h3>
+<p>Track the remainder mod 15, because 15 = 3 × 5. That needs 15 states with δ(r<sub>i</sub>, bit) = <span style="white-space:nowrap">r<sub>(2i + bit) mod 15</sub></span>. A state is final if i is divisible by 3 or 5: <b>r<sub>0</sub>, r<sub>3</sub>, r<sub>5</sub>, r<sub>6</sub>, r<sub>9</sub>, r<sub>10</sub>, r<sub>12</sub></b>. With 15 states, give the rule and this table.</p>
+{{see_div35}}
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>About ε</div><p>These DFAs treat ε as 0, so r<sub>0</sub> is both start and final. That is the usual textbook answer.</p></div>
+
+[[Q 10b|n|DFA for length mod k and number of a's mod k|Part of the mod family: 7 times|4–5 M|Latest: Aug 2025]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">|w| mod 3 = 0</span></div><p>q<sub>i</sub> means "length so far mod 3 = i". Every letter moves one step round the circle.</p>
+<div class="row"><div>{{see_dfa len3}}</div><div class="auto">{{see_table len3}}</div></div>{{see_trace len3 abb ab}}</div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">number of a's mod 3 = 0</span></div><p>q<sub>i</sub> means "number of a's so far mod 3 = i". Only a moves; b stays (loop).</p>
+<div class="row"><div>{{see_dfa na3}}</div><div class="auto">{{see_table na3}}</div></div>{{see_trace na3 abaa ab}}</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>For any k</div><p>Use k states in a circle. If the question says "mod k = 1", keep the same machine and make q<sub>1</sub> the final state.</p></div>
+
+[[Q 11|n|DFA for even length and begins with 01 (or 10)|Asked 3 times|4–6 M|2018 · 2019 · 2022]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">begins with 01 · 5 marks</span></div>
+<p>First check 0 then 1. A wrong symbol goes to D. After 01 the length is even (q<sub>2</sub>); then switch between even (q<sub>2</sub>) and odd (q<sub>3</sub>). [[1M]]</p>{{see_dfa e01}}
+<div class="row"><div class="auto">{{see_table e01}}</div><div><p>Diagram [[2M]] Table [[1M]] Trace [[1M]]</p></div></div>{{see_trace e01 0110 011}}</div>
+<h3>If it says "begins with 10"</h3><p>Swap 0 and 1 in the first two steps. Nothing else changes.</p>{{see_dfa e10}}
+
+[[Q 12|s|DFA for even a's and odd b's|Asked 2 times|4–6 M|DFA design is in 18 of 18 papers]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Two light switches. Reading a flips the a-switch, and reading b flips the b-switch. Two switches give 2 × 2 = 4 states. State names: first letter = a's, second = b's. <b>EO</b> means <b>e</b>ven a's, <b>o</b>dd b's.</p></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>States: EE, OE, EO, OO as above. Start = EE (zero a's and zero b's are both even). Final = EO. [[1M]]</p>
+<div class="row"><div>{{see_dfa parity}}</div><div class="auto">{{see_table parity}}</div></div>
+<p>Diagram [[2M]] Table [[1M]] Trace [[1M]]</p>{{see_trace parity aab ab}}</div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>One machine, four questions</div><p>Only the final state changes: even a's and even b's → <b>EE</b>. Odd a's and even b's → <b>OE</b>. Odd a's and odd b's → <b>OO</b>.</p></div>
+
+[[Q 12b|n|DFA counting PYQs|Each asked 2 times|4–6 M|Traces ababb and abbaa are from the papers]]
+<h3>PYQ 1: at least two a's and ends with an even number of b's</h3>
+<p>q<sub>0</sub> = no a, q<sub>1</sub> = one a, q<sub>2</sub> = two or more a's with an even number of b's at the end (zero counts as even), q<sub>3</sub> = same with an odd number.</p>
+<div class="row"><div>{{see_dfa a2evb}}</div><div class="auto">{{see_table a2evb}}</div></div>{{see_trace a2evb ababb}}
+<h3>PYQ 2: odd length with exactly two b's</h3>
+<p>The state name is (number of b's so far)(length <b>e</b>ven or <b>o</b>dd). So <b>2o</b> = two b's, odd length. A third b goes to D.</p>
+<div class="row"><div>{{see_dfa odd2b}}</div><div class="auto">{{see_table odd2b}}</div></div>{{see_trace odd2b abbaa}}
+<h3>PYQ 3: odd number of "ab"</h3>
+<p>q<sub>0</sub> = even count, q<sub>1</sub> = even count and last letter a, q<sub>2</sub> = odd count, q<sub>3</sub> = odd count and last letter a.</p>
+<div class="row"><div>{{see_dfa oddab}}</div><div class="auto">{{see_table oddab}}</div></div>{{see_trace oddab aab abab}}
+
+[[Q 12c|n|DFA for strings containing ab or bba|Asked 2 times|5–6 M|Trace ababba is from the paper]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>q<sub>0</sub> = start, q<sub>1</sub> = last letter a, q<sub>2</sub> = one b, q<sub>3</sub> = bb or more, q<sub>4</sub> = found ab or bba. [[1M]]</p>
+<div class="row"><div>{{see_dfa abbba}}</div><div class="auto">{{see_table abbba}}</div></div>
+<p>Diagram [[2M]] Table [[1M]] Trace [[1M]]</p>{{see_trace abbba ababba bbb}}</div>
+
+[[Q 13|n|Limitations and applications of finite automata|Not in PYQ list; in syllabus|5 M|Syllabus: "an application of finite automata"]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks: 1 for each point</span></div>
+<p><b>Applications</b></p><ol><li><b>Lexical analyser</b> of a compiler: finds keywords, identifiers and numbers.</li><li><b>Text search:</b> finding words in files and web pages.</li><li><b>Digital circuits:</b> designing and checking them.</li><li><b>Protocol checking:</b> systems with a finite number of states.</li><li><b>Everyday controllers:</b> vending machines, lifts, traffic lights.</li></ol>
+<p><b>Limitations</b></p><ol><li>Finite memory: only the current state is remembered.</li><li>Cannot count without limit, so it cannot accept aⁿbⁿ.</li><li>Cannot match nested brackets or check palindromes.</li><li>The head moves only right and cannot write.</li></ol></div>
+</section>
+
+<section class="u"><div class="part">PART C · NFA, AND NFA → DFA</div>
+
+[[Q 14|g|What is an NFA? (and its language)|Definitions: 16 of 18 papers|4–5 M|You need this before Q17]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>In an NFA, one symbol can have <b>zero, one or many</b> arrows. The machine makes a copy of itself for each choice. If <b>any one copy</b> ends on a final state, the string is accepted.</p></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>A <b>nondeterministic finite automaton</b> is a 5-tuple <b>A = (Q, Σ, δ, q<sub>0</sub>, F)</b>, where Q, Σ, q<sub>0</sub> and F are the same as in a DFA, but <b>δ: Q × Σ → 2<sup>Q</sup></b>. It gives a <b>set</b> of next states, which can be empty. [[2M]]</p>
+<p><b>Language of an NFA:</b> $L(A) = \{\, w \mid \dhat(q_0, w) \cap F \neq \emptyset \,\}$. At least one path must end in a final state. [[1M]]</p>
+<p><b>Example:</b> binary strings ending in 01. [[2M]]</p>
+<div class="row"><div>{{see_nfa end01}}</div><div class="auto">{{see_ntable end01}}</div></div>
+<p>Trace of 1001, keeping the <b>set</b> of possible states:</p>{{see_ntrace end01 1001}}</div>
+<h3>$\dhat$ for an NFA</h3><p>Basis: $\dhat(q, \varepsilon) = \{q\}$. Induction: for $w = xa$, if $\dhat(q, x) = \{p_1, \dots, p_k\}$, then $\dhat(q, w) = \bigcup_{i=1}^{k} \delta(p_i, a)$.</p>
+
+[[Q !15|n|Design an NFA|7 of 18 papers + CIE|4–6 M|"1 followed by 00": 2020 · Aug 2025 &nbsp; "101 or 110": 2018 · 2020 &nbsp; "two 0s, ends 11": 2019 · 2022]]
+<div class="box key"><div class="bh"><span class="ico">✅</span>Marks for each one</div><p>Idea or meaning of states [[1M]] Diagram [[2M]] Table [[1M]] Trace [[1M]]. An NFA is easier than a DFA: just draw the pattern you want, and "guess" when it starts.</p></div>
+<h3>PYQ 1: every 1 is followed immediately by 00</h3><p>0 is free. Each 1 must go through two 0's before coming back to the start.</p>
+<div class="row"><div>{{see_nfa one00}}</div><div class="auto">{{see_ntable one00}}</div></div>{{see_ntrace one00 01000 1010}}
+<h3>PYQ 2: contains 101 or 110</h3><p>Loop at the start, guess where the pattern begins, then follow one of two branches.</p>
+<div class="row"><div>{{see_nfa c101}}</div><div class="auto">{{see_ntable c101}}</div></div>{{see_ntrace c101 0110}}
+<h3>PYQ 3: at least two 0's and ends with two 1's</h3><p>Count two 0's, loop on anything, then guess the last two 1's.</p>
+{{see_nfa z2e11}}{{see_ntrace z2e11 01011}}
+<h3>PYQ 4: at least two 1's and ends with two 0's</h3><p>The same machine with 0 and 1 swapped.</p>{{see_nfa o2e00}}
+<h3>Practice: 2nd last bit is 1</h3>{{see_nfa sec1}}
+
+[[Q 16|n|Difference between DFA, NFA and ε-NFA|Part of definitions: 16 of 18 papers|4–6 M|Write one row for each mark]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">1 mark for each row</span></div>
+<table class="cmp"><thead><tr><th class="h0">Point</th><th class="h1">DFA</th><th class="h2">NFA</th><th class="h3">ε-NFA</th></tr></thead><tbody>
+<tr><th>Next states</th><td>Exactly one</td><td>Zero, one or many</td><td>Zero, one or many</td></tr>
+<tr><th>δ</th><td>Q × Σ → Q</td><td>Q × Σ → 2<sup>Q</sup></td><td>Q × (Σ ∪ {ε}) → 2<sup>Q</sup></td></tr>
+<tr><th>ε-moves</th><td>Not allowed</td><td>Not allowed</td><td>Allowed</td></tr>
+<tr><th>Accepts when</th><td>The one path ends in F</td><td>At least one path ends in F</td><td>At least one path (with ε-moves) ends in F</td></tr>
+<tr><th>Design</th><td>Harder, more states</td><td>Easier, fewer states</td><td>Easiest to build from an RE</td></tr>
+<tr><th>Running it</th><td>Fast and direct</td><td>Must track a set of states</td><td>Must also find ε-closures</td></tr>
+<tr><th>Power</th><td colspan="3">All three accept exactly the <b>regular languages</b></td></tr></tbody></table></div>
+
+[[Q 17|s|NFA → DFA: the method, with an easy example|17 of 18 papers|6–10 M|"Ends in 01" version: 2017 · 2021]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>An NFA can be in many states at once. So write that <b>whole set as one DFA state</b>. That's all <b>subset construction</b> is.</p></div>
+<ol class="steps">
+<li><b>Start</b> with the set {start state}.</li>
+<li><b>For each symbol,</b> take the union of where every member of the set goes.</li>
+<li><b>New set?</b> Give it a row of its own.</li>
+<li><b>Repeat</b> until no new set appears.</li>
+<li><b>Final states:</b> every set containing an NFA final state.</li>
+<li><b>Empty set ∅?</b> Keep it as the dead state.</li></ol>
+<div class="q0 pb"><b>Question.</b> Convert this NFA (strings ending in 01) to a DFA.</div>
+<div class="row"><div>{{see_nfa end01}}</div><div class="auto">{{see_ntable end01}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p>Start state of the DFA = {p}. [[1M]]</p>
+<p>δ({p}, 0) = {p, q} &nbsp;<span class="newb">NEW</span><br>δ({p}, 1) = {p}</p>
+<p>δ({p, q}, 0) = δ(p, 0) ∪ δ(q, 0) = {p, q} ∪ ∅ = {p, q}<br>δ({p, q}, 1) = δ(p, 1) ∪ δ(q, 1) = {p} ∪ {r} = {p, r} &nbsp;<span class="newb">NEW</span></p>
+<p>δ({p, r}, 0) = {p, q} ∪ ∅ = {p, q}<br>δ({p, r}, 1) = {p} ∪ ∅ = {p} [[3M]]</p>
+<p>No new sets, so stop. Transition table: [[1M]]</p>{{q17_table}}
+<p>Final states: sets containing r, so only {p, r}. [[1M]] DFA diagram: [[2M]]</p>{{q17_dfa}}</div>
+
+[[Q !17b|s|NFA → DFA: the repeated PYQ|17 of 18 papers|8–10 M|This exact table: 2018 · 2022 · 2023]]
+<div class="q0"><b>Question.</b> Convert the following NFA to a DFA.</div>
+<div class="row"><div>{{c8_ex3_nfa}}</div><div class="auto">{{c8_ex3_nfa_table}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p>Start state = {p}. For each set, take the union of the moves of its members. [[1M]]</p>
+<p>δ({p}, 0) = {p, q}, &nbsp; δ({p}, 1) = {p}<br>
+δ({p, q}, 0) = {p, q} ∪ {r} = {p, q, r}, &nbsp; δ({p, q}, 1) = {p} ∪ {r} = {p, r}<br>
+δ({p, q, r}, 0) = {p, q} ∪ {r} ∪ {s} = {p, q, r, s}, &nbsp; δ({p, q, r}, 1) = {p} ∪ {r} ∪ ∅ = {p, r}<br>
+δ({p, r}, 0) = {p, q} ∪ {s} = {p, q, s}, &nbsp; δ({p, r}, 1) = {p} ∪ ∅ = {p}</p>
+<p>Continue the same way for the sets with s. Full table: [[5M]]</p>{{c8_ex3_lazy}}
+<p>Final states: every set containing s, so E, F, G and H. [[1M]]</p>
+<div class="keep"><p>DFA diagram, using the names A to H: [[3M]]</p>{{q17b_dfa}}</div></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Check yourself</div><p>You should get <b>8 states: 4 non-final and 4 final</b>. If you have fewer, you missed a "new" set.</p></div>
+
+[[Q 17c|n|NFA → DFA: the latest paper|17 of 18 papers|8–10 M|Aug 2025, the most recent end-sem]]
+<div class="q0"><b>Question.</b> Convert the following NFA to a DFA.</div>
+<div class="row"><div>{{see_nfa aug25}}</div><div class="auto">{{see_ntable aug25}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p>Start state = {p}. [[1M]] Table by subset construction: [[5M]]</p>{{q17c_table}}
+<p>Final states: every set containing r or s, so all except A = {p} and C = {q}. [[1M]]</p>
+<div class="keep"><p>DFA diagram: [[3M]]</p>{{q17c_dfa}}</div></div>
+<p class="small">This is the table from your hit list. The practice question in your CIE-1 guide uses the textbook's Exercise 2.3.2, which has slightly different entries, so don't mix up the two answers.</p>
+
+[[Q !17d|s|Theorem: L(D) = L(N)|11 of 18 papers + both CIE-1s|5–8 M|Same wording every time: learn it by heart]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>We built a DFA from an NFA. Is it really the same machine? Yes. After reading any string, <b>the DFA's state is exactly the set of states the NFA could be in</b>. We prove it for the empty string, then show that one more letter keeps it true. This is called <b>induction</b>. Order to remember: <b>B</b>asis, <b>H</b>ypothesis, <b>I</b>nduction, <b>C</b>onclusion.</p></div>
+{{lockstep nfa}}
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Theorem.</b> If $D = (Q_D, \Sigma, \delta_D, \{q_0\}, F_D)$ is the DFA constructed from the NFA $N = (Q_N, \Sigma, \delta_N, q_0, F_N)$ by subset construction, then $L(D) = L(N)$. [[1M]]</p>
+<p><b>To prove</b>, by induction on $|w|$: &nbsp; $\dhat_D(\{q_0\}, w) = \dhat_N(q_0, w)$ &nbsp; … (1) [[1M]]</p>
+<p><b class="c-def">Basis:</b> $|w| = 0$, so $w = \varepsilon$. By the definitions of $\dhat$, both $\dhat_D(\{q_0\}, \varepsilon)$ and $\dhat_N(q_0, \varepsilon)$ are $\{q_0\}$. So (1) is true. [[1M]]</p>
+<p><b class="c-def">Hypothesis:</b> let $w = xa$, where a is the last symbol. Assume (1) is true for x: $\dhat_D(\{q_0\}, x) = \dhat_N(q_0, x) = \{p_1, p_2, \dots, p_k\}$. [[1M]]</p>
+<p><b class="c-def">Induction step:</b></p>
+<ul><li>For the NFA, by the definition of $\dhat$: $\dhat_N(q_0, w) = \bigcup_{i=1}^{k} \delta_N(p_i, a)$ … (2)</li>
+<li>For the DFA, by subset construction: $\delta_D(\{p_1, \dots, p_k\}, a) = \bigcup_{i=1}^{k} \delta_N(p_i, a)$ … (3)</li>
+<li>So $\dhat_D(\{q_0\}, w) = \delta_D(\dhat_D(\{q_0\}, x), a) = \delta_D(\{p_1, \dots, p_k\}, a) = \bigcup_{i=1}^{k} \delta_N(p_i, a) = \dhat_N(q_0, w)$. [[3M]]</li></ul>
+<p>So (1) is true for w as well.</p>
+<p><b class="c-def">Conclusion:</b> D accepts w if and only if $\dhat_D(\{q_0\}, w)$ contains a state of $F_N$. N accepts w if and only if $\dhat_N(q_0, w)$ contains a state of $F_N$. By (1) these sets are equal, so $L(D) = L(N)$. ∎ [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART D · ε-NFA, AND ε-NFA → DFA</div>
+
+[[Q 18|g|What is an ε-NFA? What is ε-closure?|Definitions: 16 of 18 papers|3–5 M|You need this before Q20]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>An ε-move is a <b>free move</b>: change state without reading anything. The <b>ε-closure</b> of a state is that state plus every state you can reach using only free moves.</p></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>An <b>ε-NFA</b> is a 5-tuple <b>E = (Q, Σ, δ, q<sub>0</sub>, F)</b>, like an NFA, but <b>δ: Q × (Σ ∪ {ε}) → 2<sup>Q</sup></b>, so it can move without reading input. [[2M]]</p>
+<p><b>ε-closure(q)</b>, also written ECLOSE(q): [[1M]]</p><ul><li><b>Basis:</b> q is in ε-closure(q).</li><li><b>Induction:</b> if p is in ε-closure(q) and there is an ε-arrow from p to r, then r is also in ε-closure(q).</li></ul>
+<p><b>Example:</b> ε-NFA for a*b*c*. [[2M]]</p>{{see_enfa abc}}
+<div class="row"><div class="auto">{{see_etable abc}}</div><div class="auto">{{see_ecl abc}}</div></div></div>
+<p>ε-closure(p) has all three states, because p goes to q for free, and q goes to r for free.</p>
+
+[[Q !19|n|ε-NFA → NFA (removing ε-moves)|Not in the PYQ list|–|Skip if short of time]]
+<p><b>Rule:</b> new δ(q, a) = ε-closure( δ( ε-closure(q), a ) ). In words: <b>close, move, close</b>. A state becomes final if its ε-closure contains a final state.</p>
+<p>For a*b*c*: from p on a: close p = {p, q, r}; move on a = {p}; close = {p, q, r}.</p>
+<div class="row"><div>{{q19_nfa}}</div><div class="auto">{{q19_table}}</div></div>
+
+[[Q !20|s|ε-NFA → DFA: the method, with an easy example|18 of 18 papers|7–10 M|a*b*c*: 2017 · 2021 &nbsp;·&nbsp; 0*1*2*: 2024]]
+<div class="box key"><div class="bh"><span class="ico">✅</span>Asked in every single paper</div><p>It is the same as Q17 with one extra step: after every move, take the <b>ε-closure</b>.</p></div>
+<ol class="steps">
+<li><b>Find the ε-closure</b> of every state.</li>
+<li><b>DFA start state</b> = ε-closure(start state).</li>
+<li><b>For each symbol:</b> move first, then take the ε-closure of the result.</li>
+<li><b>Repeat</b> for every new set until none is left.</li>
+<li><b>Final states:</b> every set containing a final state of the ε-NFA.</li></ol>
+<div class="q0"><b>Question.</b> Convert the ε-NFA for a*b*c* to a DFA.</div>{{see_enfa abc}}
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Step 1: ε-closures</b> [[2M]]<br>ε-closure(p) = {p, q, r}, &nbsp; ε-closure(q) = {q, r}, &nbsp; ε-closure(r) = {r}</p>
+<p><b>Step 2: start state</b> A = ε-closure(p) = {p, q, r} [[1M]]</p>
+<p><b>Step 3: transitions</b> [[2M]]<br>
+δ(A, a) = ε-closure({p}) = {p, q, r} = A<br>δ(A, b) = ε-closure({q}) = {q, r} = B<br>δ(A, c) = ε-closure({r}) = {r} = C<br>
+δ(B, a) = ∅, &nbsp; δ(B, b) = {q, r} = B, &nbsp; δ(B, c) = {r} = C<br>
+δ(C, a) = ∅, &nbsp; δ(C, b) = ∅, &nbsp; δ(C, c) = {r} = C</p>
+<p>In the table, the grey set is the move, and the set after ⇒ is its ε-closure.</p>{{q20_table abc}}
+<div class="keep"><p><b>Step 4: final states</b> are A, B and C, because each contains r. [[1M]] Diagram: [[2M]]</p>{{q20_dfa abc}}</div></div>
+<h3>PYQ 2024: 0*1*2*</h3><p>Exactly the same machine with a, b, c replaced by 0, 1, 2.</p>{{see_enfa 012}}{{q20_dfa 012}}
+
+[[Q 20b|s|ε-NFA → DFA: the repeated PYQ|18 of 18 papers|8–10 M|This exact table: 2019 · 2021 · 2022]]
+<div class="q0"><b>Question.</b> Compute the ε-closure of each state and convert the ε-NFA to a DFA.</div>
+<div class="row"><div>{{c9_ex2_nfa}}</div><div class="auto">{{c9_ex2_table}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p><b>Step 1: ε-closures</b> [[2M]]</p><ul><li>ε-closure(p) = {p}</li><li>ε-closure(q) = {p, q}, because q goes to p on ε</li><li>ε-closure(r) = {p, q, r}, because r goes to q, and q goes to p</li></ul>
+<p><b>Step 2: start state</b> A = ε-closure(p) = {p} [[1M]]</p>
+<p><b>Step 3: transitions</b> (move, then closure) [[4M]]</p>
+<p><b>From A = {p}:</b><br>on a: move {p} ⇒ {p} = A<br>on b: move {q} ⇒ {p, q} = B &nbsp;<span class="newb">NEW</span><br>on c: move {r} ⇒ {p, q, r} = C &nbsp;<span class="newb">NEW</span></p>
+<p><b>From B = {p, q}:</b><br>on a: move {p, q} ⇒ {p, q} = B<br>on b: move {q, r} ⇒ {p, q, r} = C<br>on c: move {r} ⇒ {p, q, r} = C</p>
+<p><b>From C = {p, q, r}:</b><br>on a: move {p, q, r} ⇒ C<br>on b: move {q, r} ⇒ C<br>on c: move {p, r} ⇒ C</p>{{c9_ex2_lazy}}
+<div class="keep"><p><b>Step 4: final state</b> is C, because it contains r. [[1M]] Diagram: [[2M]]</p>{{c9_ex2_diagram}}</div></div>
+
+[[Q 20c|n|ε-NFA → DFA: another repeated PYQ|18 of 18 papers|8–10 M|This exact table: 2018 · 2022]]
+<div class="q0"><b>Question.</b> Compute the ε-closure of each state and convert the ε-NFA to a DFA.</div>
+<div class="row"><div>{{c9_ex3_nfa}}</div><div class="auto">{{c9_ex3_table}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p><b>Step 1:</b> ε-closure(p) = {p, q, r}, &nbsp; ε-closure(q) = {q}, &nbsp; ε-closure(r) = {r} [[2M]]</p>
+<p><b>Step 2:</b> start state A = {p, q, r} [[1M]]</p>
+<p><b>Step 3:</b> transitions, move then closure: [[4M]]</p>{{c9_ex3_lazy}}
+<div class="keep"><p><b>Step 4:</b> A, B and C contain r, so they are final. ∅ is the dead state. [[1M]] Diagram: [[2M]]</p>{{c9_ex3_diagram}}</div></div>
+
+[[Q !20d|s|Theorem: L has an ε-NFA ⟺ L has a DFA|8 of 18 papers|5–7 M|Q17d or Q20d came in 16 of 18 papers: learn both]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>"If and only if" means you must prove <b>both directions</b>. DFA → ε-NFA is easy, because a DFA is just an ε-NFA that never uses a free move. ε-NFA → DFA is Q17d again, with ε-closure added.</p></div>
+{{lockstep enfa}}
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">7 marks</span></div>
+<p><b>Theorem.</b> A language L is accepted by some ε-NFA if and only if L is accepted by some DFA. [[1M]]</p>
+<p><b class="c-key">Part 1 (If): DFA ⟹ ε-NFA.</b> Let $D$ be a DFA for L. Make an ε-NFA with the same states: whenever $\delta_D(q, a) = p$, write $\delta_E(q, a) = \{p\}$, and set $\delta_E(q, \varepsilon) = \emptyset$ for every state q. It has the same moves, so it accepts the same language L. [[1M]]</p>
+<p><b class="c-key">Part 2 (Only if): ε-NFA ⟹ DFA.</b> Let $E = (Q_E, \Sigma, \delta_E, q_0, F_E)$ be an ε-NFA for L. Build $D = (Q_D, \Sigma, \delta_D, q_D, F_D)$ by the modified subset construction: [[1M]]</p>
+<ul><li>$q_D = \E(q_0)$</li><li>$\delta_D(S, a) = \E\big(\bigcup_{p \in S} \delta_E(p, a)\big)$</li><li>$F_D$ = all sets S that contain a state of $F_E$</li></ul>
+<p>We prove by induction on $|w|$ that $\dhat_E(q_0, w) = \dhat_D(q_D, w)$ … (1)</p>
+<p><b class="c-def">Basis:</b> $w = \varepsilon$. $\dhat_E(q_0, \varepsilon) = \E(q_0)$ and $\dhat_D(q_D, \varepsilon) = q_D = \E(q_0)$. They are equal. [[1M]]</p>
+<p><b class="c-def">Induction:</b> let $w = xa$ and assume (1) for x: $\dhat_E(q_0, x) = \dhat_D(q_D, x) = \{p_1, \dots, p_k\}$. Then</p>
+<ul><li>$\dhat_E(q_0, w) = \E\big(\bigcup_{i=1}^{k} \delta_E(p_i, a)\big)$, by the definition of $\dhat$ for an ε-NFA.</li>
+<li>$\dhat_D(q_D, w) = \delta_D(\{p_1, \dots, p_k\}, a) = \E\big(\bigcup_{i=1}^{k} \delta_E(p_i, a)\big)$, by the construction.</li></ul>
+<p>Both are the same set, so (1) is true for w. [[2M]]</p>
+<p><b class="c-def">Conclusion:</b> E and D reach the same set on every string, and D's final states are exactly the sets containing a state of $F_E$. So $L(E) = L(D)$. ∎ [[1M]]</p></div>
+<h3>If they ask: NFA ⟺ DFA <span class="small muted">(asked 3 times)</span></h3>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5–6 marks</span></div>
+<p><b>DFA ⟹ NFA:</b> if $\delta_D(q, a) = p$, write $\delta_N(q, a) = \{p\}$. This is an NFA that accepts the same language.</p>
+<p><b>NFA ⟹ DFA:</b> use subset construction, then write the full proof of <b>Q17d</b>, which shows $L(D) = L(N)$. Since both directions hold, L is accepted by a DFA if and only if it is accepted by an NFA. ∎</p></div>
+
+<h2>PYQs that need their figure</h2>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Not solved here</div>
+<p>Your hit list names these but doesn't show the figure or table, so they couldn't be solved. The <b>method is exactly the same</b>.</p>
+<ul><li><b>Use Q20's steps:</b> the 5-state ε-NFA figure with states 1–5 (2018 · 2020 · 2023), the figure with states 1–7 (2022 · 2023), and the long 0–9 chain (CIE 2024 · Aug 2025).</li>
+<li><b>Use Q17's steps:</b> the 5-state NFA figure with q<sub>0</sub> in the middle (2021 · 2022 · 2023), the table with states 1–5 and "trace abaab" (2019 · 2022), and the q<sub>0</sub> → q<sub>1</sub> → q<sub>2</sub> machine (2024 · Mar 2025).</li></ul></div>
+
+<h2>Last check before you sleep</h2>
+<ul class="check"><li>I can write the 5-tuple of a DFA, an NFA and an ε-NFA.</li><li>I can draw the "divisible by 3" DFA using 2 × remainder + bit.</li><li>I can convert the Q17b table and get 8 states.</li><li>I can find ε-closures and convert the Q20b table to 3 states.</li><li>I can write the Q17d proof: basis, hypothesis, induction, conclusion.</li><li>In Q20d, I remember both directions.</li></ul>
+</section>
