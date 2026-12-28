@@ -17,7 +17,7 @@ Requires Python 3 (with `pypdf` and `Pillow`), Node.js and Playwright's Chromium
 npm install          # installs KaTeX
 npm run build        # writes FAFL_CIE1_Survival_Guide.pdf here
 python3 src/build.py cie2   # writes FAFL_CIE2_Survival_Guide.pdf here
-python3 src/build_see.py 1  # writes ../SEE/FAFL_SEE_Unit1_Answers.pdf
+python3 src/build_see.py 1  # writes ../SEE/FAFL_SEE_Unit1_Answers.pdf (2 for Unit 2)
 ```
 
 The build runs twice so that the page numbers in the table of contents are filled in.

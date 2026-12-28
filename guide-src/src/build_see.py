@@ -10,15 +10,15 @@ from pypdf import PdfReader, PdfWriter
 SRC = Path(__file__).resolve().parent
 ROOT = SRC.parent
 sys.path.insert(0, str(SRC))
-import figs_see1 as figs  # noqa: E402
 
 UNIT = sys.argv[1] if len(sys.argv) > 1 else "1"
+figs = __import__(f"figs_see{UNIT}")
 OUT = ROOT.parent / "SEE" / f"FAFL_SEE_Unit{UNIT}_Answers.pdf"
 TITLE = f"FAFL SEE: Unit {UNIT} answers"
 BADGE = {"g": '<span class="bd g">🟢 LEARN FIRST</span>', "s": '<span class="bd s">⭐ TOP PYQ</span>', "n": '<span class="bd n">IF TIME</span>'}
 CSS = """
 @page { size: A4; margin: 11mm 13mm 13mm 13mm;
-  @bottom-left { content: "FAFL · CS53 · Unit 1 answers"; font: 600 9pt 'Plus Jakarta Sans'; color: #94a3b8; }
+  @bottom-left { content: "FAFL · CS53 · Unit @U answers"; font: 600 9pt 'Plus Jakarta Sans'; color: #94a3b8; }
   @bottom-right { content: counter(page); font: 800 11pt 'Plus Jakarta Sans'; color: #0f766e; } }
 :root { --acc: #0f766e; --acc-bg: #f0fdfa; --acc-bd: #99f6e4; --acc2: #0369a1; }
 body { font-size: 12.2pt; line-height: 1.5; }
@@ -36,9 +36,9 @@ section.u { break-before: page; } section.u:first-of-type { break-before: auto; 
 .bd.g { background: #dcfce7; color: #166534; } .bd.s { background: #fef3c7; color: #92400e; } .bd.n { background: #e2e8f0; color: #475569; }
 .mk { display: inline-block; font: 800 9.4pt 'Plus Jakarta Sans'; color: #fff; background: #be185d; border-radius: 6px; padding: 1px 7px; margin: 0 5px 0 4px; white-space: nowrap; }
 .q0 { border-left: 5px solid #0369a1; background: #f0f9ff; border-radius: 8px; padding: 8px 14px; margin: 10px 0; break-inside: avoid; break-after: avoid; }
-.ans { padding: 36px 16px 10px 40px; } .ans::after { top: 30px; } .ans .ah { font-size: 10pt; top: 7px; } .ans .ah .r { color: #be185d; }
+.ans { padding: 36px 16px 10px 40px; } .ans::after { top: 30px; } .ans .ah { font-size: 11.4pt; top: 5px; text-transform: none; letter-spacing: .01em; } .ans .ah .r { color: #be185d; }
 .ans p, .ans li { color: #1e293b; } .ans b { color: #0f172a; }
-.box .bh { font-size: 10pt; } .box.mem .bh { font-size: 19pt; }
+.box .bh { font-size: 11.4pt; text-transform: none; letter-spacing: .01em; } .box.mem .bh { font-size: 19pt; }
 h2 { font-size: 18pt; } h3 { font-size: 13.6pt; margin: 12px 0 5px; }
 table.tt, table.grid, table.cmp { font-size: 11.4pt; } table.tt td, table.tt th.st { font-size: 11pt; } table.cmp thead th { font-size: 11.4pt; }
 table.tt th, table.tt td { padding: 4px 9px; } .mv + .cellres { margin-left: -2px; } .qh.pb { margin-top: 0; }
@@ -46,6 +46,7 @@ table.tt th, table.tt td { padding: 4px 9px; } .mv + .cellres { margin-left: -2p
 ol.steps > li > b:first-child { color: #0f766e; }
 table.list { width: 100%; font-size: 11pt; margin: 2px 0 0; } table.list td { padding: 2.6px 5px; border-bottom: 1px solid #e2e8f0; } table.list tr { break-inside: avoid; }
 table.list td:first-child { font-weight: 800; color: #0f766e; white-space: nowrap; } table.list td.a { color: #475569; font-size: 9.8pt; } table.list td.p { text-align: right; font-weight: 800; }
+.rounds { list-style: none; padding-left: 0; } .rounds li { margin: 4px 0; } table.mt { font-size: 11.6pt; } table.mt td, table.mt th { width: 38px; height: 31px; } .rex { font-size: 1.06em; }
 """
 items = []
 
@@ -69,7 +70,7 @@ def build(pages):
                    f'<td class="p">{pages.get(n, "")}</td></tr>' for n, b, ti, a, _ in items)
     t = t.replace("<!--LIST-->", f'<table class="list"><tbody>{rows}</tbody></table>')
     (ROOT / "see.html").write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
-<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="node_modules/katex/dist/katex.min.css"><link rel="stylesheet" href="src/style.css"><style>{CSS}</style>
+<link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="node_modules/katex/dist/katex.min.css"><link rel="stylesheet" href="src/style.css"><style>{CSS.replace("@U", UNIT)}</style>
 <script src="node_modules/katex/dist/katex.min.js"></script><script src="node_modules/katex/dist/contrib/auto-render.min.js"></script></head><body>{t}<script>
 renderMathInElement(document.body, {{delimiters: [{{left: '$', right: '$', display: false}}], throwOnError: true,
  macros: {{"\\\\dhat": "\\\\hat{{\\\\delta}}", "\\\\E": "\\\\text{{ECLOSE}}"}}}}); document.body.setAttribute('data-ready', '1');</script></body></html>""")
@@ -89,7 +90,7 @@ assert len(pg) == len(items), set(x[0] for x in items) - set(pg)
 pg2 = build(pg)
 assert pg == pg2
 w = PdfWriter(clone_from=PdfReader(str(OUT)))
-w.add_metadata({"/Title": TITLE, "/Author": "jnanottamgy", "/Subject": "FAFL (CS53) Unit 1 PYQ answers"})
+w.add_metadata({"/Title": TITLE, "/Author": "jnanottamgy", "/Subject": f"FAFL (CS53) Unit {UNIT} PYQ answers"})
 w.compress_identical_objects(remove_duplicates=True, remove_unreferenced=True)
 w.write(str(OUT))
 print(len(w.pages), "pages", pg)

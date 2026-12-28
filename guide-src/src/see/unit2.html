@@ -1,0 +1,334 @@
+<section class="u">
+<div class="hero"><div class="ey">CS53 · FAFL · SEMESTER END EXAM</div><h1>Unit 2: Regular Expressions</h1><p>Every question answered from zero, with diagrams and where each mark comes from.</p></div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Read this first</div>
+<ul>
+<li>The paper gives <b>Q3 or Q4</b> from this unit. You answer <b>one</b>, for <b>20 marks</b>, split into 2 or 3 parts.</li>
+<li>Do all <span class="bd g">🟢 LEARN FIRST</span> and <span class="bd s">⭐ TOP PYQ</span> questions, in order. Skip <span class="bd n">IF TIME</span> on the first round.</li>
+<li><b>"Asked"</b> counts come from your PYQ hit list (18 end-sem papers, 2017–2025).</li>
+<li><span class="mk">2M</span> shows where the marks come from. These are <b>likely splits</b>, not the college's official scheme.</li></ul></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>A likely 20-mark question</div>
+<p>Two or three of these: <b>minimise a DFA</b> (6–10 M), <b>FA → RE</b> (6–9 M), <b>pumping lemma</b> (5–10 M), <b>write REs</b> (4–6 M), <b>closure proof</b> (5–8 M). If you can do Q23, Q24, Q29b, Q30b, Q30c, Q31b, Q32 and Q38, you can score well here.</p></div>
+<h3>The whole unit in 5 lines</h3>
+<ol class="steps">
+<li><b>A regular expression (RE)</b> is a short formula that describes a set of strings.</li>
+<li><b>RE and FA are equal in power:</b> each can be turned into the other.</li>
+<li><b>Pumping lemma</b> proves that a language is <b>not</b> regular.</li>
+<li><b>Closure</b> means: combine regular languages, and the result is still regular.</li>
+<li><b>Minimization</b> joins states that behave the same, to get the smallest DFA.</li></ol>
+
+<h2 class="pb">What's inside</h2>
+<!--LIST-->
+</section>
+
+<section class="u"><div class="part">PART A · REGULAR EXPRESSIONS</div>
+
+[[Q 21|g|What is a regular expression? Operators and precedence|3 papers: 2022 · Mar 2025 · Aug 2025|4–6 M|You use this in every question of the unit]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>An RE is like a search pattern. You need only three operations. In this subject, <b>+ means "or"</b>, not addition.</p></div>
+<table class="grid"><thead><tr><th>Operator</th><th>Meaning</th><th>Example</th><th>Strings it gives</th></tr></thead><tbody>
+<tr><td><b>Star *</b></td><td>repeat zero or more times</td><td>{{rx a*}}</td><td>ε, a, aa, aaa, …</td></tr>
+<tr><td><b>Concatenation</b></td><td>first this, then that</td><td>{{rx ab}}</td><td>ab</td></tr>
+<tr><td><b>Union +</b></td><td>this or that</td><td>{{rx a+b}}</td><td>a, b</td></tr></tbody></table>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Regular expressions</b> over Σ are defined as follows. L(R) is the language of R.</p>
+<p><b class="c-def">Basis:</b> [[1M]]</p><ul><li>ε is an RE, and L(ε) = {ε}.</li><li>∅ is an RE, and L(∅) = ∅.</li><li>For each a ∈ Σ, a is an RE, and L(a) = {a}.</li></ul>
+<p><b class="c-def">Induction:</b> if R and S are REs, then so are: [[2M]]</p><ul><li><b>R + S</b>, with L(R + S) = L(R) ∪ L(S)</li><li><b>RS</b>, with L(RS) = L(R)L(S)</li><li><b>R*</b>, with L(R*) = (L(R))*</li><li><b>(R)</b>, with L((R)) = L(R)</li></ul>
+<p><b>Precedence, highest to lowest:</b> [[2M]]</p><ol><li><b>Star (*)</b> applies to the smallest expression on its left.</li><li><b>Concatenation</b> comes next.</li><li><b>Union (+)</b> comes last.</li></ol>
+<p><b>Example:</b> {{rx 01*+1}} means {{rx (0(1*))+1}}. It gives 1, or a 0 followed by any number of 1's. Use brackets to change the order: {{rx (01)*+1}}. [[1M]]</p></div>
+
+[[Q 22|n|RE for finite languages|Warm-up for Q23|2–3 M|Learn the idea of "one choice for each position"]]
+<table class="grid"><thead><tr><th>Language over {a, b}</th><th>RE</th><th>Why</th></tr></thead><tbody>
+<tr><td>Length exactly 2</td><td>{{rx (a+b)(a+b)}}</td><td>One choice for each of the 2 positions</td></tr>
+<tr><td>Length at most 2</td><td>{{rx (ε+a+b)(ε+a+b)}}</td><td>Each position can also be empty</td></tr>
+<tr><td>{a, ab, abb}</td><td>{{rx a+ab+abb}}</td><td>For a finite set, just list them with +</td></tr></tbody></table>
+
+[[Q 23|s|Write regular expressions, part 1|Writing REs: 16 of 18 papers|4–6 M|The first one alone was asked 7 times]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>Two building blocks</div><p>"Anything" over {a, b} is {{rx (a+b)*}}. "Any one letter" is {{rx (a+b)}}. Most answers are these two, plus the fixed part you need.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">2 marks each: RE 1, reason 1</span></div>
+<p><b>1. L = {uvw | u, w ∈ {a, b}*, |v| = 2}</b> <span class="small muted">(asked 7 times)</span><br>{{rx (a+b)(a+b)(a+b)*}}<br>u and w can be anything, even ε. So the only rule left is that the string has <b>length at least 2</b>. {{rx (a+b)*(a+b)(a+b)(a+b)*}} is also correct.</p>
+<p><b>2. Starts with 0 and ends with 1</b> <span class="small muted">(3 times)</span><br>{{rx 0(0+1)*1}}<br>Fix the first and last symbols. The middle is anything.</p>
+<p><b>3. Length is a multiple of 3</b> <span class="small muted">(2 times)</span><br>{{rx ((0+1)(0+1)(0+1))*}}<br>One block has exactly 3 symbols. Star repeats whole blocks: 0, 3, 6, …</p>
+<p><b>4. aᵐbⁿ where m + n is even</b> <span class="small muted">(2 times)</span><br>{{rx (aa)*(bb)*+a(aa)*b(bb)*}}<br>The sum is even in two cases: both even (first part) or both odd (second part).</p></div>
+
+[[Q 24|s|Write regular expressions, part 2|Writing REs: 16 of 18 papers|4–6 M|"Odd 0's" and "no 101" were asked 3 times each]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">2 marks each: RE 1, reason 1</span></div>
+<p><b>1. Odd number of 0's</b> <span class="small muted">(3 times)</span><br>{{rx 1*01*(01*01*)*}}<br>{{rx 1*01*}} gives one 0. Each round of the bracket adds two more 0's. So the count is 1, 3, 5, …</p>
+<p><b>2. Not more than two 0's</b> <span class="small muted">(2 times)</span><br>{{rx 1*(ε+0)1*(ε+0)1*}}<br>There are two places where a 0 may or may not appear, with 1's anywhere.</p>
+<p><b>3. No two consecutive 0's</b> <span class="small muted">(2 times)</span><br>{{rx (1+01)*(ε+0)}}<br>Every 0 is followed at once by a 1 (the block 01). The last symbol may be a single 0.</p>
+<p><b>4. At most one pair of consecutive 0's</b> <span class="small muted">(2022 + CIE Oct 2026)</span><br>{{rx (1+01)*(ε+0+00)(1+10)*}}<br>The left part has no 00 and ends in 1. The middle allows one 00. The right part starts with 1 and has no 00.</p>
+<p><b>5. Does not contain 101</b> <span class="small muted">(3 times)</span><br>{{rx (0+11*00)*(ε+11*+11*0)}}<br>After a block of 1's, a single 0 followed by 1 would make 101. So a block of 1's must be followed by at least <b>two</b> 0's (11*00), unless the string ends there.</p></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Check in 20 seconds</div><p>Test your RE on ε, one short string that should be accepted, and one that should be rejected.</p></div>
+</section>
+
+<section class="u"><div class="part">PART B · RE → FINITE AUTOMATON</div>
+
+[[Q 25|g|Theorem: every RE has an ε-NFA|4 papers|5–7 M|Hopcroft Theorem 3.7, also called Thompson's construction]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Make a tiny machine for each letter. Then join machines with free ε-moves: <b>split</b> for +, <b>chain</b> for concatenation, <b>loop</b> for star. Learn these pictures and you can convert any RE.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">7 marks</span></div>
+<p><b>Theorem.</b> Every language defined by a regular expression is also accepted by a finite automaton. [[1M]]</p>
+<p><b>Proof</b> by structural induction on the RE. We build an ε-NFA with one start state, one final state, no arrows into the start state, and no arrows out of the final state.</p>
+<p><b class="c-def">Basis:</b> machines for ε, ∅ and a. [[1M]]</p>{{th_basis}}
+<p><b class="c-def">Induction:</b> assume R and S already have such machines (the boxes).</p>
+<div class="keep"><p><b>Case 1, R + S:</b> go into R or into S. The language is L(R) ∪ L(S). [[1M]]</p>{{th_union}}</div>
+<div class="keep"><p><b>Case 2, RS:</b> finish R, then enter S. The language is L(R)L(S). [[1M]]</p>{{th_concat}}</div>
+<div class="keep"><p><b>Case 3, R*:</b> skip R, or repeat it any number of times. The language is (L(R))*. [[2M]]</p>{{th_star}}</div>
+<p><b>Case 4, (R):</b> use the same machine as R.</p>
+<p><b class="c-def">Conclusion:</b> every RE is built from the basis using these operations, so every RE has an ε-NFA. ∎ [[1M]]</p></div>
+
+[[Q 26|n|RE → ε-NFA: (a+b)*ab|Practice for Q25|5–6 M|Same steps for any RE]]
+<ol class="steps"><li><b>a + b:</b> state 1 splits to 2 and 4, and both paths join at 6.</li><li><b>Star:</b> 6 → 1 repeats, 6 → 7 leaves, 0 → 7 skips.</li><li><b>Then ab:</b> 7 → 8 → 9.</li></ol>
+{{thom t26}}{{thom_table t26}}
+
+[[Q !27|n|RE → ε-NFA: a(b+c)*|Practice for Q25|5–6 M|One letter, then a starred union]]
+{{thom t27}}<div class="row"><div><ol class="steps"><li><b>a:</b> 0 → 1.</li><li><b>b + c:</b> 2 splits to 3 and 5, and both paths join at 7.</li><li><b>Star:</b> 7 → 2 repeats, 7 → 8 leaves, 1 → 8 skips.</li></ol></div><div class="auto">{{thom_table t27}}</div></div>
+
+[[Q 28|n|RE → ε-NFA: (0+1)*1(0+1)|Practice for Q25|5–6 M|Star, then 1, then a union]]
+{{thom t28}}<div class="row"><div><ol class="steps"><li><b>(0+1)*:</b> states 0 to 7, as in Q26.</li><li><b>1:</b> 7 → 8.</li><li><b>0+1:</b> 8 splits to 9 and 11, and both paths join at 13.</li></ol></div><div class="auto">{{thom_table t28}}</div></div>
+</section>
+
+<section class="u"><div class="part">PART C · FINITE AUTOMATON → RE</div>
+
+[[Q 29|g|FA → RE by state elimination: easy one first|FA → RE: 18 of 18 papers|6–9 M|Asked in every single paper]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Remove the states one at a time. When you remove a state, every path that went through it needs a <b>new arrow with an RE</b> on it, so no string is lost. When only the start and final states are left, read off the answer.</p></div>
+{{se_formula}}
+<div class="box key"><div class="bh"><span class="ico">✅</span>The one rule</div><p class="center big"><b>new label = old label + (in)(loop)*(out)</b></p></div>
+<div class="q0"><b>Question.</b> Convert this DFA (strings ending in 1) to an RE.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+{{se_ex1}}
+<p><b>Step 1:</b> add a new start state S and a new final state F with ε-arrows. [[1M]]</p>{{se_ex1_b}}
+<p><b>Step 2:</b> remove B. In = 1, loop = 1, so (in)(loop)* = 11*. [[3M]]</p><ul><li>A → B → A gives 1 · 1* · 0 = <b>11*0</b>, added to A's loop.</li><li>A → B → F gives 1 · 1* · ε = <b>11*</b>.</li></ul>{{se_ex1_b2}}
+<p><b>Step 3:</b> remove A. The answer is (loop on A)* followed by (A → F): [[2M]]</p><p class="center big">{{rx (0+11*0)*11*}}</p></div>
+<div class="keep"><h3>Shortcut when 2 states are left</h3>
+{{se_two_state}}
+<p>Start A, final B: <b>(R + SU*T)*SU*</b>. If A is both the start and the only final state: <b>(R + SU*T)*</b>.</p></div>
+
+[[Q !29b|s|State elimination: even a's and even b's|FA → RE: 18 of 18 papers|8–9 M|This exact table: 2021 · 2022 · 2023]]
+<div class="q0"><b>Question.</b> Convert this DFA to a regular expression by state elimination.</div>
+<div class="row"><div>{{ev 0}}</div><div class="auto">{{ev_table}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">9 marks</span></div>
+<p>q<sub>0</sub> is both the start and the final state, so keep it. Remove q<sub>1</sub>, then q<sub>3</sub>. [[1M]]</p>
+<p><b>Step 1: remove q<sub>1</sub></b> (it has no loop). Each path through it gives a new arrow: [[3M]]</p>
+<table class="grid c"><thead><tr><th>Path through q<sub>1</sub></th><th>New arrow</th><th>Label</th></tr></thead><tbody><tr><td>q<sub>0</sub> –a→ q<sub>1</sub> –a→ q<sub>0</sub></td><td>loop on q<sub>0</sub></td><td><b>aa</b></td></tr><tr><td>q<sub>0</sub> –a→ q<sub>1</sub> –b→ q<sub>2</sub></td><td>q<sub>0</sub> → q<sub>2</sub></td><td><b>ab</b></td></tr><tr><td>q<sub>2</sub> –b→ q<sub>1</sub> –a→ q<sub>0</sub></td><td>q<sub>2</sub> → q<sub>0</sub></td><td><b>ba</b></td></tr><tr><td>q<sub>2</sub> –b→ q<sub>1</sub> –b→ q<sub>2</sub></td><td>loop on q<sub>2</sub></td><td><b>bb</b></td></tr></tbody></table>
+{{ev 1}}
+<p><b>Step 2: remove q<sub>3</sub></b> (it also has no loop). Add these to the old labels with +: [[3M]]</p>
+<table class="grid c"><thead><tr><th>Path through q<sub>3</sub></th><th>Label</th><th>Total now</th></tr></thead><tbody><tr><td>q<sub>0</sub> –b→ q<sub>3</sub> –b→ q<sub>0</sub></td><td>bb</td><td>R = aa + bb</td></tr><tr><td>q<sub>0</sub> –b→ q<sub>3</sub> –a→ q<sub>2</sub></td><td>ba</td><td>S = ab + ba</td></tr><tr><td>q<sub>2</sub> –a→ q<sub>3</sub> –b→ q<sub>0</sub></td><td>ab</td><td>T = ba + ab</td></tr><tr><td>q<sub>2</sub> –a→ q<sub>3</sub> –a→ q<sub>2</sub></td><td>aa</td><td>U = bb + aa</td></tr></tbody></table>
+{{ev 2}}
+<p><b>Step 3:</b> the start state is also the final state, so the RE is (R + SU*T)*: [[2M]]</p>
+<p class="center big">{{rx (aa+bb+(ab+ba)(aa+bb)*(ab+ba))*}}</p></div>
+<div class="box mem"><div class="bh"><span class="ico">🧠</span>What the answer says</div><p>Read letters two at a time. aa and bb keep both counts even. ab or ba makes both odd, so you need another ab or ba later to fix it.</p></div>
+
+[[Q !29c|n|FA → RE by Kleene's Rᵢⱼ⁽ᵏ⁾ method: easy PYQ|FA → RE: 18 of 18 papers|6–8 M|"Find R₁₂⁽²⁾": 2019 · 2022 · 2022]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>$R_{ij}^{(k)}$ is the RE for all strings that go from state i to state j <b>without stopping at a state numbered above k in between</b>. Start with k = 0 (direct arrows only), and allow one more state each time.</p></div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Two formulas</div>
+<ul><li><b>k = 0:</b> write the symbols on the direct arrow from i to j, or ∅ if there is none. If i = j, also add ε.</li>
+<li><b>k ≥ 1:</b> $R_{ij}^{(k)} = R_{ij}^{(k-1)} + R_{ik}^{(k-1)} \big(R_{kk}^{(k-1)}\big)^* R_{kj}^{(k-1)}$</li></ul>
+<p>Meaning: either avoid state k, or go to k, loop there, and leave.</p></div>
+<div class="q0"><b>Question.</b> Find R₁₂⁽²⁾ for this DFA.</div>
+<div class="row"><div>{{kfa k1}}</div><div class="auto">{{kfa_table k1}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">7 marks</span></div>
+<div class="row"><div class="auto">{{rij k1}}</div><div><p>k = 0 column [[2M]] k = 1 column [[2M]]</p><p>Formula written [[1M]]</p></div></div>
+<p>Example for k = 1: $R_{12}^{(1)}$ = 0 + (ε+1)(ε+1)*0 = <b>1*0</b>.</p>
+<p><b>Final step, k = 2:</b> $R_{12}^{(2)} = R_{12}^{(1)} + R_{12}^{(1)} (R_{22}^{(1)})^* R_{22}^{(1)}$<br>= 1*0 + 1*0 (ε+0+1)* (ε+0+1)<br>= {{rx 1*0(0+1)*}} [[2M]]</p></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Useful simplifications</div><p>(ε + R)* = R* &nbsp;·&nbsp; ε + RR* = R* &nbsp;·&nbsp; S + SR*R = SR* &nbsp;·&nbsp; ∅R = ∅ &nbsp;·&nbsp; ∅ + R = R</p></div>
+
+[[Q !29d|n|Kleene's Rᵢⱼ⁽ᵏ⁾ method: harder PYQs|FA → RE: 18 of 18 papers|8–9 M|First: 2021 · 2023 &nbsp;·&nbsp; Second: Mar 2025]]
+<h3>PYQ 1: find R₁₃⁽³⁾</h3>
+<div class="row"><div>{{kfa k2}}</div><div class="auto">{{kfa_table k2}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">9 marks</span></div>
+<div class="row"><div class="auto">{{rij k2}}</div><div><p>k = 0 [[2M]] k = 1 [[3M]]</p><p>Only two entries are needed for k = 2: R<sub>13</sub> and R<sub>33</sub>. [[2M]]</p></div></div>
+<p>$R_{13}^{(2)} = R_{13}^{(1)} + R_{12}^{(1)}(R_{22}^{(1)})^* R_{23}^{(1)}$ = 1*0(ε+11*0)*0 = <b>1*0(11*0)*0</b></p>
+<p>$R_{33}^{(2)} = R_{33}^{(1)} + R_{32}^{(1)}(R_{22}^{(1)})^* R_{23}^{(1)}$ = <b>ε + 0 + 1(11*0)*0</b></p>
+<p>$R_{13}^{(3)} = R_{13}^{(2)} + R_{13}^{(2)}(R_{33}^{(2)})^* R_{33}^{(2)} = R_{13}^{(2)}(R_{33}^{(2)})^*$ [[2M]]</p>
+<p class="center big">{{rx 1*0(11*0)*0(0+1(11*0)*0)*}}</p>
+<p>This is the same as {{rx (1+01)*00(0+10+11(1+01)*00)*}}, the form in your hit list. Both are correct.</p></div>
+<h3>PYQ 2: find R₁₃⁽³⁾ when q₂ has no arrow on 0</h3>
+<div class="row"><div>{{kfa k3}}</div><div class="auto">{{kfa_table k3}}</div></div>
+<div class="ans split"><div class="ah">✍️ Write this</div>
+<div class="row"><div class="auto">{{rij k3}}</div><div><p>$R_{13}^{(2)}$ = 1*0 · ε* · 1 = <b>1*01</b></p><p>$R_{33}^{(2)}$ = ε + 0 + 1 · ε* · 1 = <b>ε + 0 + 11</b></p><p>$R_{13}^{(3)} = R_{13}^{(2)}(R_{33}^{(2)})^*$</p></div></div>
+<p class="center big">{{rx 1*01(0+11)*}}</p></div>
+
+[[Q !29e|n|Theorem: every DFA has an RE|1 paper + CIE 2024|5–7 M|Hopcroft Theorem 3.4]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Theorem.</b> If L = L(A) for some DFA A, then there is a regular expression R with L = L(R). [[1M]]</p>
+<p><b>Proof.</b> Let A have states {1, 2, …, n}, with start state 1. Let $R_{ij}^{(k)}$ be the RE for all strings that take A from i to j with no intermediate state numbered above k. We use induction on k. [[1M]]</p>
+<p><b class="c-def">Basis (k = 0):</b> no intermediate states are allowed. For i ≠ j, $R_{ij}^{(0)}$ is the sum of the symbols on the arc i → j, or ∅ if there is none. For i = j, also add ε. [[1M]]</p>
+<p><b class="c-def">Induction:</b> take a path from i to j with no intermediate state above k. Either it never passes through k, which gives $R_{ij}^{(k-1)}$. Or it goes from i to k, returns to k zero or more times, and then goes from k to j. This gives $R_{ik}^{(k-1)}(R_{kk}^{(k-1)})^*R_{kj}^{(k-1)}$. So
+$R_{ij}^{(k)} = R_{ij}^{(k-1)} + R_{ik}^{(k-1)}(R_{kk}^{(k-1)})^*R_{kj}^{(k-1)}$. [[2M]]</p>
+<p><b class="c-def">Conclusion:</b> with k = n, all states are allowed. The RE for L is the sum of $R_{1j}^{(n)}$ over all final states j. ∎ [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART D · PUMPING LEMMA</div>
+
+[[Q 30|g|Pumping lemma: the idea, with aⁿbⁿ|17 of 18 papers|5–6 M|Learn this 5-step pattern first]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A DFA has a fixed number of states, say n. If a string is longer than that, some state must repeat, so the path has a <b>loop</b>. You can go round the loop 0, 2 or 100 times and still be accepted. If a language breaks when you do that, <b>it is not regular</b>.</p></div>
+{{pl_loop}}
+<div class="box key"><div class="bh"><span class="ico">✅</span>The 5 steps for every "not regular" question</div>
+<ol class="steps"><li><b>Assume</b> L is regular, with pumping constant n.</li><li><b>Choose</b> a string w in L with |w| ≥ n. Use n in the power.</li><li><b>Split</b> w = xyz with |xy| ≤ n and y ≠ ε. Say what y must look like.</li><li><b>Pump:</b> pick k = 0 or k = 2, and find xyᵏz.</li><li><b>Contradiction:</b> the new string is not in L, so L is not regular.</li></ol></div>
+<div class="ans"><div class="ah">✍️ Write this: aⁿbⁿ is not regular <span class="r">5 marks</span></div>
+<p><b>1.</b> Assume L = {aᵐbᵐ | m ≥ 1} is regular. Let n be the constant of the pumping lemma. [[1M]]</p>
+<p><b>2.</b> Choose w = aⁿbⁿ. Then w ∈ L and |w| = 2n ≥ n. [[1M]]</p>
+<p><b>3.</b> Let w = xyz with |xy| ≤ n and y ≠ ε. The first n symbols are all a's, so y = aʲ with 1 ≤ j ≤ n. [[1M]]</p>
+<p><b>4.</b> Take k = 0: xz = aⁿ⁻ʲbⁿ. [[1M]]</p>
+<p><b>5.</b> Since j ≥ 1, there are fewer a's than b's, so xz ∉ L. This contradicts the lemma. So L is not regular. ∎ [[1M]]</p></div>
+
+[[Q !30b|s|State and prove the pumping lemma|17 of 18 papers (alone: 5 times)|6–8 M|Remember: n states, n + 1 visits, so one state repeats]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Statement.</b> Let L be a regular language. Then there is a constant n such that every string w in L with |w| ≥ n can be broken into three strings, w = xyz, such that: [[2M]]</p>
+<ol><li>y ≠ ε</li><li>|xy| ≤ n</li><li>for all k ≥ 0, the string xyᵏz is also in L</li></ol>
+<p><b>Proof.</b> Since L is regular, L = L(A) for some DFA A. Let A have n states. Take any w = a₁a₂…aₘ in L with m ≥ n. [[1M]]</p>
+<p>For i = 0, 1, …, n, let $p_i = \dhat(q_0, a_1a_2 \cdots a_i)$. This is the state A is in after reading the first i symbols, so p₀ = q₀. [[1M]]</p>
+<p>These are n + 1 states, but A has only n different states. By the <b>pigeonhole principle</b>, two of them must be equal: pᵢ = pⱼ for some 0 ≤ i &lt; j ≤ n. [[1M]]</p>
+{{pl_pigeon}}
+<p>Break w = xyz as follows: [[1M]]</p><ul><li>x = a₁…aᵢ takes A from q₀ to pᵢ</li><li>y = aᵢ₊₁…aⱼ takes A from pᵢ back to pᵢ (the loop)</li><li>z = aⱼ₊₁…aₘ takes A from pᵢ to a final state</li></ul>{{loop_small}}
+<p>Check the three conditions: [[2M]]</p><ul><li>y ≠ ε, because i &lt; j.</li><li>|xy| = j ≤ n.</li><li>For any k ≥ 0, xyᵏz takes A from q₀ to pᵢ, round the loop k times, and then to the final state. So xyᵏz ∈ L. ∎</li></ul></div>
+
+[[Q !30c|s|Show that wwᴿ, ww and 0ᵖ are not regular|17 of 18 papers|5–6 M each|wwᴿ: 2018 · 2019 · 2022 · 2023 &nbsp; ww: 2021 · 2024 · Mar 2025 &nbsp; 0ᵖ: 2022 · 2023]]
+<div class="ans"><div class="ah">✍️ 1. L = {wwᴿ | w ∈ {a, b}*} <span class="r">5 marks</span></div>
+<p>Assume L is regular, with constant n. [[1M]]</p>
+<p>Choose the string aⁿbbaⁿ. It is wwᴿ with w = aⁿb, and its length is 2n + 2 ≥ n. [[1M]]</p>
+<p>Split it as xyz with |xy| ≤ n and y ≠ ε. The first n symbols are a's, so y = aʲ with 1 ≤ j ≤ n. [[1M]]</p>
+<p>Take k = 0: xz = aⁿ⁻ʲbbaⁿ. [[1M]]</p>
+<p>Any string in L reads the same backwards. The reverse of xz is aⁿbbaⁿ⁻ʲ, which is different because j ≥ 1. So xz ∉ L, a contradiction. L is not regular. ∎ [[1M]]</p></div>
+<div class="ans"><div class="ah">✍️ 2. L = {ww | w ∈ {a, b}*} <span class="r">5 marks</span></div>
+<p>Assume L is regular, with constant n. [[1M]]</p>
+<p>Choose the string aⁿbaⁿb. It is ww with w = aⁿb, and its length is 2n + 2 ≥ n. [[1M]]</p>
+<p>Split it as xyz with |xy| ≤ n and y ≠ ε. So y = aʲ with 1 ≤ j ≤ n, from the first block of a's. [[1M]]</p>
+<p>Take k = 0: xz = aⁿ⁻ʲbaⁿb. [[1M]]</p>
+<p>If xz were uu, each u would have exactly one b, and u would end in b because xz ends in b. So u = aⁿ⁻ʲb and also u = aⁿb. That is impossible because j ≥ 1. So xz ∉ L, a contradiction. L is not regular. ∎ [[1M]]</p></div>
+<div class="ans"><div class="ah">✍️ 3. L = {0ᵖ | p is prime} <span class="r">6 marks</span></div>
+<p>Assume L is regular, with constant n. [[1M]]</p>
+<p>Choose a prime p ≥ n + 2. One exists because there are infinitely many primes. Let w = 0ᵖ. [[1M]]</p>
+<p>Split w = xyz with |y| = m, where 1 ≤ m ≤ n. Then |xz| = p − m. [[1M]]</p>
+<p>Take k = p − m. The length of xyᵏz is (p − m) + (p − m)m = <b>(p − m)(1 + m)</b>. [[2M]]</p>
+<p>1 + m ≥ 2 because m ≥ 1. Also p − m ≥ 2 because p ≥ n + 2 and m ≤ n. A product of two numbers that are both at least 2 is not prime, so xyᵏz ∉ L, a contradiction. L is not regular. ∎ [[1M]]</p></div>
+
+[[Q !30d|n|Pumping lemma: other PYQs|Asked once each|5–6 M each|Same 5 steps with a different string]]
+<div class="ans"><div class="ah">✍️ 1. L = {aⁱbʲ | i &gt; j} <span class="r">5 marks</span></div>
+<p>Assume L is regular, with constant n. Choose w = aⁿ⁺¹bⁿ ∈ L (just one extra a). [[2M]]</p>
+<p>|xy| ≤ n, so y = aʲ with 1 ≤ j ≤ n. [[1M]] Take k = 0: xz = aⁿ⁺¹⁻ʲbⁿ. [[1M]]</p>
+<p>Since j ≥ 1, n + 1 − j ≤ n, so the number of a's is not greater than the number of b's. So xz ∉ L, a contradiction. ∎ [[1M]]</p></div>
+<div class="ans"><div class="ah">✍️ 2. L = {aⁿbᵐ | n ≠ m} <span class="r">5 marks</span></div>
+<p>Let N be the pumping constant. Choose w = aᴺb<sup>N + N!</sup> ∈ L. [[2M]]</p>
+<p>y = aʲ with 1 ≤ j ≤ N. [[1M]] Since j divides N!, take k = 1 + N!/j. [[1M]]</p>
+<p>The number of a's becomes N + (k − 1)j = N + N!, equal to the number of b's. So xyᵏz ∉ L, a contradiction. ∎ [[1M]]</p>
+<p class="small"><b>Shorter way with closure:</b> if L were regular, then a*b* ∩ (complement of L) = {aⁿbⁿ} would also be regular. But it is not (Q30).</p></div>
+<div class="ans"><div class="ah">✍️ 3. L = {a<sup>n!</sup> | n ≥ 1} <span class="r">5 marks</span></div>
+<p>Let n ≥ 2 be the pumping constant. Choose w = a<sup>n!</sup> ∈ L, with |w| = n! ≥ n. [[2M]]</p>
+<p>y = aʲ with 1 ≤ j ≤ n. [[1M]] Take k = 2: the length becomes n! + j. [[1M]]</p>
+<p>n! &lt; n! + j ≤ n! + n &lt; n! + n·n! = (n + 1)!. The length lies strictly between two factorials next to each other, so it is not a factorial. So xy²z ∉ L, a contradiction. ∎ [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART E · CLOSURE PROPERTIES</div>
+
+[[Q 31|n|Closure under union, concatenation, star, complement, difference|Closure: 17 of 18 papers (these: 2 times)|5–8 M|"Explain the closure properties": Aug 2025]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>"Closed under union" means: if two languages are regular, their union is <b>also</b> regular. To prove it, build an RE or a DFA for the result.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">about 1–2 marks each</span></div>
+<p>Let L and M be regular languages. Then L = L(R) and M = L(S) for some REs R and S.</p>
+<ul><li><b>Union:</b> R + S is an RE, and L(R + S) = L ∪ M. So L ∪ M is regular. [[1M]]</li>
+<li><b>Concatenation:</b> RS is an RE, and L(RS) = LM. So LM is regular. [[1M]]</li>
+<li><b>Star:</b> R* is an RE, and L(R*) = L*. So L* is regular. [[1M]]</li>
+<li><b>Complement:</b> let A = (Q, Σ, δ, q₀, F) be a DFA for L. Let B = (Q, Σ, δ, q₀, <b>Q − F</b>). A string w is accepted by B exactly when δ̂(q₀, w) is not in F, which means w ∉ L. So B accepts Σ* − L, and it is regular. [[2M]]</li>
+<li><b>Difference:</b> L − M = L ∩ (complement of M). Regular languages are closed under complement and intersection (Q31b), so L − M is regular. [[1M]]</li></ul>
+{{comp_pair}}</div>
+
+[[Q 31b|s|Closure under intersection (product DFA)|Asked 6 times|6–8 M|Closure proofs: 17 of 18 papers]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Run both DFAs <b>at the same time</b>. A state of the new machine is a pair: (where the first DFA is, where the second DFA is). Accept only if <b>both</b> accept.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Theorem.</b> If L and M are regular languages, then so is L ∩ M. [[1M]]</p>
+<p><b>Proof.</b> Let $A_L = (Q_L, \Sigma, \delta_L, q_L, F_L)$ and $A_M = (Q_M, \Sigma, \delta_M, q_M, F_M)$ be DFAs for L and M. [[1M]] Build the product DFA</p>
+<p class="center">$A = (Q_L \times Q_M,\ \Sigma,\ \delta,\ (q_L, q_M),\ F_L \times F_M)$</p>
+<p>where $\delta((p, q), a) = (\delta_L(p, a),\ \delta_M(q, a))$. [[2M]]</p>
+<p>By induction on |w|, $\dhat((q_L, q_M), w) = (\dhat_L(q_L, w),\ \dhat_M(q_M, w))$. [[1M]]</p>
+<p>A accepts w if and only if this pair is in $F_L \times F_M$. That happens if and only if both $A_L$ and $A_M$ accept w. So L(A) = L ∩ M, and L ∩ M is regular. ∎ [[1M]]</p>
+<div class="keep"><p><b>Example:</b> strings with at least one 0 <b>and</b> at least one 1. [[2M]]</p>{{prod_parts}}</div>
+<div class="row"><div>{{prod_dfa}}</div><div class="auto">{{prod_table}}</div></div></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>Short proof, if it carries only 2 marks</div><p>By De Morgan, L ∩ M is the complement of (complement of L ∪ complement of M). Regular languages are closed under complement and union, so L ∩ M is regular.</p></div>
+
+[[Q !32|s|Closure under reversal|Asked 5 times|5–6 M|Closure proofs: 17 of 18 papers]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Lᴿ has every string of L written backwards. Take the machine for L, <b>turn every arrow around</b>, and swap the start and final states. Now it reads the strings backwards.</p></div>
+{{rev_pair}}
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Theorem.</b> If L is regular, then so is Lᴿ = {wᴿ | w ∈ L}. [[1M]]</p>
+<p><b>Proof.</b> Let L = L(E) for a regular expression E. We show by structural induction that there is an RE Eᴿ with L(Eᴿ) = (L(E))ᴿ.</p>
+<p><b class="c-def">Basis:</b> if E is ε, ∅ or a single symbol a, then Eᴿ = E, because reversing {ε}, ∅ or {a} changes nothing. [[1M]]</p>
+<p><b class="c-def">Induction:</b> there are three cases. [[3M]]</p>
+<ul><li><b>E = E₁ + E₂:</b> Eᴿ = E₁ᴿ + E₂ᴿ. Reversing a union means reversing each part.</li>
+<li><b>E = E₁E₂:</b> Eᴿ = E₂ᴿE₁ᴿ. The order changes, because (w₁w₂)ᴿ = w₂ᴿw₁ᴿ.</li>
+<li><b>E = E₁*:</b> Eᴿ = (E₁ᴿ)*. If w = w₁w₂…wₙ, then wᴿ = wₙᴿ…w₂ᴿw₁ᴿ, and each piece is in L(E₁ᴿ).</li></ul>
+<p>So Lᴿ has a regular expression, and it is regular. ∎ [[1M]]</p>
+<p><b>Example:</b> L = L((0 + 1)0*). Then Lᴿ = L(0*(0 + 1)).</p></div>
+
+[[Q 33|n|Closure under homomorphism|Asked 3 times|5–6 M|Definition + proof + example]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A homomorphism is find-and-replace: each letter is replaced by a fixed string.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Definition.</b> A homomorphism h replaces each symbol a by a string h(a). For w = a₁a₂…aₙ, h(w) = h(a₁)h(a₂)…h(aₙ), and h(L) = {h(w) | w ∈ L}. [[1M]]</p>
+<p><b>Example:</b> h(0) = ab, h(1) = ε. Then h(0011) = abab. If L = L(10*1), then h(L) = L((ab)*). [[1M]]</p>
+<p><b>Theorem.</b> If L is regular, then h(L) is regular.</p>
+<p><b>Proof.</b> Let L = L(R). Let h(R) be the RE formed by replacing each symbol a in R by h(a). We show L(h(R)) = h(L(R)) by structural induction. [[1M]]</p>
+<ul><li><b class="c-def">Basis:</b> for ε and ∅, h changes nothing. For R = a, L(h(a)) = {h(a)} = h({a}). [[1M]]</li>
+<li><b class="c-def">Induction:</b> for R = E + F, h(R) = h(E) + h(F), so L(h(R)) = h(L(E)) ∪ h(L(F)) = h(L(E) ∪ L(F)) = h(L(R)). Concatenation and star work in the same way. [[1M]]</li></ul>
+<p>So h(L) has the regular expression h(R), and it is regular. ∎ [[1M]]</p></div>
+
+[[Q 34|n|Closure under inverse homomorphism|Not in the PYQ list|5–6 M|Do this only if everything else is done]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p><b>Definition.</b> h⁻¹(L) = {w | h(w) ∈ L}: all strings whose replacement is in L. [[1M]]</p>
+<p><b>Theorem.</b> If L is regular, then h⁻¹(L) is regular.</p>
+<p><b>Proof.</b> Let A = (Q, T, δ, q₀, F) be a DFA for L. Build a DFA B = (Q, Σ, γ, q₀, F) with <b>$\gamma(q, a) = \dhat(q, h(a))$</b>. So when B reads a, it moves as A would on the whole string h(a). [[2M]]</p>
+<p>By induction on |w|, $\hat{\gamma}(q_0, w) = \dhat(q_0, h(w))$. So B accepts w if and only if A accepts h(w), which means w ∈ h⁻¹(L). ∎ [[1M]]</p>
+<p><b>Example:</b> L = L((00 + 1)*), h(a) = 01, h(b) = 10. Then h⁻¹(L) = L((ba)*). [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART F · EQUIVALENCE AND MINIMIZATION</div>
+
+[[Q 35|n|Are two DFAs equivalent?|In the syllabus; not in the PYQ list|5–6 M|The same idea as minimization]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Run both DFAs together, starting from the pair of start states. If you ever get one final state with one non-final state, they are <b>not</b> equivalent. If that never happens, they are.</p></div>
+{{eq_pair}}
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<table class="grid c"><thead><tr><th>Pair</th><th>On 0</th><th>On 1</th><th>Same type?</th></tr></thead><tbody>
+<tr><td>(A, C)</td><td>(A, D) <span class="newb">NEW</span></td><td>(B, E) <span class="newb">NEW</span></td><td>both final ✓</td></tr>
+<tr><td>(A, D)</td><td>(A, D)</td><td>(B, E)</td><td>both final ✓</td></tr>
+<tr><td>(B, E)</td><td>(A, C)</td><td>(B, E)</td><td>both non-final ✓</td></tr></tbody></table>
+<p>Pair table [[3M]] No pair mixes final and non-final [[1M]] So the two DFAs are <b>equivalent</b>. [[1M]]</p></div>
+
+[[Q !36|n|Minimization by the partition method|Minimization: 17 of 18 papers|6–8 M|Another way to do Q38; the papers name table filling]]
+<p>Start with two groups: non-final and final. Split a group whenever its states go to different groups. Stop when nothing splits.</p>
+<div class="keep">{{c10_ex1_dfa}}{{c10_ex1_pi}}
+<p>A and C stay together, so join them: 5 states become <b>4</b>.</p></div>
+<div class="row"><div>{{c10_ex1_min}}</div><div class="auto">{{c10_ex1_mintable}}</div></div>
+
+[[Q !37|g|Table-filling method: easy one first|Minimization: 17 of 18 papers|6–8 M|This is example 1 in your class notes]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Compare every <b>pair</b> of states and put × if they behave differently. Pairs left empty are twins, so join them into one state.</p></div>
+<ol class="steps"><li><b>Remove</b> states you can't reach from the start.</li><li><b>Round 0 (×<sub>0</sub>):</b> put × on every pair with one final and one non-final state.</li><li><b>Next rounds (×<sub>1</sub>, ×<sub>2</sub>, …):</b> for each empty pair (p, q), check where they go on each symbol. If they go to a pair that has ×, put × here too.</li><li><b>Stop</b> when a round adds nothing. Join the pairs still empty (≡) and draw the new DFA.</li></ol>
+<div class="ans split pb"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<div class="row"><div class="auto">{{mtable m37}}</div><div class="auto">{{mtf m37}}</div></div>
+<p>All states can be reached. [[1M]] Marking: [[4M]]</p>{{mrounds m37}}
+<p>Round 2 adds nothing. The empty pairs are (q<sub>1</sub>, q<sub>2</sub>), (q<sub>1</sub>, q<sub>3</sub>) and (q<sub>2</sub>, q<sub>3</sub>). So the states are <b>{q<sub>0</sub>}, {q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>}, {q<sub>4</sub>}</b>. [[1M]]</p>
+<div class="keep"><p>Minimized DFA with 3 states: [[2M]]</p><div class="row"><div>{{mmin m37}}</div><div class="auto">{{mmintable m37}}</div></div></div></div>
+
+[[Q !38|s|Table filling: the favourite PYQ (q₀ to q₆)|17 of 18 papers|8–10 M|This exact table: 2018 · 2023 · Mar 2025 · your CIE-1]]
+<div class="q0"><b>Question.</b> Minimize this DFA using the table-filling algorithm.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<div class="row"><div class="auto">{{mtable m38}}</div><div class="auto">{{mtf m38}}</div></div>
+<p>All 7 states can be reached. Final states: q<sub>1</sub>, q<sub>2</sub>, q<sub>3</sub>, q<sub>4</sub>. [[1M]] Marking: [[5M]]</p>{{mrounds m38}}
+<p>The next round adds nothing. Pairs left: (q<sub>1</sub>, q<sub>3</sub>), (q<sub>2</sub>, q<sub>4</sub>), (q<sub>5</sub>, q<sub>6</sub>). [[1M]]</p>
+<div class="box key"><p>Answer: <b>{q<sub>0</sub>}, {q<sub>1</sub>, q<sub>3</sub>}, {q<sub>2</sub>, q<sub>4</sub>}, {q<sub>5</sub>, q<sub>6</sub>}</b>, so 7 states become <b>4</b>.</p></div>
+<div class="keep"><p>Minimized DFA: [[3M]]</p><div class="row"><div>{{mmin m38}}</div><div class="auto">{{mmintable m38}}</div></div></div></div>
+
+[[Q !38b|n|Table filling: another repeated PYQ|17 of 18 papers|7–8 M|This exact table: 2020 · 2021 · 2022]]
+<div class="q0"><b>Question.</b> Minimize this DFA using the table-filling algorithm.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<div class="row"><div class="auto">{{mtable m38b}}</div><div class="auto">{{mtf m38b}}</div></div>
+<p><b>Step 1: remove unreachable states.</b> From q<sub>0</sub> you can reach only q<sub>1</sub>, q<sub>5</sub> and q<sub>3</sub>. So remove <b>q<sub>2</sub> and q<sub>4</sub></b>. [[2M]]</p>
+<p><b>Step 2: marking</b> [[3M]]</p>{{mrounds m38b}}
+<p>Check (q<sub>0</sub>, q<sub>1</sub>): on a they go to (q<sub>1</sub>, q<sub>0</sub>), the same pair. On b they go to (q<sub>5</sub>, q<sub>3</sub>), which is empty. So it stays empty. (q<sub>3</sub>, q<sub>5</sub>) both go to q<sub>5</sub>, so it stays empty too.</p>
+<div class="box key"><p>Answer: <b>{q<sub>0</sub>, q<sub>1</sub>}, {q<sub>3</sub>, q<sub>5</sub>}</b>, so 6 states become <b>2</b>. [[1M]]</p></div>
+<div class="keep"><p>Minimized DFA: [[2M]]</p><div class="row"><div>{{mmin m38b}}</div><div class="auto">{{mmintable m38b}}</div></div></div></div>
+
+[[Q 39|n|Applications of regular expressions|In the syllabus; not in the PYQ list|5 M|This is the "Extra" in your prompt list]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<ol><li><b>Text search:</b> UNIX tools such as grep find lines that match a pattern. [[1M]]</li><li><b>Lexical analysis:</b> compilers use REs to describe tokens. An identifier is letter(letter + digit)*. Tools such as Lex turn these REs into a DFA. [[2M]]</li><li><b>Input validation:</b> checking emails, phone numbers, PIN codes and passwords in forms. [[1M]]</li><li><b>Web and data extraction:</b> finding addresses, dates or prices in web pages. [[1M]]</li></ol></div>
+
+<h2>PYQ that needs its table</h2>
+<div class="box trap"><div class="bh"><span class="ico">⚠️</span>Not solved here</div><p>The <b>April 2021 minimization table</b> isn't in your hit list, only its answer: {q<sub>0</sub>, q<sub>2</sub>}, {q<sub>1</sub>}, {q<sub>3</sub>}, {q<sub>4</sub>}. Use the steps in Q37.</p></div>
+<h2>Last check</h2>
+<ul class="check"><li>I can write the REs for |v| = 2, odd number of 0's, and "no 101".</li><li>I know: new label = old label + (in)(loop)*(out).</li><li>I can get the even-even RE in Q29b.</li><li>I can state and prove the pumping lemma.</li><li>I can write the 5 steps for wwᴿ and ww.</li><li>I can prove closure under intersection and reversal.</li><li>I can minimize the q<sub>0</sub>–q<sub>6</sub> table and get 4 states.</li></ul>
+</section>
