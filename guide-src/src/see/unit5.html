@@ -1,0 +1,187 @@
+<section class="u">
+<div class="hero"><div class="ey">CS53 · FAFL · SEMESTER END EXAM</div><h1>Unit 5: Turing Machines</h1><p>Every question answered from zero, with diagrams and where each mark comes from.</p></div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Read this first</div>
+<ul>
+<li>The paper gives <b>Q9 or Q10</b> from this unit. You answer <b>one</b>, for <b>20 marks</b>, split into 2 or 3 parts.</li>
+<li>Do all <span class="bd g">🟢 LEARN FIRST</span> and <span class="bd s">⭐ TOP PYQ</span> questions, in order. Skip <span class="bd n">IF TIME</span> on the first round.</li>
+<li><b>"Asked"</b> counts come from your PYQ hit list (18 end-sem papers, 2017–2025).</li>
+<li><span class="mk">2M</span> shows where the marks come from. These are <b>likely splits</b>, not the college's official scheme.</li></ul></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>A likely 20-mark question</div>
+<p><b>Design a TM</b> (6–12 M) + <b>multiplication with a subroutine</b> (8–12 M), or a TM + theory (4–8 M). If you can do Q64, Q67, Q68, Q71b and Q72, you can score well here.</p></div>
+<h3>How to read a TM table</h3>
+<table class="grid"><tbody>
+<tr><td><b>(q₁, X, R)</b> in row q₀, column a</td><td>In state q₀, reading a: go to q₁, write X, move right.</td></tr>
+<tr><td><b>a / X, R</b> on an arrow</td><td>Read a, write X, move right.</td></tr>
+<tr><td><b>B</b></td><td>Blank cell. The tape has endless blanks on both sides.</td></tr>
+<tr><td><b>–</b></td><td>No move. The TM stops and rejects.</td></tr>
+<tr><td><b>X q₁ a b</b> (an ID)</td><td>The tape holds X a b. The state is q₁, and the head is on the symbol just <b>after</b> the state.</td></tr></tbody></table>
+
+<h2 class="pb">What's inside</h2>
+<!--LIST-->
+</section>
+
+<section class="u"><div class="part">PART A · WHAT IS A TURING MACHINE?</div>
+
+[[Q 63|g|Turing machine: the idea|Definition: 4 of 18 papers + CIE-2, Dec 2026|3–4 M|Read this before any machine]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Imagine a person with a pencil, an eraser and an endless strip of paper. They look at one box at a time, can change what's written there, and move one box left or right. That's a Turing machine. It can do anything a computer can do.</p></div>
+{{u5_tm_model}}
+<table class="cmp"><thead><tr><th class="h0">Point</th><th class="h1">FA</th><th class="h2">PDA</th><th class="h3">TM</th></tr></thead><tbody>
+<tr><th>Memory</th><td>Only states</td><td>States + stack</td><td>States + endless tape</td></tr><tr><th>Head</th><td>Moves right, reads</td><td>Moves right, reads</td><td>Moves both ways, reads and <b>writes</b></td></tr><tr><th>Accepts</th><td>Regular languages</td><td>Context-free languages</td><td>Recursively enumerable languages</td></tr><tr><th>Can do aⁿbⁿcⁿ?</th><td>No</td><td>No</td><td><b>Yes</b></td></tr></tbody></table>
+
+[[Q !64|s|Define a TM and explain its working with a neat diagram|4 of 18 papers + CIE-2, Dec 2026|5 M|An easy 5 marks: learn it by heart]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>A <b>Turing machine</b> is a 7-tuple <b>M = (Q, Σ, Γ, δ, q₀, B, F)</b>, where: [[2M]]</p>
+<ul><li><b>Q:</b> finite set of states</li><li><b>Σ:</b> input symbols</li><li><b>Γ:</b> tape symbols, with Σ ⊂ Γ</li><li><b>δ:</b> transition function. δ(q, X) = (p, Y, D), where D is L or R</li><li><b>q₀:</b> start state</li><li><b>B:</b> blank symbol, in Γ but not in Σ</li><li><b>F ⊆ Q:</b> final states</li></ul>
+<div class="keep"><p><b>Diagram:</b> [[1M]]</p>{{u5_tm_model}}</div>
+<p><b>Working:</b> [[2M]]</p><ol><li>At the start, the input is on the tape, all other cells are blank, the state is q₀, and the head is on the first input symbol.</li><li>In one move the TM reads the symbol X under the head. If δ(q, X) = (p, Y, D), it writes Y in place of X, goes to state p, and moves the head one cell left or right.</li><li>If it enters a final state, it <b>accepts</b>.</li><li>If δ(q, X) is not defined, it <b>halts</b> without accepting. It can also run for ever.</li></ol></div>
+
+[[Q 65|g|Instantaneous description (ID), and how it changes|2 papers: 2017 · 2018|4–5 M|You need IDs in every design question]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>An <b>ID</b> shows the whole situation at one moment. We write it as <b>X₁X₂…Xᵢ₋₁ q XᵢXᵢ₊₁…Xₙ</b>, where q is the state, X₁…Xₙ is the tape between the leftmost and rightmost non-blank symbols, and the head is on Xᵢ, just after q. [[2M]]</p>
+<ul><li><b>Left move:</b> if δ(q, Xᵢ) = (p, Y, L), then<br>X₁…Xᵢ₋₁ q Xᵢ…Xₙ ⊢ X₁…Xᵢ₋₂ <b>p Xᵢ₋₁ Y</b> Xᵢ₊₁…Xₙ [[1M]]</li>
+<li><b>Right move:</b> if δ(q, Xᵢ) = (p, Y, R), then<br>X₁…Xᵢ₋₁ q Xᵢ…Xₙ ⊢ X₁…Xᵢ₋₁ <b>Y p</b> Xᵢ₊₁…Xₙ [[1M]]</li></ul>
+<p><b>Example:</b> the tape is aab, with the head on the second a: <b>a q₁ a b</b>. If δ(q₁, a) = (q₂, X, R), the next ID is <b>a X q₂ b</b>. If δ(q₁, a) = (q₂, X, L), it is <b>q₂ a X b</b>. [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART B · DESIGN A TURING MACHINE</div>
+
+[[Q 65b|n|Easy machines: ends in 101, ends in 011, odd length|TM design: 16 of 18 papers|6–8 M|101: 2017 · 2019 &nbsp;·&nbsp; 011: 2024 &nbsp;·&nbsp; odd length: 3 times]]
+<p>These are DFAs written as TMs: only move right, never change the tape, and accept when you reach B in the right state.</p>
+<h3>Binary strings ending in 101</h3>{{tdg e101}}{{tt e101}}<div class="keep"><p>IDs for 0101:</p>{{ids e101 0101 2}}</div>
+<div class="keep"><h3>Binary strings ending in 011</h3>{{tt e011}}</div>
+<div class="keep"><h3>Odd-length strings over {a, b, c}</h3><div class="row"><div>{{tdg odd}}</div><div class="auto">{{tt odd}}</div></div><p>q₀ = even length so far, q₁ = odd length so far.</p></div>
+
+[[Q !66|g|TM for aⁿbⁿ|16 of 18 papers|6–8 M|Your CIE-2, 2025, with IDs for aaabbb]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Cross off one a (write X), then find one b and cross it off (write Y). Go back and repeat. If everything is crossed off at the same time, the counts are equal.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Idea:</b> [[1M]] q₀ crosses off an a. q₁ goes right to the first b and crosses it off. q₂ comes back to the last X. When no a is left, q₃ checks that only Y's remain. q₄ accepts.</p>
+<p>M = ({q₀, …, q₄}, {a, b}, {a, b, X, Y, B}, δ, q₀, B, {q₄}) [[3M]]</p>{{u5_ab_table}}
+<div class="keep"><p><b>Transition diagram:</b> [[2M]]</p>{{u5_ab_diag}}</div>
+<div class="keep"><p><b>IDs for aaabbb:</b> [[2M]]</p>{{u5_ab_ids}}</div></div>
+
+[[Q !67|s|TM for aⁿbⁿcⁿ|16 of 18 papers|10–12 M|2019 · 2022 · 2023 · Aug 2025 (12 M, trace aabbcc)]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>The same idea as aⁿbⁿ, with three letters. In each round, cross off one a (X), one b (Y) and one c (Z). Then go back for the next a.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">12 marks</span></div>
+<p><b>Idea:</b> [[2M]]</p><ul><li><b>q₀:</b> change an a to X.</li><li><b>q₁:</b> go right over a's and Y's. Change the first b to Y.</li><li><b>q₂:</b> go right over b's and Z's. Change the first c to Z.</li><li><b>q₃:</b> go left to the last X, then one step right, and repeat.</li><li><b>q₄:</b> no a is left. Check that only Y's and Z's remain, then accept in q₅.</li></ul>
+<p>M = ({q₀, …, q₅}, {a, b, c}, {a, b, c, X, Y, Z, B}, δ, q₀, B, {q₅}) [[4M]]</p>{{u5_abc_table}}
+<div class="keep"><p><b>IDs for aabbcc:</b> [[3M]]</p>{{abc_ids3}}</div>
+<div class="keep"><p><b>Transition diagram:</b> [[3M]]</p>{{u5_abc_diag}}</div></div>
+
+[[Q !68|s|TM for palindromes|16 of 18 papers|10–12 M|2018 · 2018 · 2020 · 2023 · Aug 2025 &nbsp;·&nbsp; even palindromes: your CIE-2, Dec 2026]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Erase the first symbol and remember it <b>in the state</b>. Run to the right end and check that the last symbol is the same. Erase it too. Come back and repeat. If nothing is left, it is a palindrome.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this: even palindromes over {0, 1} <span class="r">12 marks</span></div>
+<p><b>Idea:</b> [[2M]]</p><ul><li><b>q₀:</b> erase the first symbol. Go to q₁ if it was 0, and to q₂ if it was 1. If the tape is empty, accept.</li><li><b>q₁, q₂:</b> go right to the end.</li><li><b>q₃:</b> the last symbol must be 0. <b>q₄:</b> the last symbol must be 1. Erase it.</li><li><b>q₅:</b> go back to the left end.</li></ul>
+<p><b>Table:</b> q₆ is the final state. [[4M]]</p>{{tt pale}}
+<div class="keep"><p><b>IDs for 0110:</b> [[3M]]</p>{{ids pale 0110 3}}</div>
+<div class="keep"><p><b>Transition diagram:</b> [[3M]]</p>{{tdg pale}}</div></div>
+<div class="ans split"><div class="ah">✍️ If they ask for ALL palindromes (even and odd length)</div>
+<p>Add two moves: <b>δ(q₃, B) = (q₆, B, R)</b> and <b>δ(q₄, B) = (q₆, B, R)</b>. In an odd palindrome, the middle symbol is erased last and has no partner, so finding a blank there means accept.</p>{{tt pal}}
+<div class="keep"><p><b>IDs for 010:</b></p>{{ids pal 010 3}}</div></div>
+
+[[Q !67c|n|TM for equal number of a's and b's|16 of 18 papers|8–10 M|2021 · Mar 2025, trace abab]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p><b>Idea:</b> q₀ finds the first letter that isn't crossed off and crosses it off with X. If it was a, q₁ looks for a b. If it was b, q₂ looks for an a. Cross that off too, then q₃ goes back to the left end. If only X's remain, accept. [[2M]]</p>
+<p><b>Table:</b> [[3M]]</p>{{tt eq}}<div class="keep"><p><b>Diagram:</b> [[2M]]</p>{{tdg eq}}</div>
+<div class="keep"><p><b>IDs for abab:</b> [[3M]]</p>{{ids eq abab 3}}</div></div>
+
+[[Q !67b|n|TM for aⁿb²ⁿ|16 of 18 papers|8–10 M|2017 · 2021, trace aabbbb]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p><b>Idea:</b> for each a (X), cross off <b>two</b> b's (Y, Y). q₁ finds the first b, and q₂ crosses off the one right after it. q₃ goes back. [[2M]]</p>
+<p><b>Table:</b> [[3M]]</p>{{tt a2b}}<div class="keep"><p><b>Diagram:</b> [[2M]]</p>{{tdg a2b}}</div>
+<div class="keep"><p><b>IDs for aabbbb:</b> [[3M]]</p>{{ids a2b aabbbb 3}}</div></div>
+
+[[Q !67d|n|TM: three languages asked once each|16 of 18 papers|8–10 M|Do these last]]
+<h3>1. 0ⁿ1ᵐ with n ≥ m ≥ 1</h3><p>Match each 0 (X) with a 1 (Y). If the 1's run out first or both finish together, accept. If a 1 is left over, reject.</p>{{tt nm}}
+<div class="keep"><h3>2. aⁿ⁺²b²ⁿ, n ≥ 0</h3><p>Cross off two extra a's first (q₀, q₁). Then do the aⁿb²ⁿ machine.</p>{{tt a2n}}</div>
+<div class="keep"><h3>3. 0ⁿ1ᵐ0ⁿ1ᵐ, n, m ≥ 1</h3><p>First match the 0's of block 1 (X) with the 0's of block 3 (Y), using q₀ to q₄. Then match the 1's of block 2 with the 1's of block 4 (both Z), using q₅ to q₉. q₁₀ checks that nothing is left.</p>{{tt nmnm}}</div>
+</section>
+
+<section class="u"><div class="part">PART C · SUBROUTINES AND ARITHMETIC</div>
+
+[[Q 71|g|What is a TM subroutine?|Asked with Q71b, 5 times|2–3 M|The first part of the multiplication question]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">3 marks</span></div>
+<p>A <b>TM subroutine</b> is a set of states that does one useful job. It has its own <b>start state</b>, and a <b>return state</b> that has no moves of its own. [[1M]] To <b>call</b> it, the main TM enters its start state. When the job is done, it stops in the return state, and the main TM continues from there. [[1M]] If it has to be called from several places, make a separate copy of its states for each call, so that each copy returns to the right place. [[1M]]</p></div>
+
+[[Q 71b|s|TM for multiplication using a subroutine|11 of 18 papers|10–12 M|Word for word 5 times: 2022 · 2022 · 2023 · 2023 · Aug 2025 &nbsp;·&nbsp; moves for 0010001: 2020 · 2021 · 2022 · 2023]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>m × n means "write n, m times". The input is 0ᵐ10ⁿ1. For each 0 in the first block, erase it and <b>copy</b> the block of n zeros to the end of the tape. After m copies, the end has m × n zeros. Then erase everything else.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">12 marks</span></div>
+<p><b>Subroutine:</b> definition as in Q71. [[2M]]</p>
+<p><b>Strategy:</b> [[2M]]</p><ol><li>The tape starts with 0ᵐ10ⁿ1. At any time it looks like 0ⁱ10ⁿ10ᵏⁿ.</li><li>In one round, change one 0 of the first group to B, and add n 0's to the last group. This gives 0ⁱ⁻¹10ⁿ10⁽ᵏ⁺¹⁾ⁿ.</li><li>After m rounds, the first group is all blank and the last group is 0ᵐⁿ.</li><li>Change the leading 10ⁿ1 to blanks. The answer 0ᵐⁿ is left.</li></ol>
+<div class="keep"><p><b>Subroutine Copy:</b> copies n 0's to the end. It marks each 0 as X, writes a 0 at the end, and comes back. At the end it changes the X's back to 0's. [[3M]]</p>{{mul_copy}}</div>
+<div class="keep"><p><b>Main TM:</b> [[3M]]</p>{{mul_main}}</div>
+<ul><li><b>q₀, q₆:</b> erase one 0 of the first group, and go to the second group.</li><li><b>q₁ to q₅:</b> the Copy subroutine.</li><li><b>q₇, q₈, q₉:</b> go back. If a 0 is left in the first group, go to its start (q₉) and repeat. If not (q₈ sees B), finish.</li><li><b>q₁₀, q₁₁, q₁₂:</b> erase 10ⁿ1 and stop.</li></ul>
+<div class="keep"><p><b>Full transition table:</b></p>{{tt mul}}</div>
+<div class="keep"><p><b>Moves for 0010001 (2 × 3):</b> main steps only, ⊢* means many moves. [[2M]]</p>{{key_ids mul 0010001 q0 q1 q5 q10 q12}}<p>The final tape has <b>000000</b>, which is 6 = 2 × 3. ✓</p></div></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>If time is short in the exam</div><p>Write the strategy, draw both diagrams, and show the tape at the end of each round: 0010001 → 0 1 000 1 000 → 1 000 1 000000 → 000000.</p></div>
+
+[[Q !71c|n|TM for monus (proper subtraction)|2 papers: 2022 · 2023|8–10 M|Trace 2 − 4]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Monus: m − n if m is bigger, otherwise 0. The input is 0ᵐ10ⁿ. Cancel one 0 on the left with one 0 on the right, again and again.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks</span></div>
+<p><b>Idea:</b> [[2M]] q₀ erases a 0 on the left. q₁ goes right to the 1. q₂ changes the next 0 to 1. q₃ goes back. It ends in one of two ways:</p>
+<ul><li><b>No 0 left on the right</b> (q₂ sees B): m &gt; n. q₄ erases the 1's and puts back one 0, because one extra 0 was erased.</li><li><b>No 0 left on the left</b> (q₀ sees 1): m ≤ n. q₅ erases everything, so the answer is 0.</li></ul>
+<p><b>Table:</b> [[3M]]</p>{{tt mon}}<div class="keep"><p><b>Diagram:</b> [[2M]]</p>{{tdg mon}}</div>
+<div class="keep"><p><b>IDs for 2 − 4 (input 0010000):</b> [[3M]]</p>{{ids mon 0010000 3}}<p>The tape is blank at the end, so 2 ∸ 4 = <b>0</b>. ✓</p></div></div>
+</section>
+
+<section class="u"><div class="part">PART D · PROGRAMMING TECHNIQUES</div>
+
+[[Q 69|n|Programming techniques: storage in the state, multiple tracks, subroutines|2 papers: 2021 · Mar 2025|6–8 M|This also covers Q70 of your prompt list]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>1. Storage in the state.</b> The state can remember a symbol as well as a position. We write it as a pair [q, A], where q is the control part and A is the stored symbol. [[1M]]</p>
+<p><b>Example:</b> accept 01* + 10* (the first symbol never appears again). [[2M]]</p><ul><li>δ([q₀, B], a) = ([q₁, a], a, R): remember the first symbol a (0 or 1).</li><li>δ([q₁, a], b) = ([q₁, a], b, R), where b is the other symbol: keep moving right.</li><li>δ([q₁, a], B) = ([q₁, B], B, R): accept in [q₁, B].</li></ul><p>If the first symbol appears again, there is no move, so it rejects.</p>
+<div class="keep"><p><b>2. Multiple tracks.</b> Think of the tape as having several rows. Each cell then holds one symbol for each track, such as [X, Y, Z]. It is still one tape and one head. A common use is one track for data and another for check marks ✓. [[1M]] Example: for wcw, tick off each symbol on track 2 after it is matched, so the data on track 1 is not lost. [[1M]]</p>{{u5_v_multitrack}}</div>
+<p><b>3. Subroutines.</b> A set of states that does one job, with a start state and a return state (Q71). [[1M]] Example: Copy, used in multiplication (Q71b). [[1M]]</p>
+<p>None of these gives the TM more power. They only make it easier to design. [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART E · TYPES OF TURING MACHINES</div>
+
+[[Q 72|s|Multitape TM, and one-tape ≡ multitape|TM variants: 8 of 18 papers|8–10 M|With proof: 2017 · 2018 · 2021 &nbsp;·&nbsp; short note: 2023 · Aug 2025]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A multitape TM has several strips of paper, each with its own head. It is more comfortable, but <b>not more powerful</b>. One tape can hold all the strips as separate tracks, with a mark showing where each head is.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">10 marks: short note 4, proof 6</span></div>
+<div class="keep"><p><b>Multitape TM.</b> It has one finite control and k tapes, and each tape has its own head. [[1M]]</p>{{u5_v_multitape}}<p>Diagram [[1M]]</p></div>
+<p>At the start, the input is on tape 1, all other cells are blank, and the first head is at the left end of the input. In one move, depending on the state and the k symbols under the heads, it: [[2M]]</p><ul><li>goes to a new state</li><li>writes a symbol on each tape</li><li>moves each head on its own: left, right or stay (S)</li></ul>
+<p><b>Theorem.</b> Every language accepted by a multitape TM is accepted by a one-tape TM. [[1M]]</p>
+<p><b>Proof.</b> Let M have k tapes. Build a one-tape TM N whose tape has <b>2k tracks</b>. For each tape of M, one track holds its contents, and the next track holds a marker showing where that head is. [[2M]]</p>{{onetape}}
+<p>To simulate one move of M, N does this: [[2M]]</p><ol><li>Goes from the leftmost marker to the rightmost one, and stores in its state the k symbols under the markers. It also counts how many markers it has seen, so it never gets lost.</li><li>Now N knows M's state and all k symbols, so it knows M's next move.</li><li>Goes back over the markers, changes the k symbols, and moves each marker left or right.</li><li>Stores M's new state in its own state.</li></ol>
+<p>N accepts whenever M accepts. So L(N) = L(M). A one-tape TM is itself a multitape TM with k = 1, so the two are <b>equivalent</b>. ∎ [[1M]]</p></div>
+
+[[Q 73|n|Nondeterministic TM, and how a DTM simulates it|Part of TM variants: 8 of 18 papers|6–8 M|Q73 and Q74 of your prompt list]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">7 marks</span></div>
+<p>In a <b>nondeterministic TM</b> (NTM), δ(q, X) is a <b>set</b> of choices: {(q₁, Y₁, D₁), (q₂, Y₂, D₂), …}. It accepts w if <b>at least one</b> sequence of choices reaches a final state. [[2M]]</p>{{u5_v_ntm}}
+<p><b>Theorem.</b> For every NTM M<sub>N</sub> there is a deterministic TM M<sub>D</sub> with L(M<sub>N</sub>) = L(M<sub>D</sub>). [[1M]]</p>
+<p><b>Proof idea:</b> M<sub>D</sub> keeps a <b>queue of IDs</b> on its tape, and starts with the first ID of M<sub>N</sub>. [[1M]]</p><ol><li>Take the ID at the front. If its state is final, accept.</li><li>If not, write all the IDs that can come next at the end of the queue, one for each choice.</li><li>Go to the next ID, and repeat. [[2M]]</li></ol>
+<p>This is a <b>breadth-first search</b>, so if M<sub>N</sub> can accept in some number of moves, M<sub>D</sub> will find it. So both accept the same language. M<sub>D</sub> can be much slower. ∎ [[1M]]</p></div>
+
+[[Q !76|n|Variations of TM, and restricted TMs|8 of 18 papers|8 M|Variations: 2024 (8 M) &nbsp;·&nbsp; restricted: 2017 · 2019 &nbsp;·&nbsp; the "Extra" in your prompt list]]
+<div class="box key"><div class="bh"><span class="ico">✅</span>One line that always earns a mark</div><p>All these types accept the <b>same languages</b> as the basic TM. They only make it easier or faster.</p></div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks: about 1–2 for each type</span></div>
+<p><b>1. Multitape TM:</b> k tapes, each with its own head. One tape with 2k tracks can simulate it (Q72).</p>
+<p><b>2. Nondeterministic TM:</b> many choices at each step. A DTM simulates it with a queue of IDs (Q73).</p>
+<div class="keep"><p><b>3. Multitrack TM:</b> one tape divided into rows, with one head that reads a whole column. A column is just one symbol of a bigger alphabet.</p>{{u5_v_multitrack}}</div>
+<div class="keep"><p><b>4. Two-way infinite tape TM:</b> the tape has no end on either side. A one-way tape simulates it with 2 tracks: right half on top, left half below.</p>{{u5_v_twoway}}</div>
+<div class="keep"><p><b>5. Multidimensional TM:</b> the tape is a grid, and the head also moves up and down. A basic TM stores the rows one after another, with a marker between them.</p>{{u5_v_2d}}</div>
+<div class="keep"><p><b>6. Multihead TM:</b> one tape with several heads. A basic TM marks each head's place on an extra track.</p>{{u5_v_multihead}}</div>
+<div class="keep"><p><b>7. Offline TM:</b> the input tape can only be read. All the work is done on another tape. It is a kind of multitape TM.</p>{{u5_v_offline}}</div></div>
+<div class="keep"><div class="ans"><div class="ah">✍️ Restricted TMs <span class="r">6 marks: 2 each</span></div>
+<p>These have limits, but <b>still have the full power</b> of a TM:</p><ul><li><b>Semi-infinite tape:</b> the tape has a left end, and the head never goes left of it. It uses 2 tracks to act like a two-way tape. [[2M]]</li><li><b>Multistack machine:</b> a DPDA with several stacks. <b>Two stacks</b> are enough: one holds the tape to the left of the head, and the other holds the tape to the right. [[2M]]</li><li><b>Counter machine:</b> it stores only whole numbers (counters). It can add 1, subtract 1, and check for 0. <b>Two counters</b> are enough. [[2M]]</li></ul></div></div>
+</section>
+
+<section class="u"><div class="part">PART F · LANGUAGE, HALTING, UNDECIDABILITY</div>
+
+[[Q 75|n|Language of a TM, halting, and the blank-tape halting problem|5 of 18 papers|4–8 M|Blank-tape problem with diagram: 2021 · Mar 2025]]
+<div class="ans"><div class="ah">✍️ Language of a TM and halting <span class="r">4 marks</span></div>
+<p><b>Language:</b> L(M) = {w ∈ Σ* | q₀w ⊢* αpβ for some p ∈ F and some tape strings α, β}. These are the strings that take M to a final state. Such languages are called <b>recursively enumerable (RE)</b>. [[2M]]</p>
+<p><b>Halting:</b> a TM halts if it enters state q with symbol X under the head and δ(q, X) is not defined. We can always assume that a TM halts when it accepts. If it doesn't accept, it may halt or run for ever. If a TM halts on <b>every</b> input, its language is called <b>recursive (decidable)</b>, and it is an algorithm. [[2M]]</p></div>
+<div class="ans split"><div class="ah">✍️ Blank-tape halting problem <span class="r">6 marks</span></div>
+<p><b>Problem:</b> given a TM M, does M halt when it starts on a completely blank tape? [[1M]]</p>
+<p><b>Claim:</b> this problem is <b>undecidable</b>: no TM can answer it correctly for every M. [[1M]]</p>
+<p><b>Proof.</b> We use the fact that the <b>halting problem</b> ("does M halt on input w?") is undecidable. Assume that some TM D decides the blank-tape problem. Given any (M, w), build a new TM M<sub>w</sub> that: [[2M]]</p><ol><li>starts on a blank tape and writes w on it</li><li>goes back to the first symbol of w</li><li>then runs exactly like M</li></ol>{{bthp}}
+<p>M<sub>w</sub> halts on a blank tape if and only if M halts on w. So D's answer for M<sub>w</sub> would solve the halting problem for (M, w). That is impossible. So D cannot exist, and the blank-tape halting problem is undecidable. ∎ [[2M]]</p></div>
+
+[[Q 77|n|Low priority: PCP, recursive and RE languages|Often asked until Mar 2025|4–6 M|Not in your CS53 syllabus, and not in the Aug 2025 paper. Skim only]]
+<ul><li><b>Recursive language:</b> some TM accepts it and always halts. Also called decidable.</li><li><b>Recursively enumerable language:</b> some TM accepts it, but it may run for ever on strings that are not in the language.</li><li><b>Undecidable problem:</b> no TM can give the right yes/no answer for every input. Example: the halting problem.</li><li><b>Post Correspondence Problem (PCP):</b> given two lists of strings A = w₁, …, wₖ and B = x₁, …, xₖ, is there a sequence i₁, …, iₘ (m ≥ 1) with w<sub>i₁</sub>…w<sub>iₘ</sub> = x<sub>i₁</sub>…x<sub>iₘ</sub>? It is undecidable.<br>Example: A = (1, 10), B = (11, 0). The sequence 1, 2 works: 1·10 = 110 and 11·0 = 110.</li></ul>
+
+<h2>Last check</h2>
+<ul class="check"><li>I can write the 7-tuple and explain one move with the diagram.</li><li>I can write the aⁿbⁿcⁿ table and the IDs for aabbcc.</li><li>I can write the palindrome machine and know the two extra moves for odd length.</li><li>I can explain multiplication: erase one 0, copy n zeros, repeat.</li><li>I can prove one-tape ≡ multitape using 2k tracks.</li><li>I can explain why the blank-tape halting problem is undecidable.</li></ul>
+</section>

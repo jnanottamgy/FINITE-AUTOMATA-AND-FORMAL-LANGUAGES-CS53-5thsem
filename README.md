@@ -30,12 +30,16 @@ Notation follows Hopcroft, Motwani & Ullman, *Introduction to Automata Theory, L
 
 All 9 questions of the 2025 CIE-2 paper are solved in full. Every grammar, PDA, CNF conversion, pumping-lemma proof and Turing-machine simulation was computed and checked by a program.
 
-## 📙 SEE answer books (Units 1 to 3)
+## 📙 SEE answer books (Units 1 to 5)
 
 **[SEE/FAFL_SEE_Unit1_Answers.pdf](SEE/FAFL_SEE_Unit1_Answers.pdf)**: 36 pages in larger type. Every Unit 1 question answered from zero, with diagrams, how often it was asked, and a likely mark split. 🟢 = learn first, ⭐ = top PYQ.
 
 **[SEE/FAFL_SEE_Unit2_Answers.pdf](SEE/FAFL_SEE_Unit2_Answers.pdf)**: 33 pages, same format: regular expressions, state elimination, pumping lemma, closure proofs and minimization.
 
 **[SEE/FAFL_SEE_Unit3_Answers.pdf](SEE/FAFL_SEE_Unit3_Answers.pdf)**: 36 pages, same format: derivations, parse trees, CFGs, ambiguity, PDAs, and CFG ⇄ PDA.
+
+**[SEE/FAFL_SEE_Unit4_Answers.pdf](SEE/FAFL_SEE_Unit4_Answers.pdf)**: 25 pages, same format: ε, unit and useless productions, CNF, pumping lemma for CFLs, closure proofs and DPDA.
+
+**[SEE/FAFL_SEE_Unit5_Answers.pdf](SEE/FAFL_SEE_Unit5_Answers.pdf)**: 32 pages, same format: Turing machines, multiplication with a subroutine, multitape and other variants, halting.
 
 The sources for rebuilding the PDFs are in [`guide-src/`](guide-src/).

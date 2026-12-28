@@ -1,0 +1,216 @@
+<section class="u">
+<div class="hero"><div class="ey">CS53 · FAFL · SEMESTER END EXAM</div><h1>Unit 4: CNF, Pumping Lemma, DPDA</h1><p>Every question answered from zero, with diagrams and where each mark comes from.</p></div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>Read this first</div>
+<ul>
+<li>The paper gives <b>Q7 or Q8</b> from this unit. You answer <b>one</b>, for <b>20 marks</b>, split into 2 or 3 parts.</li>
+<li>Do all <span class="bd g">🟢 LEARN FIRST</span> and <span class="bd s">⭐ TOP PYQ</span> questions, in order. Skip <span class="bd n">IF TIME</span> on the first round.</li>
+<li><b>"Asked"</b> counts come from your PYQ hit list (18 end-sem papers, 2017–2025).</li>
+<li><span class="mk">2M</span> shows where the marks come from. These are <b>likely splits</b>, not the college's official scheme.</li></ul></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>A likely 20-mark question</div>
+<p>Two or three of these: <b>CNF</b> (5–12 M), <b>pumping lemma for CFLs</b> (4–12 M), <b>DPDA</b> (4–10 M), <b>remove ε / unit / useless</b> (4–10 M), <b>closure proof</b> (4–8 M). If you can do Q57b, Q57c, Q58b, Q59, Q61b, Q61c and Q62b, you can score well here.</p></div>
+<h3>The whole unit in 4 lines</h3>
+<ol class="steps">
+<li><b>Clean the grammar:</b> remove ε-productions, then unit productions, then useless symbols. Always in that order.</li>
+<li><b>CNF:</b> every rule becomes A → BC or A → a.</li>
+<li><b>Pumping lemma for CFLs</b> proves that a language is <b>not</b> context-free.</li>
+<li><b>DPDA:</b> a PDA that never has a choice.</li></ol>
+
+<h2 class="pb">What's inside</h2>
+<!--LIST-->
+</section>
+
+<section class="u"><div class="part">PART A · CLEANING A GRAMMAR</div>
+
+[[Q 55|g|Remove ε-productions|Eliminating productions: 13 of 18 papers|5 M|This grammar: 2024 + CIE-2 2025]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A rule A → ε means "A can disappear". We delete that rule. But first, wherever A appears, we add a copy of the rule <b>without A</b>, so no string is lost.</p></div>
+<ol class="steps"><li><b>Find the nullable variables:</b> those that can become ε, directly or through other nullable variables.</li><li><b>For each rule,</b> write every version with the nullable variables kept or dropped.</li><li><b>Delete</b> all the ε-productions, and never write an empty body.</li></ol>
+<div class="q0"><b>Question.</b> Define ε-production. Eliminate the ε-productions from this grammar.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p><b>Definition:</b> a production of the form A → ε is an ε-production. A variable A is <b>nullable</b> if A ⇒* ε. [[1M]]</p>
+{{u4_3b_g}}<p><b>Step 1: nullable variables</b> [[1M]]</p>{{u4_3b_null}}
+<p>So nullable = {A, B, C, S}. D is not nullable.</p>
+<p><b>Step 2: new rules</b> [[3M]]</p><ul><li>S → ABC gives ABC, AB, AC, BC, A, B, C. S → bD stays.</li><li>A → BC gives BC, B, C. A → b stays.</li><li>B → b, C → c and D → d stay. B → ε and C → ε are deleted.</li></ul>
+{{u4_3b_new}}<p class="small">S was nullable, so the new grammar makes everything in L except ε.</p></div>
+
+[[Q 54|g|Remove unit productions|13 of 18 papers|4–5 M|This grammar: 2019 · Mar 2025]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A → B (one variable alone) is a useless extra step. So skip it: give A everything that B can make, and delete A → B.</p></div>
+<div class="q0"><b>Question.</b> Define unit production. Eliminate the unit productions from this grammar.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p><b>Definition:</b> a production A → B, where A and B are both variables, is a unit production. (A → a is not, because a is a terminal.) [[1M]]</p>
+<div class="row top"><div>{{gr un1}}</div><div><p><b>Unit productions:</b> B → D, D → E</p><p><b>Unit pairs:</b> (B, D), (B, E), (D, E), plus each variable with itself. [[2M]]</p></div></div>
+<p>The only non-unit rule they reach is E → b. So B → b and D → b. [[1M]]</p>
+<div class="row top"><div>{{st un1 ub after_removing_unit_productions}}</div><div>{{st un1 x after_removing_useless_symbols}}</div></div><p>D, E and F can no longer be reached from S, so they can be dropped. [[1M]]</p></div>
+
+[[Q 54b|n|Unit productions: other PYQs|13 of 18 papers|5 M each|First: 2024 + CIE-2 2025 &nbsp;·&nbsp; Second: 2018 · 2020 · 2023]]
+<div class="ans split"><div class="ah">✍️ 1. A chain of unit productions <span class="r">5 marks</span></div>
+<div class="row top"><div>{{u4_3c_g}}</div><div class="auto">{{u4_3c_pairs}}</div></div>
+<p>Unit pairs [[2M]] For each pair (X, Y), copy Y's non-unit rules to X. [[3M]]</p>{{u4_3c_new}}
+<p class="small">D and E are now unreachable, so you can drop them.</p></div>
+<div class="ans"><div class="ah">✍️ 2. With an ε in the grammar <span class="r">5 marks</span></div>
+<div class="row top"><div>{{gr un2}}</div><div>{{st un2 ub after_removing_unit_productions}}</div></div>
+<p><b>Unit pairs:</b> (S, A), (S, B), (A, B). [[2M]] S gets 0, 12 from A, and 11, ε from B. A gets 11, ε from B. [[3M]] A and B are then unreachable, so S → 0 | 12 | 11 | ε is enough.</p></div>
+
+[[Q 53|g|Remove useless symbols|13 of 18 papers|4–5 M|The second grammar: Aug 2025 (latest)]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A symbol is useful only if it can <b>finish</b> (it can become a string of terminals) <b>and</b> can be <b>reached</b> from S. Check "can finish" first, then "can be reached". The order matters.</p></div>
+<div class="ans"><div class="ah">✍️ Definitions <span class="r">2 marks</span></div><ul><li><b>Generating:</b> X is generating if X ⇒* w for some terminal string w. [[1M]]</li><li><b>Reachable:</b> X is reachable if S ⇒* αXβ for some α and β. [[1M]]</li><li><b>Useful:</b> both generating and reachable, in the same derivation. Otherwise it is useless.</li></ul></div>
+<div class="row top"><div class="ans" style="margin-right:4px"><div class="ah">✍️ Easy one first</div>{{gr useb}}<p>B has no rules, so it is not generating. Remove S → AB. Now A can't be reached. Answer:</p>{{st useb x}}</div>
+<div class="ans"><div class="ah">✍️ PYQ, Aug 2025 <span class="r">4 marks</span></div>{{gr use}}<p><b>Generating:</b> C, E, F; then A, B, D; then S. All of them. [[1M]] <b>Reachable from S:</b> A, B, C. So D, E and F are useless. [[1M]]</p>{{gb use1}}<p>Final grammar [[2M]]</p></div></div>
+</section>
+
+<section class="u"><div class="part">PART B · CHOMSKY NORMAL FORM</div>
+
+[[Q 56|g|What is CNF? The steps|CNF: 16 of 18 papers|3–4 M|Definition: 2023 · 2024]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">4 marks</span></div>
+<p>A CFG is in <b>Chomsky Normal Form</b> if it has no useless symbols and every production is in one of these two forms: [[2M]]</p>
+<ul><li><b>A → BC</b>, where A, B and C are variables</li><li><b>A → a</b>, where a is a terminal</li></ul>
+<p><b>Steps:</b> [[2M]]</p><ol><li>Remove ε-productions, then unit productions, then useless symbols.</li><li>In every body of length 2 or more, replace each terminal a by a new variable C<sub>a</sub>, and add C<sub>a</sub> → a.</li><li>Break every body of length 3 or more into pairs, using new variables.</li></ol></div>
+<div class="box ex"><div class="bh"><span class="ico">✏️</span>Tiny example: S → aSb | ab</div><p><b>Step 2:</b> S → C<sub>a</sub>SC<sub>b</sub> | C<sub>a</sub>C<sub>b</sub>, with C<sub>a</sub> → a and C<sub>b</sub> → b.<br><b>Step 3:</b> C<sub>a</sub>SC<sub>b</sub> has length 3, so let X → SC<sub>b</sub>. Then S → C<sub>a</sub>X | C<sub>a</sub>C<sub>b</sub>.</p></div>
+
+[[Q !57|s|CFG to CNF: easy one first|16 of 18 papers|5 M|This grammar: 2024 + CIE-2 2025]]
+<div class="q0"><b>Question.</b> Convert this grammar to CNF.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<div class="row top"><div>{{u4_1b_g}}</div><div><p><b>Step 1:</b> there are no ε-productions, unit productions or useless symbols. [[1M]]</p></div></div>
+<p><b>Step 2:</b> replace 0 by C₀ and 1 by C₁ in the long bodies. [[2M]]</p>{{u4_1b_s2}}
+<p><b>Step 3:</b> break the bodies of length 3: D₁ → AA and D₂ → BB. [[2M]]</p>{{u4_1b_cnf}}</div>
+
+[[Q !57b|s|CFG to CNF: the most repeated grammar|16 of 18 papers|10–12 M|This exact grammar: 5 times: 2017 · 2022 · 2023 · 2023 · 2024]]
+<div class="q0"><b>Question.</b> Eliminate ε, unit and useless productions, then convert to CNF.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">12 marks</span></div>
+<div class="row top"><div>{{gr BaB}}</div><div><p><b>Step 1: ε-productions.</b> D → ε, so D is nullable. B → D, so B is nullable. Nullable = {B, D}. [[1M]]</p><p>Add the versions without B. D has no rules left, so D goes away. [[2M]]</p></div></div>
+{{st BaB e after_step_1}}
+<p><b>Step 2: unit productions.</b> The only one was B → D, and it is already gone. [[1M]]</p>
+<p><b>Step 3: useless symbols.</b> [[3M]]</p><ul><li><b>C is not generating:</b> C → CA | AC always contains C again, so it never finishes. Remove C and every body with C.</li><li><b>A is then unreachable:</b> no rule of S or B contains A any more. Remove A.</li></ul>
+{{st BaB x simplified_grammar}}
+<p><b>Step 4: CNF.</b> C<sub>a</sub> → a, C<sub>b</sub> → b, X₁ → C<sub>a</sub>B (for BaB), X₂ → BC<sub>b</sub> (for bBb). [[5M]]</p>{{st BaB c final_CNF}}</div>
+
+[[Q !57c|s|CFG to CNF: the 12-mark PYQ|16 of 18 papers|12 M|This exact grammar: 2018 · 2019 · 2023]]
+<div class="q0"><b>Question.</b> Eliminate ε, unit and useless productions, then convert to CNF.</div>
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">12 marks</span></div>
+<div class="row top"><div>{{gr ASB}}</div><div><p><b>Step 1: ε-productions.</b> Only S is nullable. Add the versions without S. [[3M]]</p></div></div>
+{{st ASB e after_step_1}}
+<p><b>Step 2: unit productions.</b> B → A is a unit production. Replace it by A's rules: aAS, aA, a. [[2M]]</p>{{st ASB u after_step_2}}
+<p><b>Step 3: useless symbols.</b> S, A and B are all generating and reachable, so nothing is removed. [[1M]]</p>
+<p><b>Step 4: CNF.</b> X₁ → SB (for ASB), X₂ → AS (for aAS), X₃ → C<sub>b</sub>S (for SbS). [[6M]]</p>{{st ASB c final_CNF}}
+<p class="small">S was nullable, so this grammar makes L without ε.</p></div>
+
+[[Q !57d|n|CFG to CNF: other PYQs|16 of 18 papers|8–12 M each|Marks: ε 2, unit 2, useless 1, CNF 5]]
+<div class="keep"><h3>1. Asked 2 times</h3><div class="row top"><div class="auto">{{gr aSa}}</div><div>{{st aSa x ε,_unit,_useless_removed}}</div></div>{{st aSa c CNF}}<p class="small">Nullable: S and A. The unit production S → A becomes S → a | b. Then A is unreachable.</p></div>
+<div class="keep"><h3>2. Asked 2 times</h3><div class="row top"><div class="auto">{{gr AaB}}</div><div>{{st AaB x ε,_unit,_useless_removed}}</div></div>{{st AaB c CNF}}<p class="small">Nullable: A. Dropping A from S → AB gives S → B, a unit production, so S gets B's rules bbA | bb.</p></div>
+<div class="keep"><h3>3. Your CIE-2, Dec 2026</h3><div class="row top"><div class="auto">{{gr ASA}}</div><div>{{st ASA x ε,_unit,_useless_removed}}</div></div>{{st ASA c CNF}}<p class="small">Nullable: A and B. Unit productions A → B and A → S give A all of S's rules, plus b.</p></div>
+<div class="keep"><h3>4. Asked in 2017 · 2021 · 2023</h3><div class="row top"><div class="auto">{{gr 0A0}}</div><div>{{st 0A0 x ε,_unit,_useless_removed}}</div></div>{{st 0A0 c CNF}}<p class="small">All four variables are nullable, and A, B, C and S all reach each other through unit productions. So they all get the same rules, and C becomes unreachable.</p></div>
+</section>
+
+<section class="u"><div class="part">PART C · PUMPING LEMMA FOR CFLs</div>
+
+[[Q 58|g|Pumping lemma for CFLs: the idea|16 of 18 papers|4–5 M|Statement alone carries about 2–4 M]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A long string needs a tall parse tree. In a tall tree, some variable A must appear <b>twice on one path</b>. You can copy the part between the two A's, or remove it. That changes <b>two pieces at once</b>: v on the left and x on the right.</p></div>
+{{pl_tree}}
+<div class="ans"><div class="ah">✍️ Statement <span class="r">4 marks</span></div>
+<p>Let L be a context-free language. Then there is a constant n such that every string z in L with |z| ≥ n can be written as <b>z = uvwxy</b>, where: [[1M]]</p>
+<ol><li><b>|vwx| ≤ n</b> (the middle part is short) [[1M]]</li><li><b>vx ≠ ε</b> (at least one of v and x is not empty) [[1M]]</li><li><b>for all i ≥ 0, uvⁱwxⁱy is in L</b> [[1M]]</li></ol></div>
+<div class="box key"><div class="bh"><span class="ico">✅</span>How it differs from Unit 2</div><table class="grid"><thead><tr><th></th><th>Regular</th><th>Context-free</th></tr></thead><tbody><tr><td>Split</td><td>xyz (3 parts)</td><td>uvwxy (5 parts)</td></tr><tr><td>Short part</td><td>|xy| ≤ n, at the front</td><td>|vwx| ≤ n, <b>anywhere</b></td></tr><tr><td>Not empty</td><td>y</td><td>v and x together</td></tr><tr><td>Pump</td><td>y</td><td>v and x, the same number of times</td></tr></tbody></table></div>
+
+[[Q !58b|s|State and prove the pumping lemma for CFLs|16 of 18 papers (state and prove: 10+ times)|8 M|Same wording every time: learn it by heart]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Statement:</b> as in Q58. [[2M]]</p>
+<p><b>Proof.</b> Let G be a grammar in CNF for L − {ε}, with <b>m variables</b>. Choose <b>n = 2ᵐ</b>. Let z be in L with |z| ≥ n. [[1M]]</p>
+<p><b>The tree is tall.</b> In CNF, every node has at most 2 children. So a parse tree whose longest path has length m or less has a yield of length at most 2ᵐ⁻¹, which is less than n. So the parse tree of z has a path of length at least m + 1. [[1M]]</p>
+<p><b>A variable repeats.</b> Such a path has at least m + 1 variables, but G has only m different ones. By the <b>pigeonhole principle</b>, some variable appears twice among the last m + 1 variables on the path. Call the upper one Aᵢ and the lower one Aⱼ, with Aᵢ = Aⱼ = A. [[1M]]</p>
+{{pl_tree}}
+<p><b>Split z.</b> Let w be the yield of the lower A, and vwx the yield of the upper A. Let u and y be the parts of z to the left and right of vwx. So z = uvwxy. [[1M]]</p>
+<p><b>Check the conditions.</b> [[2M]]</p>
+<ul><li><b>vx ≠ ε:</b> the upper A uses a rule A → BC. The lower A is inside only one of B and C, and the other one gives at least one symbol.</li>
+<li><b>|vwx| ≤ n:</b> the upper A was chosen among the last m + 1 variables of a longest path. So the longest path in its subtree has length at most m + 1, and its yield is at most 2ᵐ = n.</li>
+<li><b>Pumping:</b> S ⇒* uAy, A ⇒* vAx and A ⇒* w. Use the middle one i times: S ⇒* uAy ⇒* uvⁱAxⁱy ⇒* uvⁱwxⁱy. So uvⁱwxⁱy is in L for all i ≥ 0. ∎</li></ul></div>
+
+[[Q !59|s|Show that aⁿbⁿcⁿ is not context-free|16 of 18 papers|5–6 M|aⁿbⁿcⁿ or 0ⁿ1ⁿ2ⁿ: 8 times]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>1. Assume</b> L = {aᵐbᵐcᵐ | m ≥ 1} is context-free. Let n be the constant of the pumping lemma. [[1M]]</p>
+<p><b>2. Choose</b> z = aⁿbⁿcⁿ. Then z ∈ L and |z| = 3n ≥ n. [[1M]]</p>
+<p><b>3. Split</b> z = uvwxy with |vwx| ≤ n and vx ≠ ε. There are n b's between the last a and the first c, so vwx <b>can't contain both a's and c's</b>. [[1M]]</p>
+<p><b>4. Pump</b> with i = 0, which gives uwy. [[2M]]</p>
+<ul><li><b>Case 1: vwx has no c's.</b> Then vx has only a's and b's, and at least one of them. So uwy has n c's, but fewer than n a's or fewer than n b's.</li><li><b>Case 2: vwx has no a's.</b> Then vx has only b's and c's, and at least one of them. So uwy has n a's, but fewer than n b's or fewer than n c's.</li></ul>
+<p><b>5. Contradiction:</b> in both cases the three counts are not equal, so uwy ∉ L. So L is not context-free. ∎ [[1M]]</p></div>
+<div class="box tip"><div class="bh"><span class="ico">🎯</span>For 0ⁿ1ⁿ2ⁿ</div><p>Write the same proof with 0, 1, 2 in place of a, b, c.</p></div>
+
+[[Q 60|n|Perfect squares and ww are not context-free|16 of 18 papers|5–6 M each|Squares: 2020 · Aug 2025 &nbsp;·&nbsp; ww: 2017 · 2021]]
+<div class="ans"><div class="ah">✍️ 1. L = {x : |x| is a perfect square} <span class="r">5 marks</span></div>
+<p>Assume L is context-free, with constant n. [[1M]] Choose z with |z| = n², for example z = a<sup>n²</sup>. [[1M]]</p>
+<p>Split z = uvwxy with |vwx| ≤ n and vx ≠ ε. So 1 ≤ |vx| ≤ n. [[1M]] Take i = 2: |uv²wx²y| = n² + |vx|. [[1M]]</p>
+<p>n² &lt; n² + |vx| ≤ n² + n &lt; n² + 2n + 1 = (n + 1)². The length lies strictly between two perfect squares next to each other, so it is not a perfect square. A contradiction, so L is not context-free. ∎ [[1M]]</p></div>
+<div class="ans"><div class="ah">✍️ 2. L = {ww | w ∈ {a, b}*} <span class="r">6 marks</span></div>
+<p>Assume L is context-free, with constant n. Choose z = aⁿbⁿaⁿbⁿ. [[2M]] Split z = uvwxy with |vwx| ≤ n and vx ≠ ε, and take i = 0. Let t = uwy. [[1M]] If |t| is odd, t ∉ L. Otherwise there are three cases: [[2M]]</p>
+<ul><li><b>vwx is in the first half:</b> t = aʲbᵏaⁿbⁿ, with j &lt; n or k &lt; n. The second half of t has length less than 2n, so it is aʳbⁿ with r &lt; n. The first half then ends in a, but the second half ends in b. They are different.</li>
+<li><b>vwx is in the second half:</b> t = aⁿbⁿaʲbᵏ. In the same way, the first half starts with a and the second half starts with b.</li>
+<li><b>vwx crosses the middle:</b> t = aⁿbᵏaʲbⁿ, with k &lt; n or j &lt; n. If t = ss, then s starts with aⁿ and ends with bⁿ, so |s| ≥ 2n and |t| ≥ 4n. But |t| &lt; 4n.</li></ul>
+<p>So t ∉ L in every case, and L is not context-free. ∎ [[1M]]</p></div>
+</section>
+
+<section class="u"><div class="part">PART D · CLOSURE PROPERTIES OF CFLs</div>
+
+[[Q 61|n|Closed under union, concatenation, star, homomorphism, substitution|14 of 18 papers (these: 4 times, substitution: 3)|6–8 M|One new grammar for each]]
+<div class="ans"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p>Let L₁ = L(G₁) and L₂ = L(G₂), with start symbols S₁ and S₂. Rename the variables so that the two grammars share none. Let S be a new start symbol. [[1M]]</p>
+<ul><li><b>Union:</b> keep all the rules and add S → S₁ | S₂. This makes L₁ ∪ L₂. [[1M]]</li>
+<li><b>Concatenation:</b> add S → S₁S₂. This makes L₁L₂. [[1M]]</li>
+<li><b>Star:</b> add S → S₁S | ε. This makes L₁*. [[1M]]</li>
+<li><b>Homomorphism:</b> in every rule of G₁, replace each terminal a by the string h(a). This makes h(L₁). [[1M]]</li>
+<li><b>Substitution:</b> let s(a) be a CFL for each terminal a, with grammar Gₐ and start symbol Sₐ. In every rule of G₁, replace each terminal a by the variable Sₐ, and add all the rules of every Gₐ. Each a in a string of L₁ then becomes some string of s(a), so this makes s(L₁). [[3M]]</li></ul>
+<p>Each new grammar is a CFG, so each result is a CFL. ∎</p></div>
+
+[[Q !61b|s|CFLs are not closed under intersection and complement|14 of 18 papers|5–6 M|2018 · 2021 · 2023 + your CIE-2, Dec 2026]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>One stack can check a's against b's, or b's against c's. It can't check both together. So take two languages that each check one pair, and intersect them. You get aⁿbⁿcⁿ, which isn't a CFL.</p></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">6 marks</span></div>
+<p><b>Intersection.</b> Take these two languages: [[1M]]</p>
+<ul><li>L₁ = {aⁿbⁿcᵐ | n, m ≥ 1}, with grammar S → AB, A → aAb | ab, B → cB | c</li><li>L₂ = {aᵐbⁿcⁿ | n, m ≥ 1}, with grammar S → AB, A → aA | a, B → bBc | bc</li></ul>
+<p>Both have CFGs, so both are CFLs. [[1M]] A string in both has #a = #b and #b = #c. So L₁ ∩ L₂ = {aⁿbⁿcⁿ | n ≥ 1}, which is not a CFL by the pumping lemma (Q59). So CFLs are <b>not closed under intersection</b>. [[2M]]</p>
+<p><b>Complement.</b> Suppose CFLs were closed under complement. They are closed under union. By De Morgan's law, L₁ ∩ L₂ is the complement of (complement of L₁ ∪ complement of L₂). So L₁ ∩ L₂ would always be a CFL. We just showed that this is false. So CFLs are <b>not closed under complement</b>. ∎ [[2M]]</p></div>
+
+[[Q !61c|s|If L is a CFL and R is regular, L ∩ R is a CFL|14 of 18 papers|6–8 M|This proof: 7 times, latest Aug 2025]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>Run the PDA for L and the DFA for R <b>side by side</b> on the same input. The DFA has no stack, so one stack is enough for both. Accept only if both accept.</p></div>
+{{both}}
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">8 marks</span></div>
+<p><b>Theorem.</b> If L is a CFL and R is a regular language, then L ∩ R is a CFL. [[1M]]</p>
+<p><b>Proof.</b> Let P = (Q<sub>P</sub>, Σ, Γ, δ<sub>P</sub>, q<sub>P</sub>, Z₀, F<sub>P</sub>) be a PDA that accepts L by final state. Let A = (Q<sub>A</sub>, Σ, δ<sub>A</sub>, q<sub>A</sub>, F<sub>A</sub>) be a DFA for R. [[1M]] Build the PDA</p>
+<p class="center"><b>P′ = (Q<sub>P</sub> × Q<sub>A</sub>, Σ, Γ, δ, (q<sub>P</sub>, q<sub>A</sub>), Z₀, F<sub>P</sub> × F<sub>A</sub>)</b> [[2M]]</p>
+<p>where δ((q, p), a, X) contains ((r, s), γ) whenever: [[2M]]</p>
+<ul><li>δ<sub>P</sub>(q, a, X) contains (r, γ), and</li><li>s = δ<sub>A</sub>(p, a) if a is an input symbol, or <b>s = p if a = ε</b> (the DFA waits).</li></ul>
+<p>By induction on the number of moves, (q<sub>P</sub>, w, Z₀) ⊢* (q, ε, γ) in P if and only if ((q<sub>P</sub>, q<sub>A</sub>), w, Z₀) ⊢* ((q, p), ε, γ) in P′, where p = δ̂<sub>A</sub>(q<sub>A</sub>, w). [[1M]]</p>
+<p>(q, p) is final if and only if q ∈ F<sub>P</sub> and p ∈ F<sub>A</sub>. So P′ accepts w if and only if both P and A accept w. So L(P′) = L ∩ R, and L ∩ R is a CFL. ∎ [[1M]]</p></div>
+<div class="ans"><div class="ah">✍️ If they ask: L ∪ R is a CFL <span class="r">asked 2 times · 2–4 marks</span></div><p>Every regular language is also context-free, because a DFA is a PDA that never uses its stack. So R is a CFL. CFLs are closed under union, so L ∪ R is a CFL. ∎</p></div>
+</section>
+
+<section class="u"><div class="part">PART E · DETERMINISTIC PDA</div>
+
+[[Q 62|g|What is a DPDA?|16 of 18 papers|4–5 M|The two conditions are asked again and again]]
+<div class="box intu"><div class="bh"><span class="ico">💡</span>In simple words</div><p>A DPDA is a PDA that <b>never has a choice</b>. In every situation there is at most one move. It also can't choose between "read a symbol" and "do an ε-move".</p></div>
+<div class="ans"><div class="ah">✍️ Write this <span class="r">5 marks</span></div>
+<p>A PDA P = (Q, Σ, Γ, δ, q₀, Z₀, F) is <b>deterministic</b> if: [[1M]]</p>
+<ol><li>δ(q, a, X) has <b>at most one</b> member, for every q in Q, a in Σ or a = ε, and X in Γ. [[1M]]</li><li>If δ(q, a, X) is not empty for some a in Σ, then <b>δ(q, ε, X) must be empty</b>. [[1M]]</li></ol>
+<p><b>Example:</b> {wcwᴿ | w ∈ {a, b}*}. The c marks the middle, so the PDA doesn't have to guess. [[2M]]</p>{{u3_wcwr_diag}}</div>
+<table class="cmp"><thead><tr><th class="h0">Point</th><th class="h1">DPDA</th><th class="h2">NPDA</th></tr></thead><tbody><tr><th>Moves</th><td>At most one at every step</td><td>Can have many choices</td></tr><tr><th>Power</th><td>Only some CFLs</td><td>All CFLs</td></tr><tr><th>Example</th><td>wcwᴿ</td><td>wwᴿ (must guess the middle)</td></tr><tr><th>Grammar</th><td>Its language always has an unambiguous grammar</td><td>Its language can be inherently ambiguous</td></tr></tbody></table>
+<p>So: <b>regular languages ⊂ DPDA languages ⊂ context-free languages</b>.</p>
+
+[[Q !62b|s|DPDA for equal number of a's and b's|16 of 18 papers|8–10 M|2024 · Mar 2025, moves for abbaba]]
+<div class="ans split"><div class="ah">✍️ Write this <span class="r">9 marks</span></div>
+<p><b>Idea:</b> the stack stores the letter that is ahead (A for a, B for b). q₀ means "equal so far", so it is final. [[1M]]</p>
+<p>P = ({q₀, q₁}, {a, b}, {A, B, Z₀}, δ, q₀, Z₀, {q₀}): [[3M]]</p>{{pdl eq}}{{pdg eq}}<p>Diagram [[2M]]</p>
+<p><b>Why it is deterministic:</b> in q₁, the only ε-move is on Z₀, and there is no move that reads a or b with Z₀ on top. Every other case has one move. [[1M]]</p>
+<div class="keep"><p><b>Moves for abbaba:</b> [[2M]]</p>{{ptr eq abbaba}}</div></div>
+
+[[Q !62c|n|DPDA for more a's than b's|16 of 18 papers|8–10 M|2021 · 2022, moves for abbabaa]]
+<p><b>Idea:</b> q₁ (final) means a's are ahead. In q₁, Z₀ on top means exactly one extra a, and each A means one more. In q₀, each B means b's are ahead by one. There are no ε-moves at all, so it is deterministic.</p>
+{{pdl more}}{{pdg more}}{{ptr more abbabaa}}
+
+[[Q !62d|n|DPDA for 0ⁿ1ᵐ⁺ⁿ0ᵐ|16 of 18 papers|8–10 M|2022 · 2023, trace 011100]]
+<p><b>Idea:</b> think of it as 0ⁿ1ⁿ followed by 1ᵐ0ᵐ. Push the first 0's and pop them with 1's. When Z₀ shows, push the remaining 1's and pop them with the last 0's. (Here n, m ≥ 1.)</p>
+{{pdl zmn}}{{pdg zmn}}{{ptr zmn 011100}}
+
+[[Q !62e|n|DPDA: balanced brackets, aⁿbⁿ, 0ᵐ1ⁿ|16 of 18 papers|6–8 M each|Brackets: 2019 · 2022 &nbsp;·&nbsp; aⁿbⁿ: 3 times &nbsp;·&nbsp; 0ᵐ1ⁿ: 2 times]]
+<h3>1. Balanced { } and [ ], trace {[]}</h3><p>Push every open bracket. A closing bracket must match the top one, so pop it. q₀ (final) means everything is closed.</p>{{pdg br}}{{br_trace}}
+<div class="keep"><h3>2. aⁿbⁿ, n ≥ 1</h3><p>The PDA from Unit 3 (Q46) is already deterministic: each state, input and top symbol has only one move.</p>{{u3_pda_anbn_diag}}{{u3_pda_anbn_delta}}</div>
+<div class="keep"><h3>3. 0ᵐ1ⁿ</h3><p>If m and n are any numbers ≥ 1, no counting is needed and the stack never changes:</p>{{pdg m1n}}<p>If the question adds a condition such as <b>n &gt; m</b>, use the stack: push the 0's, pop them with 1's, and read at least one extra 1.</p>{{pdg mltn}}</div>
+
+<h2>Last check</h2>
+<ul class="check"><li>I know the order: ε, then unit, then useless, then CNF.</li><li>I can do the Q57b grammar and I know why C and A disappear.</li><li>I can state and prove the pumping lemma (n = 2ᵐ, a variable repeats).</li><li>I can prove that aⁿbⁿcⁿ is not a CFL with the two cases.</li><li>I can prove "not closed under intersection" using aⁿbⁿcᵐ and aᵐbⁿcⁿ.</li><li>I can build P′ for L ∩ R.</li><li>I can write the two conditions of a DPDA, and the equal a's and b's machine.</li></ul>
+</section>

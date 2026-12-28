@@ -46,8 +46,9 @@ table.tt th, table.tt td { padding: 4px 9px; } .mv + .cellres { margin-left: -2p
 ol.steps > li > b:first-child { color: #0f766e; }
 table.list { width: 100%; font-size: 11pt; margin: 2px 0 0; } table.list td { padding: 2.6px 5px; border-bottom: 1px solid #e2e8f0; } table.list tr { break-inside: avoid; }
 table.list td:first-child { font-weight: 800; color: #0f766e; white-space: nowrap; } table.list td.a { color: #475569; font-size: 9.8pt; } table.list td.p { text-align: right; font-weight: 800; }
-.gram .pr { font-size: 12.6pt; line-height: 1.6; } .gram .bd { display: inline; font: inherit; letter-spacing: 0; padding: 0; border-radius: 0; } .deriv { font-size: 11.8pt; line-height: 1.75; } .deriv .dar sub { font-size: 7.4pt; } .gbox { break-inside: avoid; }
+.gram .pr { font-size: 12.6pt; line-height: 1.6; } .gram .bar { margin: 0; } .gram .bd { display: inline; font: inherit; letter-spacing: 0; padding: 0; border-radius: 0; } .deriv { font-size: 11.8pt; line-height: 1.75; } .deriv .dar sub { font-size: 7.4pt; } .gbox { break-inside: avoid; }
 table.idt { font-size: 11pt; } table.idt th, table.idt td { padding: 2px 9px; } ol.dl { font-size: 11.4pt; } .row ol.dl { columns: 1; } table.idt td.rl { font-size: 10pt; } table.idt th { font-size: 10pt; } table.idt td.n { font-size: 10pt; } .row > * > .gbox { margin-left: 0; }
+ol.idl { font-size: 11.6pt; line-height: 1.7; } ol.idl.c3 { columns: 3; column-gap: 14px; } ol.idl .idn { font-size: 9pt; } table.tt.tmt td { font-size: 9.9pt; padding: 3px 4px; } table.tt.tmt th { padding: 3px 6px; } .gbox .gtitle { font-size: 10pt; text-transform: none; letter-spacing: 0; }
 .rounds { list-style: none; padding-left: 0; } .rounds li { margin: 4px 0; } table.mt { font-size: 11.6pt; } table.mt td, table.mt th { width: 38px; height: 31px; } .rex { font-size: 1.06em; }
 """
 items = []
@@ -71,13 +72,13 @@ def build(pages):
     rows = "".join(f'<tr><td><a href="#q{n}">Q{n}</a></td><td>{ {"g": "🟢", "s": "⭐", "n": ""}[b]}</td><td><a href="#q{n}">{ti}</a></td><td class="a">{a}</td>'
                    f'<td class="p">{pages.get(n, "")}</td></tr>' for n, b, ti, a, _ in items)
     t = t.replace("<!--LIST-->", f'<table class="list"><tbody>{rows}</tbody></table>')
-    (ROOT / "see.html").write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
+    (ROOT / f"see{UNIT}.html").write_text(f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{TITLE}</title>
 <link rel="stylesheet" href="fonts.css"><link rel="stylesheet" href="node_modules/katex/dist/katex.min.css"><link rel="stylesheet" href="src/style.css"><style>{CSS.replace("@U", UNIT)}</style>
 <script src="node_modules/katex/dist/katex.min.js"></script><script src="node_modules/katex/dist/contrib/auto-render.min.js"></script></head><body>{t}<script>
 renderMathInElement(document.body, {{delimiters: [{{left: '$', right: '$', display: false}}], throwOnError: true,
  macros: {{"\\\\dhat": "\\\\hat{{\\\\delta}}", "\\\\E": "\\\\text{{ECLOSE}}"}}}}); document.body.setAttribute('data-ready', '1');</script></body></html>""")
     OUT.parent.mkdir(exist_ok=True)
-    subprocess.run(["node", str(ROOT / "print.js"), str(ROOT / "see.html"), str(OUT)], check=True, cwd=ROOT)
+    subprocess.run(["node", str(ROOT / "print.js"), str(ROOT / f"see{UNIT}.html"), str(OUT)], check=True, cwd=ROOT)
     res = {}
     for i, p in enumerate(PdfReader(str(OUT)).pages):
         tx = " ".join((p.extract_text() or "").split())
